@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Artist {
+  id               String          @id @default(cuid())
+  name             String
+  email            String          @unique
+  bio              String?         @db.Text
+  specialty        String?
+  image            String?
+  socialLinks      Json?           // Example: { "instagram": "url", "tiktok": "url" }
+  
+  googleCalendarId String?         // The calendar ID to sync with
+  workingHours     Json?           // Example: { "monday": ["09:00", "17:00"], ... }
+  
+  bookings         Booking[]
+  portfolioItems   PortfolioItem[]
+
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+}
+
+model PortfolioItem {
+  id          String   @id @default(cuid())
+  title       String
+  imageUrl    String
+  category    String   // e.g., Traditional, Realism, Fineline
+  
+  artistId    String
+  artist      Artist   @relation(fields: [artistId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+}
+
+model Booking {
+  id             String   @id @default(cuid())
+  customerName   String
+  customerEmail  String
+  phone          String
+  
+  artistId       String
+  artist         Artist   @relation(fields: [artistId], references: [id])
+  
+  date           DateTime // Storing preferred date
+  startTime      DateTime?
+  endTime        DateTime?
+  
+  style          String?
+  placement      String?
+  details        String?  @db.Text // Description / Reference notes
+  status         String   @default("PENDING") // PENDING, CONFIRMED, CANCELLED
+  
+  eventId        String?  // Google Calendar Event ID
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([artistId, date])
+}
+
+model Review {
+  id           String   @id @default(cuid())
+  customerName String
+  rating       Int      @default(5) // 1 to 5
+  content      String   @db.Text
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String   @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
