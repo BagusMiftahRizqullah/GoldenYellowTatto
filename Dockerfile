@@ -1,9 +1,8 @@
 FROM node:18-alpine AS base
+RUN apk add --no-cache libc6-compat openssl
 
 # Install dependencies only when needed
 FROM base AS deps
-# Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
-RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
 
 # Install dependencies based on the preferred package manager
@@ -22,6 +21,16 @@ RUN npx prisma generate
 
 # Next.js telemetry
 ENV NEXT_TELEMETRY_DISABLED 1
+
+# Expose build arguments for Next.js build step
+ARG DATABASE_URL
+ENV DATABASE_URL=$DATABASE_URL
+
+ARG GOOGLE_CLIENT_EMAIL
+ENV GOOGLE_CLIENT_EMAIL=$GOOGLE_CLIENT_EMAIL
+
+ARG GOOGLE_PRIVATE_KEY
+ENV GOOGLE_PRIVATE_KEY=$GOOGLE_PRIVATE_KEY
 
 RUN npm run build
 
