@@ -10,8 +10,12 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: "Golden Yellow Tattoo",
-  description: "Modern. Creative. Professional. Since 2015.",
+  title: "Golden Yellow Tattoo | Premium Studio in Canggu, Bali",
+  description: "Experience premium tattoo artistry at Golden Yellow Tattoo in Canggu, Bali. Specializing in fine line, realism, and custom designs since 2015.",
+  metadataBase: new URL('https://www.goldenyellowtattoo.com'),
+  alternates: {
+    canonical: '/',
+  },
 };
 
 export default function RootLayout({
