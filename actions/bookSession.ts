@@ -62,13 +62,14 @@ export async function bookSession(data: BookingFormData) {
       data: {
         customerName,
         customerEmail,
-        customerPhone,
+        phone: customerPhone,
         artistId,
+        date: start, // Add date field as required by Prisma schema
         startTime: start,
         endTime: end,
         style,
         placement,
-        referenceNotes,
+        details: referenceNotes,
         status: 'CONFIRMED'
       }
     });
