@@ -1,7 +1,7 @@
 'use server';
 
 import { prisma } from '../lib/prisma';
-import { createCalendarEvent } from '../lib/googleCalendar';
+// import { createCalendarEvent } from '../lib/googleCalendar';
 
 export interface BookingFormData {
   customerName: string;
@@ -75,23 +75,23 @@ export async function bookSession(data: BookingFormData) {
     });
 
     // 4. Call Google Calendar Utility
-    const calendarResult = await createCalendarEvent({
-      artistEmail: artist.email,
-      artistCalendarId: artist.googleCalendarId || undefined,
-      customerEmail,
-      customerName,
-      startTime: start,
-      endTime: end,
-      details: { style, placement, referenceNotes }
-    });
+    // const calendarResult = await createCalendarEvent({
+    //   artistEmail: artist.email,
+    //   artistCalendarId: artist.googleCalendarId || undefined,
+    //   customerEmail,
+    //   customerName,
+    //   startTime: start,
+    //   endTime: end,
+    //   details: { style, placement, referenceNotes }
+    // });
 
     // Update the booking with the event ID if successful
-    if (calendarResult.success && calendarResult.eventId) {
-      await prisma.booking.update({
-        where: { id: newBooking.id },
-        data: { eventId: calendarResult.eventId }
-      });
-    }
+    // if (calendarResult.success && calendarResult.eventId) {
+    //   await prisma.booking.update({
+    //     where: { id: newBooking.id },
+    //     data: { eventId: calendarResult.eventId }
+    //   });
+    // }
 
     // 5. Generate WhatsApp redirect link
     // Formatting date and time for the message
