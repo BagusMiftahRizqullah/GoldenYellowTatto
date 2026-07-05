@@ -25,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className={`${inter.variable} ${cormorant.variable} font-sans bg-[#ede8e1] text-[#1A1A1A] antialiased`}>
+      <body suppressHydrationWarning className={`${inter.variable} ${cormorant.variable} font-sans bg-[#ede8e1] text-[#1A1A1A] antialiased`}>
         {/* Navigation Bar */}
         <header className="fixed top-0 z-50 w-full transition-all duration-300 bg-[#ede8e1]/95 backdrop-blur-md border-b border-[#C4BCB3]/30">
           <div className="container mx-auto px-4 lg:px-12 h-24 flex items-center justify-between">
