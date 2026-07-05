@@ -21,9 +21,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className={`${inter.variable} ${cormorant.variable} font-sans bg-[#EBE6E0] text-[#1A1A1A] antialiased`}>
+      <body className={`${inter.variable} ${cormorant.variable} font-sans bg-[#ede8e1] text-[#1A1A1A] antialiased`}>
         {/* Navigation Bar */}
-        <header className="fixed top-0 z-50 w-full transition-all duration-300 bg-[#EBE6E0]/95 backdrop-blur-md border-b border-[#C4BCB3]/30">
+        <header className="fixed top-0 z-50 w-full transition-all duration-300 bg-[#ede8e1]/95 backdrop-blur-md border-b border-[#C4BCB3]/30">
           <div className="container mx-auto px-4 lg:px-12 h-24 flex items-center justify-between">
             {/* Logo */}
             <div className="flex flex-col items-start justify-center cursor-pointer">
@@ -69,7 +69,7 @@ export default function RootLayout({
         </main>
 
         {/* Footer */}
-        <footer className="bg-[#EBE6E0] pt-20 pb-10 border-t border-[#C4BCB3]/50">
+        <footer className="bg-[#ede8e1] pt-20 pb-10 border-t border-[#C4BCB3]/50">
           <div className="container mx-auto px-4 lg:px-12">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
               {/* Logo Col */}
