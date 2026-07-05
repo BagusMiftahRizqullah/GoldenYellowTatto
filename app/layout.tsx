@@ -32,22 +32,23 @@ export default function RootLayout({
               <span className="text-xs md:text-sm font-sans font-bold tracking-[0.2em] text-[#1A1A1A] uppercase mt-1">Tattoo</span>
             </div>
             
-            {/* Desktop Nav */}
-            <nav className="hidden xl:flex items-center space-x-8 text-[10px] font-bold tracking-[0.15em] uppercase text-[#1A1A1A]">
-              <a href="#" className="hover:text-gray-500 transition-colors">Home</a>
-              <a href="#about" className="hover:text-gray-500 transition-colors">About</a>
-              <a href="#artists" className="hover:text-gray-500 transition-colors">Artists</a>
-              <a href="#portfolio" className="hover:text-gray-500 transition-colors">Portfolio</a>
-              <a href="#studio" className="hover:text-gray-500 transition-colors">Studio</a>
-              <a href="#process" className="hover:text-gray-500 transition-colors">Process</a>
-              <a href="#legacy" className="hover:text-gray-500 transition-colors">Legacy</a>
-              <a href="#faq" className="hover:text-gray-500 transition-colors">Faq</a>
-              <a href="#contact" className="hover:text-gray-500 transition-colors">Contact</a>
-            </nav>
+            {/* Desktop Navigation & Right Action */}
+            <div className="hidden xl:flex items-center space-x-8">
+              {/* Desktop Nav */}
+              <nav className="flex items-center space-x-6 text-[11px] font-extrabold tracking-[0.15em] uppercase text-[#1A1A1A]">
+                <a href="#" className="hover:text-gray-500 transition-colors">Home</a>
+                <a href="#about" className="hover:text-gray-500 transition-colors">About</a>
+                <a href="#artists" className="hover:text-gray-500 transition-colors">Artists</a>
+                <a href="#portfolio" className="hover:text-gray-500 transition-colors">Portfolio</a>
+                <a href="#studio" className="hover:text-gray-500 transition-colors">Studio</a>
+                <a href="#process" className="hover:text-gray-500 transition-colors">Process</a>
+                <a href="#legacy" className="hover:text-gray-500 transition-colors">Legacy</a>
+                <a href="#faq" className="hover:text-gray-500 transition-colors">FAQ</a>
+                <a href="#contact" className="hover:text-gray-500 transition-colors">Contact</a>
+              </nav>
 
-            {/* Right Action */}
-            <div className="hidden xl:flex items-center">
-              <a href="#booking" className="bg-[#1A1A1A] hover:bg-black text-white text-[10px] font-bold uppercase tracking-[0.15em] py-3.5 px-6 rounded-none transition-colors">
+              {/* Right Action */}
+              <a href="#booking" className="bg-[#1A1A1A] hover:bg-black text-white text-[11px] font-extrabold uppercase tracking-[0.15em] py-3.5 px-6 rounded-none transition-colors">
                 Book Consultation
               </a>
             </div>
