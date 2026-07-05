@@ -7,9 +7,10 @@ import PortfolioSection from '../components/home/PortfolioSection';
 import ConsultationBanner from '../components/home/ConsultationBanner';
 import StudioSection from '../components/home/StudioSection';
 import ProcessSection from '../components/home/ProcessSection';
-import FAQLegacySection from '../components/home/FAQLegacySection';
+import LegacyTimelineSection from '../components/home/LegacyTimelineSection';
 import CTABanner from '../components/home/CTABanner';
-import TestimonialsSection from '../components/home/TestimonialsSection';
+import ArtistsSection from '../components/home/ArtistsSection';
+import FeaturedMasterpiecesSection from '../components/home/FeaturedMasterpiecesSection';
 
 export default function Home() {
   return (
@@ -18,13 +19,14 @@ export default function Home() {
       <AchievementsSection />
       <AboutUsSection />
       <StatsBanner />
+      <FeaturedMasterpiecesSection />
       <PortfolioSection />
       <ConsultationBanner />
       <StudioSection />
       <ProcessSection />
-      <FAQLegacySection />
+      <LegacyTimelineSection />
       <CTABanner />
-      <TestimonialsSection />
+      <ArtistsSection />
     </div>
   );
 }

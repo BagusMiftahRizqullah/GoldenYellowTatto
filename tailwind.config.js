@@ -12,7 +12,12 @@ module.exports = {
         serif: ['var(--font-cormorant)'],
       },
       colors: {
-        golden: "#D4AF37"
+        background: "#ede8e1",
+        foreground: "#1A1A1A",
+        primary: {
+          DEFAULT: "#D4AF37", // Golden Yellow
+          hover: "#B8962E",
+        },
       }
     },
   },

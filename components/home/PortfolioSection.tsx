@@ -2,20 +2,24 @@ import React from 'react';
 
 export default function PortfolioSection() {
   return (
-    <section id="portfolio" className="py-24 bg-[#EBE6E0]">
+    <section id="portfolio" className="py-20 bg-[#ede8e1]">
       <div className="container mx-auto px-4 lg:px-12">
-        <div className="flex justify-between items-end mb-12 border-b border-[#C4BCB3]/50 pb-6">
-          <h2 className="text-3xl font-serif">PORTFOLIO</h2>
-          <a href="#gallery" className="text-[10px] font-bold tracking-[0.15em] uppercase text-[#1A1A1A] hover:text-gray-500 flex items-center gap-2">
-            View All Work <span className="text-lg leading-none">→</span>
+        <div className="flex justify-between items-center mb-10">
+          <h2 className="text-[2rem] font-serif text-[#1A1A1A] tracking-wide">PORTFOLIO</h2>
+          <a href="#gallery" className="text-[12px] font-bold tracking-[0.2em] uppercase text-[#1A1A1A] hover:text-gray-500 flex items-center gap-2">
+            View All Work <span className="text-[12px]">→</span>
           </a>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {[1,2,3,4].map((i) => (
-            <div key={i} className="flex flex-col text-center">
-              <div className="aspect-[3/4] bg-gray-300 mb-4"></div>
-              <span className="text-[9px] font-bold tracking-[0.15em] uppercase text-gray-500">Tattoo Photo</span>
-              <span className="text-[9px] font-bold tracking-[0.15em] uppercase text-gray-500">{i}</span>
+        
+        {/* Horizontal scrollable container for mobile, 5 columns grid on desktop */}
+        <div className="flex overflow-x-auto md:grid md:grid-cols-5 gap-4 pb-8 md:pb-0 snap-x snap-mandatory hide-scrollbar">
+          {[1,2,3,4,5].map((i) => (
+            <div key={i} className="flex-none w-[75vw] sm:w-[45vw] md:w-auto flex flex-col text-center snap-center">
+              <div className="aspect-[4/5] bg-[#333] mb-4 w-full object-cover">
+                {/* Placeholder for actual image */}
+              </div>
+              <span className="text-[12px] font-bold tracking-[0.2em] uppercase text-[#1A1A1A]">TATTOO PHOTO</span>
+              <span className="text-[12px] font-bold tracking-[0.2em] uppercase text-[#1A1A1A] mt-1">{i}</span>
             </div>
           ))}
         </div>
