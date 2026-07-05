@@ -18,6 +18,8 @@
 # misc
 .DS_Store
 *.pem
+Golden_Yellow_Tattoo_Website_Design_Brief_v2.pdf
+WhatsApp Image*.jpeg
 
 # debug
 npm-debug.log*
