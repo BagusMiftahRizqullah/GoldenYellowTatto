@@ -5,8 +5,10 @@ export default function CTABanner() {
     <section className="relative py-12 bg-[#2a2a2a] text-[#ede8e1] overflow-hidden">
       {/* Background Image with Overlay */}
       <div 
+        role="img"
+        aria-label="Black and grey back tattoo masterpiece"
         className="absolute inset-0 bg-cover bg-center mix-blend-luminosity opacity-40"
-        style={{ backgroundImage: "url('/about-us.png')" }} // You can replace this with the actual back tattoo image
+        style={{ backgroundImage: "url('/about-us.webp')" }} // You can replace this with the actual back tattoo image
       ></div>
       <div className="absolute inset-0 bg-gradient-to-r from-[#1A1A1A] via-[#1A1A1A]/80 to-transparent"></div>
 

@@ -34,7 +34,7 @@ export default function FeaturedMasterpiecesSection() {
       sessions: "6 Sessions",
       hours: "45+ Hours",
       story: "A masterful composition blending traditional Irezumi motifs with modern shading techniques. The design symbolizes protection and perseverance, tailored meticulously to flow with the client's natural musculature.",
-      image: "/about-us.png" // Using existing image as placeholder
+      image: "/about-us.webp" // Using existing image as placeholder
     },
     {
       id: 2,
@@ -43,7 +43,7 @@ export default function FeaturedMasterpiecesSection() {
       sessions: "3 Sessions",
       hours: "18 Hours",
       story: "Delicate and precise, this piece captures the fragile beauty of botanical elements. Utilizing single-needle techniques, we achieved a soft, translucent effect that ages gracefully over time.",
-      image: "/about-us.png"
+      image: "/about-us.webp"
     },
     {
       id: 3,
@@ -52,7 +52,7 @@ export default function FeaturedMasterpiecesSection() {
       sessions: "4 Sessions",
       hours: "28 Hours",
       story: "An exploration of symmetry and bold contrast. This chest piece utilizes heavy black saturation alongside intricate dot-work mandalas, creating an optical illusion of depth and spiritual resonance.",
-      image: "/about-us.png"
+      image: "/about-us.webp"
     }
   ];
 

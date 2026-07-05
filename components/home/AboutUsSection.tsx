@@ -29,8 +29,10 @@ export default function AboutUsSection() {
         <div className="w-full md:w-[40%] xl:w-1/3 shrink-0">
           <div className="w-full aspect-[16/9] shadow-sm relative overflow-hidden">
             <div 
+              role="img"
+              aria-label="Tattoo artists working in the studio"
               className="absolute inset-0 bg-cover bg-center"
-              style={{ backgroundImage: "url('/about-us.png')" }}
+              style={{ backgroundImage: "url('/about-us.webp')" }}
             ></div>
           </div>
         </div>

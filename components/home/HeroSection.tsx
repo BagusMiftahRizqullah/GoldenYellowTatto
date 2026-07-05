@@ -1,12 +1,56 @@
-import React from 'react';
+'use client';
+import React, { useEffect, useRef } from 'react';
 
 export default function HeroSection() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    // Paksa atribut untuk memastikan kompatibilitas iOS/Safari
+    video.defaultMuted = true;
+    video.muted = true;
+    video.playsInline = true;
+
+    const attemptPlay = () => {
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(error => {
+          console.log("Autoplay diblokir (mungkin karena Low Power Mode). Menunggu interaksi user...", error);
+        });
+      }
+    };
+
+    // Coba play langsung
+    attemptPlay();
+
+    // Jika gagal karena Low Power Mode, paksa play saat user melakukan interaksi apapun (scroll, sentuh, klik)
+    const playOnInteraction = () => {
+      attemptPlay();
+      document.removeEventListener('touchstart', playOnInteraction);
+      document.removeEventListener('scroll', playOnInteraction);
+      document.removeEventListener('click', playOnInteraction);
+    };
+
+    document.addEventListener('touchstart', playOnInteraction, { passive: true });
+    document.addEventListener('scroll', playOnInteraction, { passive: true });
+    document.addEventListener('click', playOnInteraction, { passive: true });
+
+    return () => {
+      document.removeEventListener('touchstart', playOnInteraction);
+      document.removeEventListener('scroll', playOnInteraction);
+      document.removeEventListener('click', playOnInteraction);
+    };
+  }, []);
+
   return (
     <section id="home" className="w-full relative min-h-screen flex items-center bg-[#EBE6E0] pt-24 pb-16 overflow-hidden">
       
       {/* Full Screen Video Background */}
       <div className="absolute inset-0 w-full h-full z-0">
         <video 
+          ref={videoRef}
           autoPlay 
           loop 
           muted 

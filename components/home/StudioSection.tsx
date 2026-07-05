@@ -21,8 +21,10 @@ export default function StudioSection() {
         </div>
         <div className="w-full md:w-[65%] xl:w-2/3">
           <div 
+            role="img"
+            aria-label="Inside our premium tattoo studio in Bali"
             className="w-full aspect-[21/9] bg-[#333] bg-cover bg-center"
-            style={{ backgroundImage: "url('/about-us.png')" }}
+            style={{ backgroundImage: "url('/about-us.webp')" }}
           ></div>
         </div>
       </div>
