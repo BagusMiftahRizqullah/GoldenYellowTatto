@@ -86,15 +86,14 @@ export default function ProcessSection() {
         
         {/* Progress Bar Container */}
         <div className="relative mb-16">
-          {/* Background Line */}
-          <div className="absolute top-[30px] left-[10%] right-[10%] h-[1px] bg-gray-300"></div>
-          {/* Animated Fill Line */}
+          {/* Horizontal Line (Desktop) */}
+          <div className="hidden md:block absolute top-[30px] left-[10%] right-[10%] h-[1px] bg-gray-300"></div>
           <div 
-            className="absolute top-[30px] left-[10%] h-[1px] bg-[#1A1A1A] transition-all duration-75 ease-linear"
+            className="hidden md:block absolute top-[30px] left-[10%] h-[1px] bg-[#1A1A1A] transition-all duration-75 ease-linear"
             style={{ width: `${progress * 0.8}%` }}
           ></div>
 
-          <div className="flex flex-col md:flex-row justify-between items-start gap-4 relative">
+          <div className="flex flex-col md:flex-row justify-between items-start gap-8 md:gap-4 relative">
             {[
               { num: "01", title: "Consultation", desc: "We listen, sketch,\nand understand\nyour ideas." },
               { num: "02", title: "Design", desc: "We create a custom\ndesign, tailored\nexclusively for you." },
@@ -106,10 +105,21 @@ export default function ProcessSection() {
               const triggerPoint = i * 25;
               
               return (
-                <div key={i} className="flex flex-col items-center text-center relative z-10 w-full md:w-1/5">
+                <div key={i} className="flex flex-row md:flex-col items-start md:items-center text-left md:text-center relative z-10 w-full md:w-1/5 group">
                   
+                  {/* Vertical Line Segment (Mobile) */}
+                  {i < 4 && (
+                    <div className="md:hidden absolute top-[30px] bottom-[-62px] left-[29.5px] w-[1px] -z-10">
+                      <div className="absolute inset-0 bg-gray-300"></div>
+                      <div 
+                        className="absolute top-0 left-0 w-full bg-[#1A1A1A] transition-all duration-75 ease-linear"
+                        style={{ height: `${Math.max(0, Math.min(100, (progress - i * 25) * 4))}%` }}
+                      ></div>
+                    </div>
+                  )}
+
                   {/* Custom SVG Icon per step */}
-                  <div className="mb-6 bg-[#ede8e1] px-2 relative flex items-center justify-center w-[60px] h-[60px]">
+                  <div className="shrink-0 mb-0 md:mb-6 bg-[#ede8e1] relative flex items-center justify-center w-[60px] h-[60px] z-10">
                     
                     {/* Default static gray circle */}
                     <div className="absolute inset-0 rounded-full border border-gray-300"></div>
@@ -128,7 +138,7 @@ export default function ProcessSection() {
                         strokeWidth="1.5"
                         strokeDasharray="186" // circumference = 2 * PI * 29.5 ≈ 186
                         strokeDashoffset={progress >= triggerPoint ? "0" : "186"}
-                        className="transition-all duration-[1000ms] ease-out"
+                        className="transition-all duration-[1000ms] ease-out bg-[#ede8e1]"
                       />
                     </svg>
 
@@ -138,9 +148,11 @@ export default function ProcessSection() {
                     </div>
                   </div>
                   
-                  <span className="text-[16px] font-sans font-medium text-[#1A1A1A] mb-3 tracking-wide">{step.num}</span>
-                  <h4 className="text-[13px] font-sans font-bold text-[#1A1A1A] mb-4 tracking-wide">{step.title}</h4>
-                  <p className="text-[11px] font-sans text-gray-500 leading-[1.8] whitespace-pre-line">{step.desc}</p>
+                  <div className="ml-6 md:ml-0 flex flex-col pt-1 md:pt-0">
+                    <span className="text-[14px] md:text-[16px] font-sans font-medium text-[#1A1A1A] mb-1 md:mb-3 tracking-wide">{step.num}</span>
+                    <h4 className="text-[12px] md:text-[13px] font-sans font-bold text-[#1A1A1A] mb-2 md:mb-4 tracking-wide">{step.title}</h4>
+                    <p className="text-[10px] md:text-[11px] font-sans text-gray-500 leading-[1.6] md:leading-[1.8] whitespace-pre-line">{step.desc}</p>
+                  </div>
                 </div>
               );
             })}
