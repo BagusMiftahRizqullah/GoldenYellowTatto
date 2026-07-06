@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 
 const navLinks = [
   { href: '#', label: 'Home' },
-  { href: '#about', label: 'About' },
+  { href: '/about', label: 'About' },
   { href: '#artists', label: 'Artists' },
   { href: '#portfolio', label: 'Portfolio' },
   { href: '#studio', label: 'Studio' },
@@ -47,6 +47,13 @@ export default function Navbar() {
   };
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    // For non-anchor links (like /about), navigate normally
+    if (!href.startsWith('#')) {
+      closeMenu();
+      window.location.href = href;
+      return;
+    }
+
     e.preventDefault();
     closeMenu();
     // Smooth scroll to section
