@@ -13,7 +13,7 @@ export default function HeroSection() {
               loop
               muted
               playsinline
-              class="absolute inset-0 w-full h-full object-cover opacity-25 mix-blend-multiply pointer-events-none"
+              class="absolute inset-0 w-full h-full object-cover opacity-60 pointer-events-none"
             >
               <source src="/hero-video.mp4" type="video/mp4" />
             </video>
