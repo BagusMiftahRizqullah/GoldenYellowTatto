@@ -1,39 +1,155 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
+
+interface Artist {
+  name: string;
+  role: string;
+  photo: string;
+  instagram: string;
+  bio: string;
+}
+
+const artists: Artist[] = [
+  {
+    name: 'YUDA',
+    role: 'Founder / Realism',
+    photo: '/1persone.png',
+    instagram: 'https://instagram.com/goldenyellow_bali',
+    bio: 'With over 10 years of experience, Yuda founded Golden Yellow Tattoo with a vision to create a space where art meets intention.',
+  },
+  {
+    name: 'DUKE',
+    role: 'Japanese / Black & Grey',
+    photo: '/2persone.png',
+    instagram: 'https://instagram.com/goldenyellow_bali',
+    bio: 'Duke blends traditional Japanese motifs with modern black & grey techniques, crafting tattoos that honor heritage while pushing boundaries.',
+  },
+  {
+    name: 'DEVA',
+    role: 'Realism / Blackwork',
+    photo: '/3persone.png',
+    instagram: 'https://instagram.com/goldenyellow_bali',
+    bio: 'Deva specializes in hyper-realistic portraits and bold blackwork, turning skin into a canvas for lifelike masterpieces.',
+  },
+  {
+    name: 'ADIT',
+    role: 'Fine Line / Minimalist',
+    photo: '/4persone.png',
+    instagram: 'https://instagram.com/goldenyellow_bali',
+    bio: 'Adit brings a delicate touch to fine line and minimalist designs, creating elegant, understated tattoos with lasting impact.',
+  },
+];
 
 export default function ArtistsSection() {
-  const artists = [
-    { name: 'YUDA', role: 'Founder / Realism' },
-    { name: 'DUKE', role: 'Japanese / Black & Grey' },
-    { name: 'DEVA', role: 'Realism / Blackwork' },
-    { name: 'ADIT', role: 'Fine Line / Minimalist' }
-  ];
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [imageLoaded, setImageLoaded] = useState<Record<number, boolean>>({});
 
   return (
-    <section className="py-12 bg-[#ede8e1]">
-      <div className="container mx-auto px-4 lg:px-12 relative">
-        <div className="flex justify-between items-center mb-8">
-          <h2 className="text-[2rem] font-serif text-[#1A1A1A] tracking-wide">ARTISTS</h2>
-          <a href="#" className="text-[9px] font-bold tracking-[0.2em] uppercase text-[#1A1A1A] hover:text-gray-500 flex items-center gap-2">
-            View All Artists <span className="text-sm leading-none">→</span>
+    <section id="artists" className="py-16 md:py-24 bg-[#ede8e1]">
+      <div className="container mx-auto px-4 lg:px-12">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end mb-10 md:mb-14 gap-4">
+          <div>
+            <p className="text-[10px] font-extrabold tracking-[0.3em] uppercase text-[#1A1A1A]/50 mb-3 font-sans">
+              Meet the Team
+            </p>
+            <h2 className="text-[2rem] md:text-[2.5rem] font-serif font-bold text-[#1A1A1A] tracking-tight">
+              ARTISTS
+            </h2>
+          </div>
+          <a
+            href="/booking"
+            className="text-[11px] font-extrabold tracking-[0.2em] uppercase text-[#1A1A1A] hover:text-gray-500 flex items-center gap-2 self-start sm:self-auto transition-colors font-sans"
+          >
+            Book Your Artist <span className="text-base leading-none">→</span>
           </a>
         </div>
-        
-        {/* Navigation Arrow (Right) */}
-        <div className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 items-center justify-center text-gray-400 cursor-pointer hover:text-[#1A1A1A]">
-          <span className="text-xl font-light">›</span>
-        </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pr-0 md:pr-8">
-          {artists.map((person, i) => (
-            <div key={i} className="flex flex-col text-center">
-              <div className="aspect-[4/3] bg-[#333] mb-4 w-full object-cover">
-                {/* Placeholder for actual image */}
+        {/* Artists Grid */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+          {artists.map((artist, i) => (
+            <div
+              key={i}
+              className="group cursor-pointer"
+              onMouseEnter={() => setActiveIndex(i)}
+              onMouseLeave={() => setActiveIndex(null)}
+            >
+              {/* Photo Container */}
+              <div className="relative aspect-[3/4] bg-[#D9D2C8] overflow-hidden mb-4 shadow-sm">
+                {/* Skeleton loader */}
+                {!imageLoaded[i] && (
+                  <div className="absolute inset-0 bg-[#D9D2C8] animate-pulse" />
+                )}
+
+                {/* Actual Image */}
+                <img
+                  src={artist.photo}
+                  alt={artist.name}
+                  className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
+                    imageLoaded[i] ? 'opacity-100' : 'opacity-0'
+                  } ${
+                    activeIndex === i
+                      ? 'scale-105'
+                      : activeIndex !== null && activeIndex !== i
+                      ? 'scale-95 opacity-70'
+                      : 'scale-100'
+                  }`}
+                  onLoad={() =>
+                    setImageLoaded((prev) => ({ ...prev, [i]: true }))
+                  }
+                  loading="lazy"
+                />
+
+                {/* Hover Overlay */}
+                <div
+                  className={`absolute inset-0 bg-gradient-to-t from-[#1A1A1A]/70 via-[#1A1A1A]/20 to-transparent flex flex-col justify-end p-4 md:p-5 transition-all duration-500 ease-out ${
+                    activeIndex === i ? 'opacity-100' : 'opacity-0'
+                  }`}
+                >
+                  <p className="text-white/90 text-[11px] md:text-xs font-sans leading-relaxed line-clamp-3 md:line-clamp-4 mb-3">
+                    {artist.bio}
+                  </p>
+                  <a
+                    href={artist.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white text-[10px] font-extrabold tracking-[0.2em] uppercase hover:text-white/70 transition-colors font-sans inline-flex items-center gap-1"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    Instagram <span>↗</span>
+                  </a>
+                </div>
+
+                {/* Active indicator dot */}
+                <div
+                  className={`absolute top-3 right-3 w-2 h-2 rounded-full bg-white transition-all duration-300 ${
+                    activeIndex === i ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+                  }`}
+                />
               </div>
-              <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#1A1A1A]">{person.name}</span>
-              <span className="text-[8px] font-sans text-gray-500 tracking-wide mt-[2px]">{person.role}</span>
+
+              {/* Name & Role */}
+              <div className="text-center transition-all duration-300">
+                <span
+                  className={`block text-[11px] md:text-xs font-extrabold tracking-[0.2em] uppercase text-[#1A1A1A] transition-colors duration-300 font-sans ${
+                    activeIndex === i ? 'text-[#1A1A1A]' : 'text-[#1A1A1A]'
+                  }`}
+                >
+                  {artist.name}
+                </span>
+                <span className="block text-[9px] md:text-[10px] font-sans text-[#1A1A1A]/50 tracking-[0.15em] uppercase mt-1">
+                  {artist.role}
+                </span>
+              </div>
             </div>
           ))}
         </div>
+
+        {/* Mobile hint */}
+        <p className="text-center text-[9px] font-sans text-[#1A1A1A]/30 uppercase tracking-[0.2em] mt-6 md:hidden">
+          Tap to explore artists
+        </p>
       </div>
     </section>
   );
