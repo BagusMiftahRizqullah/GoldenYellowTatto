@@ -15,7 +15,7 @@ export default function StudioSection() {
           <p className="text-[12px] font-sans text-gray-600 mb-8 leading-loose max-w-[280px]">
             Every detail of our studio is<br/>designed to give you the best<br/>experience—clean, comfortable,<br/>and professional.
           </p>
-          <a href="#" className="text-[12px] font-bold tracking-[0.2em] uppercase text-[#1A1A1A] hover:text-gray-500 flex items-center gap-2">
+          <a href="/studio" className="text-[12px] font-bold tracking-[0.2em] uppercase text-[#1A1A1A] hover:text-gray-500 flex items-center gap-2">
             Explore Studio <span className="text-sm leading-none">→</span>
           </a>
         </div>

@@ -20,7 +20,7 @@ export default function AboutUsSection() {
             Every line carries intention.<br/>
             Every design exists only once.
           </div>
-          <a href="#legacy" className="text-[14px] font-bold tracking-[0.15em] uppercase text-[#1A1A1A] hover:text-gray-500 flex items-center gap-2">
+          <a href="/about" className="text-[14px] font-bold tracking-[0.15em] uppercase text-[#1A1A1A] hover:text-gray-500 flex items-center gap-2">
             READ OUR STORY <span>→</span>
           </a>
         </div>
