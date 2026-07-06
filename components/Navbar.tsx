@@ -8,10 +8,8 @@ const navLinks = [
   { href: '/artists', label: 'Artists' },
   { href: '/portfolio', label: 'Portfolio' },
   { href: '/studio', label: 'Studio' },
-  { href: '#process', label: 'Process' },
-  { href: '#legacy', label: 'Legacy' },
-  { href: '#faq', label: 'FAQ' },
-  { href: '#contact', label: 'Contact' },
+  { href: '/blogs', label: 'Blogs' },
+  { href: '/contact', label: 'Contact' },
 ];
 
 export default function Navbar() {

@@ -10,6 +10,7 @@ import ProcessSection from '../components/home/ProcessSection';
 import LegacyTimelineSection from '../components/home/LegacyTimelineSection';
 import CTABanner from '../components/home/CTABanner';
 import ArtistsSection from '../components/home/ArtistsSection';
+import FAQSection from '../components/home/FAQSection';
 import FeaturedMasterpiecesSection from '../components/home/FeaturedMasterpiecesSection';
 
 export default function Home() {
@@ -27,6 +28,7 @@ export default function Home() {
       <LegacyTimelineSection />
       <CTABanner />
       <ArtistsSection />
+      <FAQSection />
     </div>
   );
 }

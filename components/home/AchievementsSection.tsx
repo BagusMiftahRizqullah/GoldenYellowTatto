@@ -32,14 +32,14 @@ const AwardCard = ({ award }: { award: { year: string, title: string, subtitle: 
       <span className="text-[7px] sm:text-[8px] font-bold tracking-[0.15em] uppercase text-gray-500 whitespace-normal w-full">{award.subtitle}</span>
     </div>
 
-    {/* Right Arch Frame (Flipped) */}
+    {/* Right Arch Frame */}
     <Image 
-      src="/arch-left.png" 
+      src="/arch-right.png" 
       alt="Right Frame" 
       width={40} 
       height={96}
       unoptimized
-      className="absolute right-0 top-1/2 -translate-y-1/2 scale-x-[-1] opacity-80"
+      className="absolute right-0 top-1/2 -translate-y-1/2 opacity-80"
     />
   </div>
 );
