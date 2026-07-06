@@ -42,22 +42,22 @@ const stats = [
   { icon: Award, value: null, suffix: "", label: "MULTI INTERNATIONAL\nAWARD WINNING\nARTIST", duration: 2 },
 ];
 
-// Mobile hanya 4 item pertama (tampilkan index 0-3)
-const mobileStats = stats.slice(0, 4);
+// Mobile & Tablet: 4 item pertama (index 0-3)
+const mobileTabletStats = stats.slice(0, 4);
 
 export default function StatsBanner() {
   return (
-    <section className="py-4 md:py-12 bg-[#83725b] text-white">
+    <section className="py-4 lg:py-12 bg-[#83725b] text-white">
       <div className="container mx-auto px-4 lg:px-12 flex flex-col items-center">
         
-        {/* Title: Hidden on mobile */}
-        <h3 className="hidden md:block text-2xl font-serif-bold text-white leading-[1.1] mb-10 text-center">
+        {/* Title: Hidden on mobile & tablet, only desktop (lg+) */}
+        <h3 className="hidden lg:block text-2xl font-serif-bold text-white leading-[1.1] mb-10 text-center">
           WHY CLIENTS TRUST GOLDEN YELLOW
         </h3>
 
-        {/* Mobile: 4 item 1 baris horizontal dengan text */}
-        <div className="flex justify-around items-start w-full md:hidden">
-          {mobileStats.map((stat, i) => {
+        {/* Mobile & Tablet: 4 item 1 baris horizontal dengan text */}
+        <div className="flex justify-around items-start w-full lg:hidden">
+          {mobileTabletStats.map((stat, i) => {
             const Icon = stat.icon;
             return (
               <div key={i} className="flex flex-col items-center text-center w-16">
@@ -77,14 +77,14 @@ export default function StatsBanner() {
           })}
         </div>
 
-        {/* Desktop: Grid */}
-        <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-6 gap-4 w-full">
+        {/* Desktop (lg+): Grid 6 item */}
+        <div className="hidden lg:grid lg:grid-cols-6 gap-4 w-full">
           {stats.map((stat, i) => {
             const Icon = stat.icon;
             return (
               <div key={i} className="flex flex-col items-center justify-start text-center">
                 <Icon className="w-10 h-10 mb-3 stroke-[1.5]" />
-                <span className="text-[11px] md:text-[12px] font-bold tracking-[0.15em] uppercase leading-relaxed whitespace-pre-line">
+                <span className="text-[12px] font-bold tracking-[0.15em] uppercase leading-relaxed whitespace-pre-line">
                   {stat.value !== null && (
                     <span className="text-xl"><AnimatedCounter end={stat.value} suffix={stat.suffix} duration={stat.duration} /></span>
                   )}
