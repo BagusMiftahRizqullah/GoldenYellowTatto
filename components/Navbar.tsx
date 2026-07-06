@@ -5,7 +5,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'About' },
-  { href: '#artists', label: 'Artists' },
+  { href: '/artists', label: 'Artists' },
   { href: '#portfolio', label: 'Portfolio' },
   { href: '#studio', label: 'Studio' },
   { href: '#process', label: 'Process' },
