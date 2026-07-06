@@ -1,0 +1,205 @@
+'use client';
+
+import React, { useState, useEffect, useCallback } from 'react';
+
+const navLinks = [
+  { href: '#', label: 'Home' },
+  { href: '#about', label: 'About' },
+  { href: '#artists', label: 'Artists' },
+  { href: '#portfolio', label: 'Portfolio' },
+  { href: '#studio', label: 'Studio' },
+  { href: '#process', label: 'Process' },
+  { href: '#legacy', label: 'Legacy' },
+  { href: '#faq', label: 'FAQ' },
+  { href: '#contact', label: 'Contact' },
+];
+
+export default function Navbar() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  const closeMenu = useCallback(() => {
+    setIsOpen(false);
+    setTimeout(() => setVisible(false), 400); // match transition duration
+  }, []);
+
+  // Lock body scroll when menu open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
+  const handleToggle = () => {
+    if (!isOpen) {
+      setVisible(true);
+      // tiny delay so the 'visible' state applies before animation starts
+      requestAnimationFrame(() => setIsOpen(true));
+    } else {
+      setIsOpen(false);
+      setTimeout(() => setVisible(false), 400);
+    }
+  };
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault();
+    closeMenu();
+    // Smooth scroll to section
+    const id = href.replace('#', '');
+    if (id === '') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <>
+      {/* Navigation Bar */}
+      <header className="fixed top-0 z-50 w-full transition-all duration-300 bg-[#ede8e1]/95 backdrop-blur-md border-b border-[#C4BCB3]/30">
+        <div className="container mx-auto px-4 lg:px-12 h-20 md:h-24 flex items-center justify-between">
+          {/* Logo */}
+          <div className="flex flex-col items-start justify-center cursor-pointer">
+            <span className="text-sm md:text-base font-serif font-medium tracking-widest text-[#1A1A1A] uppercase leading-tight">Golden</span>
+            <span className="text-sm md:text-base font-serif font-medium tracking-widest text-[#1A1A1A] uppercase leading-tight">Yellow</span>
+            <span className="text-xs md:text-sm font-sans font-bold tracking-[0.2em] text-[#1A1A1A] uppercase mt-1">Tattoo</span>
+          </div>
+
+          {/* Desktop Navigation & Right Action */}
+          <div className="hidden xl:flex items-center space-x-8">
+            <nav className="flex items-center space-x-6 text-[11px] font-extrabold tracking-[0.15em] uppercase text-[#1A1A1A]">
+              {navLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="hover:text-gray-500 transition-colors"
+                  onClick={(e) => handleLinkClick(e, link.href)}
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+
+            <a
+              href="#booking"
+              className="bg-[#1A1A1A] hover:bg-black text-white text-[11px] font-extrabold uppercase tracking-[0.15em] py-3.5 px-6 rounded-none transition-colors"
+            >
+              Book Consultation
+            </a>
+          </div>
+
+          {/* Hamburger Button (mobile & tablet) */}
+          <div className="xl:hidden flex items-center">
+            <button
+              onClick={handleToggle}
+              className="relative w-8 h-8 flex items-center justify-center focus:outline-none group"
+              aria-label={isOpen ? 'Close menu' : 'Open menu'}
+            >
+              {/* Top line */}
+              <span
+                className={`absolute h-[2px] w-6 bg-[#1A1A1A] rounded transition-all duration-300 ease-out ${
+                  isOpen ? 'rotate-45 top-4' : 'top-[10px]'
+                }`}
+              />
+              {/* Middle line */}
+              <span
+                className={`absolute h-[2px] w-6 bg-[#1A1A1A] rounded transition-all duration-300 ease-out ${
+                  isOpen ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100 top-4'
+                }`}
+              />
+              {/* Bottom line */}
+              <span
+                className={`absolute h-[2px] w-6 bg-[#1A1A1A] rounded transition-all duration-300 ease-out ${
+                  isOpen ? '-rotate-45 top-4' : 'top-[22px]'
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile & Tablet Menu Drawer */}
+      {visible && (
+        <>
+          {/* Backdrop */}
+          <div
+            className={`fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity duration-400 xl:hidden ${
+              isOpen ? 'opacity-100' : 'opacity-0'
+            }`}
+            onClick={closeMenu}
+          />
+
+          {/* Drawer Panel */}
+          <div
+            className={`fixed top-0 right-0 z-50 h-full w-80 max-w-[85vw] bg-[#F3EFE9] shadow-2xl xl:hidden flex flex-col transition-transform duration-400 ease-out ${
+              isOpen ? 'translate-x-0' : 'translate-x-full'
+            }`}
+          >
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between px-6 h-20 md:h-24 border-b border-[#C4BCB3]/30">
+              <span className="text-sm font-serif font-medium tracking-widest text-[#1A1A1A] uppercase">Menu</span>
+              <button
+                onClick={handleToggle}
+                className="relative w-8 h-8 flex items-center justify-center focus:outline-none"
+                aria-label="Close menu"
+              >
+                <span className={`absolute h-[2px] w-6 bg-[#1A1A1A] rounded transition-all duration-300 ease-out ${isOpen ? 'rotate-45' : ''}`} />
+                <span className={`absolute h-[2px] w-6 bg-[#1A1A1A] rounded transition-all duration-300 ease-out ${isOpen ? '-rotate-45' : ''}`} />
+              </button>
+            </div>
+
+            {/* Nav Links */}
+            <nav className="flex-1 overflow-y-auto px-6 py-8">
+              <ul className="space-y-1">
+                {navLinks.map((link, index) => (
+                  <li
+                    key={link.href}
+                    className="overflow-hidden"
+                    style={{
+                      transitionDelay: `${index * 60}ms`,
+                    }}
+                  >
+                    <a
+                      href={link.href}
+                      onClick={(e) => handleLinkClick(e, link.href)}
+                      className={`block py-4 text-[13px] font-extrabold tracking-[0.15em] uppercase text-[#1A1A1A] border-b border-[#C4BCB3]/20 hover:text-gray-500 transition-all duration-400 ease-out ${
+                        isOpen ? 'translate-x-0 opacity-100' : 'translate-x-8 opacity-0'
+                      }`}
+                      style={{
+                        transitionDelay: `${index * 60}ms`,
+                        transitionProperty: 'transform, opacity, color',
+                      }}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            {/* Drawer Footer CTA */}
+            <div className={`px-6 py-6 border-t border-[#C4BCB3]/30 transition-all duration-400 ease-out delay-500 ${
+              isOpen ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+            }`}>
+              <a
+                href="#booking"
+                onClick={(e) => handleLinkClick(e, '#booking')}
+                className="block w-full bg-[#1A1A1A] hover:bg-black text-white text-[12px] font-extrabold uppercase tracking-[0.15em] py-4 text-center transition-colors"
+              >
+                Book Consultation
+              </a>
+            </div>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
