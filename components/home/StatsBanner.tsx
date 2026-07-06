@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Shield, PenTool, Edit3, ThumbsUp, Users, Award } from 'lucide-react';
-import { motion, useAnimation, useInView } from 'framer-motion';
+import { useInView } from 'framer-motion';
 
 function AnimatedCounter({ end, suffix = "", duration = 2 }: { end: number, suffix?: string, duration?: number }) {
   const [count, setCount] = useState(0);
@@ -33,60 +33,72 @@ function AnimatedCounter({ end, suffix = "", duration = 2 }: { end: number, suff
   return <span ref={ref}>{count}{suffix}</span>;
 }
 
+const stats = [
+  { icon: Shield, value: 15, suffix: "+", label: "YEARS OF\nEXPERIENCE", duration: 2.5 },
+  { icon: Edit3, value: 100, suffix: "%", label: "CUSTOM\nTATTOO", duration: 2.5 },
+  { icon: PenTool, value: 1000, suffix: "+", label: "PROFESSIONAL TATTOO\nCRAFTED", duration: 3 },
+  { icon: ThumbsUp, value: 100, suffix: "%", label: "ANYTIME 5\nRECOMMENDATION", duration: 2.5 },
+  { icon: Users, value: 1000, suffix: "+", label: "CLIENTS SERVED\nCREATION", duration: 3 },
+  { icon: Award, value: null, suffix: "", label: "MULTI INTERNATIONAL\nAWARD WINNING\nARTIST", duration: 2 },
+];
+
+// Mobile hanya 4 item pertama (tampilkan index 0-3)
+const mobileStats = stats.slice(0, 4);
+
 export default function StatsBanner() {
   return (
-    <section className="py-12 bg-[#83725b] text-white">
+    <section className="py-4 md:py-12 bg-[#83725b] text-white">
       <div className="container mx-auto px-4 lg:px-12 flex flex-col items-center">
         
-        <h3 className="text-2xl md:text-2xl font-serif-bold text-white leading-[1.1] mb-10 text-center">
+        {/* Title: Hidden on mobile */}
+        <h3 className="hidden md:block text-2xl font-serif-bold text-white leading-[1.1] mb-10 text-center">
           WHY CLIENTS TRUST GOLDEN YELLOW
         </h3>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 md:gap-4 w-full">
-          
-          <div className="flex flex-col items-center justify-start text-center">
-            <Shield className="w-8 h-8 md:w-10 md:h-10 mb-3 stroke-[1.5]" />
-            <span className="text-[10px] md:text-[11px] font-bold tracking-[0.15em] uppercase leading-relaxed">
-              <span className="text-xl md:text-1xl"><AnimatedCounter end={15} suffix="+" duration={2.5} /></span><br/>YEARS OF<br/>EXPERIENCE
-            </span>
-          </div>
-          
-          <div className="flex flex-col items-center justify-start text-center">
-            <Edit3 className="w-8 h-8 md:w-10 md:h-10 mb-3 stroke-[1.5]" />
-            <span className="text-[10px] md:text-[11px] font-bold tracking-[0.15em] uppercase leading-relaxed">
-              <span className="text-xl md:text-1xl"><AnimatedCounter end={100} suffix="%" duration={2.5} /></span><br/>CUSTOM<br/>TATTOO
-            </span>
-          </div>
-          
-          <div className="flex flex-col items-center justify-start text-center">
-            <PenTool className="w-8 h-8 md:w-10 md:h-10 mb-3 stroke-[1.5]" />
-            <span className="text-[10px] md:text-[11px] font-bold tracking-[0.15em] uppercase leading-relaxed">
-              <span className="text-xl md:text-1xl"><AnimatedCounter end={1000} suffix="+" duration={3} /></span><br/>PROFESSIONAL TATTOO<br/>CRAFTED
-            </span>
-          </div>
-          
-          <div className="flex flex-col items-center justify-start text-center">
-            <ThumbsUp className="w-8 h-8 md:w-10 md:h-10 mb-3 stroke-[1.5]" />
-            <span className="text-[10px] md:text-[11px] font-bold tracking-[0.15em] uppercase leading-relaxed">
-              <span className="text-xl md:text-1xl"><AnimatedCounter end={100} suffix="%" duration={2.5} /></span><br/>ANYTIME 5<br/>RECOMMENDATION
-            </span>
-          </div>
-          
-          <div className="flex flex-col items-center justify-start text-center">
-            <Users className="w-8 h-8 md:w-10 md:h-10 mb-3 stroke-[1.5]" />
-            <span className="text-[10px] md:text-[11px] font-bold tracking-[0.15em] uppercase leading-relaxed">
-              <span className="text-xl md:text-1xl"><AnimatedCounter end={1000} suffix="+" duration={3} /></span><br/>CLIENTS SERVED<br/>CREATION
-            </span>
-          </div>
-          
-          <div className="flex flex-col items-center justify-start text-center">
-            <Award className="w-8 h-8 md:w-10 md:h-10 mb-3 stroke-[1.5]" />
-            <span className="text-[10px] md:text-[12px] font-bold tracking-[0.15em] uppercase leading-relaxed">
-              MULTI INTERNATIONAL<br/>AWARD WINNING<br/>ARTIST
-            </span>
-          </div>
-
+        {/* Mobile: 4 item 1 baris horizontal dengan text */}
+        <div className="flex justify-around items-start w-full md:hidden">
+          {mobileStats.map((stat, i) => {
+            const Icon = stat.icon;
+            return (
+              <div key={i} className="flex flex-col items-center text-center w-16">
+                <Icon className="w-5 h-5 mb-0.5 stroke-[1.5]" />
+                <span className="text-[7px] font-bold tracking-[0.15em] uppercase leading-tight whitespace-pre-line">
+                  {stat.value !== null && (
+                    <span className="text-xs font-bold"><AnimatedCounter end={stat.value} suffix={stat.suffix} duration={stat.duration} /></span>
+                  )}
+                  {stat.value === null ? (
+                    <>{stat.label}</>
+                  ) : (
+                    <><br/>{stat.label}</>
+                  )}
+                </span>
+              </div>
+            );
+          })}
         </div>
+
+        {/* Desktop: Grid */}
+        <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-6 gap-4 w-full">
+          {stats.map((stat, i) => {
+            const Icon = stat.icon;
+            return (
+              <div key={i} className="flex flex-col items-center justify-start text-center">
+                <Icon className="w-10 h-10 mb-3 stroke-[1.5]" />
+                <span className="text-[11px] md:text-[12px] font-bold tracking-[0.15em] uppercase leading-relaxed whitespace-pre-line">
+                  {stat.value !== null && (
+                    <span className="text-xl"><AnimatedCounter end={stat.value} suffix={stat.suffix} duration={stat.duration} /></span>
+                  )}
+                  {stat.value === null ? (
+                    <>{stat.label}</>
+                  ) : (
+                    <><br/>{stat.label}</>
+                  )}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
       </div>
     </section>
   );
