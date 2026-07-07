@@ -17,10 +17,20 @@ const navLinks = [
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const closeMenu = useCallback(() => {
     setIsOpen(false);
     setTimeout(() => setVisible(false), 400); // match transition duration
+  }, []);
+
+  // Detect scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   // Lock body scroll when menu open
@@ -71,7 +81,7 @@ export default function Navbar() {
   return (
     <>
       {/* Navigation Bar */}
-      <header className="fixed top-0 z-50 w-full transition-all duration-300 bg-[#ede8e1]/95 backdrop-blur-md border-b border-[#C4BCB3]/30">
+      <header className={`fixed top-0 z-50 w-full transition-all duration-300 ${scrolled ? 'bg-[#0f0b0a]/95 backdrop-blur-md' : 'bg-transparent'}`}>
         <div className="container mx-auto px-4 lg:px-12 h-20 md:h-24 flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center cursor-pointer">
@@ -82,17 +92,18 @@ export default function Navbar() {
               height={102}
               className="object-contain"
               priority
+              style={{ filter: 'invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)' }}
             />
           </Link>
 
           {/* Desktop Navigation & Right Action */}
           <div className="hidden xl:flex items-center space-x-8">
-            <nav className="flex items-center space-x-6 text-[11px] font-extrabold tracking-[0.15em] uppercase text-[#1A1A1A]">
+            <nav className="flex items-center space-x-6 text-[11px] font-extrabold tracking-[0.15em] uppercase text-[#ba8426]">
               {navLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  className="hover:text-gray-500 transition-colors"
+                  className="hover:text-[#d4a03c] transition-colors"
                   onClick={(e) => handleLinkClick(e, link.href)}
                 >
                   {link.label}
@@ -102,7 +113,7 @@ export default function Navbar() {
 
             <a
               href="/booking"
-              className="bg-[#1A1A1A] hover:bg-black text-white text-[11px] font-extrabold uppercase tracking-[0.15em] py-3.5 px-6 rounded-none transition-colors"
+              className="bg-[#ba8426] hover:bg-[#d4a03c] text-[#0f0b0a] text-[11px] font-extrabold uppercase tracking-[0.15em] py-3.5 px-6 rounded-md transition-colors"
             >
               Book Consultation
             </a>
@@ -117,19 +128,19 @@ export default function Navbar() {
             >
               {/* Top line */}
               <span
-                className={`absolute h-[2px] w-6 bg-[#1A1A1A] rounded transition-all duration-300 ease-out ${
+                className={`absolute h-[2px] w-6 bg-[#ba8426] rounded transition-all duration-300 ease-out ${
                   isOpen ? 'rotate-45 top-4' : 'top-[10px]'
                 }`}
               />
               {/* Middle line */}
               <span
-                className={`absolute h-[2px] w-6 bg-[#1A1A1A] rounded transition-all duration-300 ease-out ${
+                className={`absolute h-[2px] w-6 bg-[#ba8426] rounded transition-all duration-300 ease-out ${
                   isOpen ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100 top-4'
                 }`}
               />
               {/* Bottom line */}
               <span
-                className={`absolute h-[2px] w-6 bg-[#1A1A1A] rounded transition-all duration-300 ease-out ${
+                className={`absolute h-[2px] w-6 bg-[#ba8426] rounded transition-all duration-300 ease-out ${
                   isOpen ? '-rotate-45 top-4' : 'top-[22px]'
                 }`}
               />
@@ -151,20 +162,20 @@ export default function Navbar() {
 
           {/* Drawer Panel */}
           <div
-            className={`fixed top-0 right-0 z-50 h-full w-80 max-w-[85vw] bg-[#F3EFE9] shadow-2xl xl:hidden flex flex-col transition-transform duration-400 ease-out ${
+            className={`fixed top-0 right-0 z-50 h-full w-80 max-w-[85vw] bg-black/90 backdrop-blur-md shadow-2xl xl:hidden flex flex-col transition-transform duration-400 ease-out ${
               isOpen ? 'translate-x-0' : 'translate-x-full'
             }`}
           >
             {/* Drawer Header */}
-            <div className="flex items-center justify-between px-6 h-20 md:h-24 border-b border-[#C4BCB3]/30">
-              <span className="text-sm font-serif font-medium tracking-widest text-[#1A1A1A] uppercase">Menu</span>
+            <div className="flex items-center justify-between px-6 h-20 md:h-24">
+              <span className="text-sm font-serif font-medium tracking-widest text-[#ba8426] uppercase">Menu</span>
               <button
                 onClick={handleToggle}
                 className="relative w-8 h-8 flex items-center justify-center focus:outline-none"
                 aria-label="Close menu"
               >
-                <span className={`absolute h-[2px] w-6 bg-[#1A1A1A] rounded transition-all duration-300 ease-out ${isOpen ? 'rotate-45' : ''}`} />
-                <span className={`absolute h-[2px] w-6 bg-[#1A1A1A] rounded transition-all duration-300 ease-out ${isOpen ? '-rotate-45' : ''}`} />
+                <span className={`absolute h-[2px] w-6 bg-[#ba8426] rounded transition-all duration-300 ease-out ${isOpen ? 'rotate-45' : ''}`} />
+                <span className={`absolute h-[2px] w-6 bg-[#ba8426] rounded transition-all duration-300 ease-out ${isOpen ? '-rotate-45' : ''}`} />
               </button>
             </div>
 
@@ -182,7 +193,7 @@ export default function Navbar() {
                     <a
                       href={link.href}
                       onClick={(e) => handleLinkClick(e, link.href)}
-                      className={`block py-4 text-[13px] font-extrabold tracking-[0.15em] uppercase text-[#1A1A1A] border-b border-[#C4BCB3]/20 hover:text-gray-500 transition-all duration-400 ease-out ${
+                      className={`block py-4 text-[13px] font-extrabold tracking-[0.15em] uppercase text-[#ba8426] hover:text-[#d4a03c] transition-all duration-400 ease-out ${
                         isOpen ? 'translate-x-0 opacity-100' : 'translate-x-8 opacity-0'
                       }`}
                       style={{
@@ -198,13 +209,13 @@ export default function Navbar() {
             </nav>
 
             {/* Drawer Footer CTA */}
-            <div className={`px-6 py-6 border-t border-[#C4BCB3]/30 transition-all duration-400 ease-out delay-500 ${
+            <div className={`px-6 py-6 transition-all duration-400 ease-out delay-500 ${
               isOpen ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
             }`}>
               <a
                 href="/booking"
                 onClick={(e) => handleLinkClick(e, '/booking')}
-                className="block w-full bg-[#1A1A1A] hover:bg-black text-white text-[12px] font-extrabold uppercase tracking-[0.15em] py-4 text-center transition-colors"
+                className="block w-full bg-[#ba8426] hover:bg-[#d4a03c] text-[#0f0b0a] text-[12px] font-extrabold uppercase tracking-[0.15em] py-4 text-center rounded-md transition-colors"
               >
                 Book Consultation
               </a>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 
 const achievements = [
@@ -13,190 +13,126 @@ const achievements = [
   { year: "2024", title: "BEST REALISM", subtitle: "Global Ink Masters" }
 ];
 
-const AwardCard = ({ award }: { award: { year: string, title: string, subtitle: string } }) => (
-  <div className="flex items-center justify-center relative w-56 h-32 shrink-0 mx-6">
-    {/* Left Arch Frame */}
+const AwardItem = ({ award }: { award: typeof achievements[0] }) => (
+  <div className="flex items-center justify-center relative w-[32%] max-w-[280px] aspect-[4/3] shrink-0">
     <Image 
       src="/arch-left.png" 
       alt="Left Frame" 
-      width={40} 
-      height={96}
+      width={28} 
+      height={64}
       unoptimized
-      className="absolute left-0 top-1/2 -translate-y-1/2 opacity-80"
+      className="absolute left-0 top-1/2 -translate-y-1/2 opacity-80 w-[18%] h-auto"
+      style={{ filter: 'invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)' }}
     />
-
-    {/* Text Content */}
-    <div className="flex flex-col items-center justify-center text-center px-8 w-full">
-      <span className="text-[8px] sm:text-[9px] font-bold tracking-[0.1em] uppercase text-[#1A1A1A] whitespace-normal w-full">{award.title}</span>
-      <span className="text-[12px] sm:text-[14px] font-bold my-1 text-[#1A1A1A]">{award.year}</span>
-      <span className="text-[7px] sm:text-[8px] font-bold tracking-[0.15em] uppercase text-gray-500 whitespace-normal w-full">{award.subtitle}</span>
+    <div className="flex flex-col items-center justify-center text-center px-3 w-full">
+      <span className="text-[clamp(6px,1.4vw,10px)] font-bold tracking-[0.1em] uppercase text-[#1A1A1A] whitespace-normal w-full leading-tight">{award.title}</span>
+      <span className="text-[clamp(10px,2.2vw,18px)] font-bold my-1 text-[#1A1A1A] leading-tight">{award.year}</span>
+      <span className="text-[clamp(5px,1.1vw,9px)] font-bold tracking-[0.1em] uppercase text-gray-500 whitespace-normal w-full leading-tight">{award.subtitle}</span>
     </div>
-
-    {/* Right Arch Frame */}
     <Image 
       src="/arch-right.png" 
       alt="Right Frame" 
-      width={40} 
-      height={96}
+      width={28} 
+      height={64}
       unoptimized
-      className="absolute right-0 top-1/2 -translate-y-1/2 opacity-80"
+      className="absolute right-0 top-1/2 -translate-y-1/2 opacity-80 w-[18%] h-auto"
+      style={{ filter: 'invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)' }}
     />
   </div>
 );
 
 export default function AchievementsSection() {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const isDragging = useRef(false);
-  const [activeDot, setActiveDot] = useState(0);
+  const [expanded, setExpanded] = useState(false);
 
-  useEffect(() => {
-    // 35s is the total animation time for 7 items
-    // We want 3 dots to cycle evenly through the 35 seconds
-    const interval = setInterval(() => {
-      setActiveDot((prev) => (prev + 1) % 3);
-    }, (35000 / 3)); // Change dot every ~11.6 seconds
+  // Slice 5 items for default view, remaining for expand
+  const alwaysVisibleItems = achievements.slice(0, 5);
+  const extraItems = achievements.slice(5);
 
-    return () => clearInterval(interval);
-  }, []);
+  // Group each into rows of 3
+  const groupIntoRows = (items: typeof achievements) => {
+    const result: typeof achievements[] = [];
+    for (let i = 0; i < items.length; i += 3) {
+      result.push(items.slice(i, i + 3));
+    }
+    return result;
+  };
 
-  useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    let animationFrameId: number;
-    let isPaused = false;
-    let scrollPos = container.scrollLeft;
-
-    const scroll = () => {
-      if (!container) return;
-      
-      const halfWidth = container.scrollWidth / 2;
-
-      if (!isPaused && !isDragging.current) {
-        scrollPos += 0.5; // Scroll speed
-        
-        if (scrollPos >= halfWidth) {
-          scrollPos -= halfWidth;
-        }
-        
-        container.scrollLeft = scrollPos;
-      } else {
-        // Keep synced when user manually scrolls
-        scrollPos = container.scrollLeft;
-        
-        // Handle infinite scrolling loop during manual swipe
-        if (scrollPos >= halfWidth) {
-          container.scrollLeft = scrollPos - halfWidth;
-          scrollPos = container.scrollLeft;
-        } else if (scrollPos <= 0) {
-          container.scrollLeft = scrollPos + halfWidth;
-          scrollPos = container.scrollLeft;
-        }
-      }
-      animationFrameId = requestAnimationFrame(scroll);
-    };
-
-    animationFrameId = requestAnimationFrame(scroll);
-
-    const handleMouseEnter = () => { isPaused = true; };
-    const handleMouseLeave = () => { isPaused = false; };
-    const handleTouchStart = () => { isDragging.current = true; };
-    const handleTouchEnd = () => { isDragging.current = false; };
-    
-    // Add mouse drag support
-    let startX: number;
-    let scrollLeft: number;
-
-    const handleMouseDown = (e: MouseEvent) => {
-      isDragging.current = true;
-      startX = e.pageX - container.offsetLeft;
-      scrollLeft = container.scrollLeft;
-    };
-
-    const handleMouseLeaveDrag = () => {
-      isDragging.current = false;
-      isPaused = false;
-    };
-
-    const handleMouseUp = () => {
-      isDragging.current = false;
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isDragging.current) return;
-      e.preventDefault();
-      const x = e.pageX - container.offsetLeft;
-      const walk = (x - startX) * 2; // Scroll-fast
-      container.scrollLeft = scrollLeft - walk;
-    };
-
-    container.addEventListener('mouseenter', handleMouseEnter);
-    container.addEventListener('mouseleave', handleMouseLeave);
-    
-    // Touch events for mobile swiping
-    container.addEventListener('touchstart', handleTouchStart);
-    container.addEventListener('touchend', handleTouchEnd);
-    
-    // Mouse events for desktop dragging
-    container.addEventListener('mousedown', handleMouseDown);
-    container.addEventListener('mouseleave', handleMouseLeaveDrag);
-    container.addEventListener('mouseup', handleMouseUp);
-    container.addEventListener('mousemove', handleMouseMove);
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      if (container) {
-        container.removeEventListener('mouseenter', handleMouseEnter);
-        container.removeEventListener('mouseleave', handleMouseLeave);
-        
-        container.removeEventListener('touchstart', handleTouchStart);
-        container.removeEventListener('touchend', handleTouchEnd);
-        
-        container.removeEventListener('mousedown', handleMouseDown);
-        container.removeEventListener('mouseleave', handleMouseLeaveDrag);
-        container.removeEventListener('mouseup', handleMouseUp);
-        container.removeEventListener('mousemove', handleMouseMove);
-      }
-    };
-  }, []);
+  const alwaysVisibleRows = groupIntoRows(alwaysVisibleItems);
+  const extraRows = groupIntoRows(extraItems);
 
   return (
-    <section className="py-12 bg-[#EBE6E0] border-t border-[#C4BCB3]/30 overflow-hidden relative">
+    <section className="pt-16 pb-8 bg-[#f4efed] border-t border-[#C4BCB3]/30 overflow-hidden relative">
       <div className="container mx-auto px-4 lg:px-12 text-center relative z-10">
-        <h2 className="text-xl md:text-2xl font-serif font-bold uppercase tracking-[0.2em] text-[#1A1A1A] mb-8">
-          Achievements
+        <h2 className="text-xl md:text-2xl font-serif font-bold uppercase text-[#ba8426] mb-3">
+          AWARD-WINNING STUDIO
         </h2>
       </div>
-      
-      {/* Horizontal Continuous Scrollable Container */}
-      <div className="w-full relative group py-4">
-        {/* Gradient Masks for smooth edge fading */}
-        <div className="absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r from-[#EBE6E0] to-transparent z-10 pointer-events-none"></div>
-        <div className="absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-[#EBE6E0] to-transparent z-10 pointer-events-none"></div>
 
-        <div 
-          ref={scrollContainerRef}
-          className="flex overflow-x-auto hide-scrollbar whitespace-nowrap cursor-grab active:cursor-grabbing"
-          style={{ scrollBehavior: 'auto' }}
+      {/* Grid Layout */}
+      <div className="flex flex-col items-center gap-3 sm:gap-4 px-2 sm:px-4 max-w-5xl mx-auto">
+        {/* Always visible: 5 items (row1: 3, row2: 2 centered) */}
+        {alwaysVisibleRows.map((row, rowIdx) => {
+          const isCenteredRow = row.length === 2;
+          return (
+            <div key={rowIdx} className="flex justify-center gap-3 sm:gap-4 w-full">
+              {isCenteredRow && <div className="w-[16%] max-w-[140px] shrink-0" />}
+              {row.map((award, i) => (
+                <AwardItem key={`${rowIdx}-${i}`} award={award} />
+              ))}
+              {isCenteredRow && <div className="w-[16%] max-w-[140px] shrink-0" />}
+            </div>
+          );
+        })}
+
+        {/* Expandable extra rows with animation */}
+        <div
+          className="flex flex-col items-center gap-3 sm:gap-4 w-full overflow-hidden transition-all duration-500 ease-in-out"
+          style={{
+            maxHeight: expanded ? `${extraRows.length * 160}px` : "0px",
+            opacity: expanded ? 1 : 0,
+            transform: expanded ? "translateY(0)" : "translateY(-10px)"
+          }}
         >
-          <div className="flex w-max">
-            {achievements.map((award, i) => (
-              <AwardCard key={`orig-${i}`} award={award} />
-            ))}
-          </div>
+          {extraRows.map((row, rowIdx) => (
+            <div key={rowIdx} className="flex justify-center gap-3 sm:gap-4 w-full">
+              {row.map((award, i) => (
+                <AwardItem key={`extra-${rowIdx}-${i}`} award={award} />
+              ))}
+            </div>
+          ))}
         </div>
       </div>
-      
-      {/* Pagination Dots */}
-      <div className="flex justify-center gap-2 mt-6">
-        {[0, 1, 2].map((index) => (
-          <div 
-            key={index} 
-            className={`w-1.5 h-1.5 rounded-full transition-colors duration-500 ${
-              activeDot === index ? 'bg-[#1A1A1A]' : 'bg-[#C4BCB3]'
-            }`}
-          ></div>
-        ))}
+
+      {/* AND MORE AWARDS Button */}
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            @keyframes bounce-up-down{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+            @keyframes fade-slide-in{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+          `
+        }}
+      />
+      <div className="flex justify-center mt-2">
+        <button
+          onClick={() => setExpanded(!expanded)}
+          className="flex flex-col items-center gap-0.5 text-[#ba8426] hover:text-[#d4a03c] transition-colors text-xs sm:text-sm font-bold uppercase tracking-[0.15em]"
+          style={{ animation: !expanded ? "bounce-up-down 2s ease-in-out infinite" : undefined }}
+        >
+          {expanded ? "SHOW LESS" : "AND MORE AWARDS"}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-6 h-6 sm:w-8 sm:h-8 transition-transform duration-300"
+            style={{ transform: expanded ? "rotate(180deg)" : "rotate(0deg)" }}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </button>
       </div>
     </section>
   );

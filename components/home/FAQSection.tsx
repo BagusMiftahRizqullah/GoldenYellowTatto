@@ -1,147 +1,116 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 
-interface FAQItem {
+interface FAQ {
   question: string;
   answer: string;
 }
 
-const faqs: FAQItem[] = [
+const faqs: FAQ[] = [
   {
-    question: 'Do I need to book a consultation first?',
-    answer:
-      'Yes, we highly recommend booking a consultation before your actual tattoo session. This allows us to discuss your design ideas, placement, size, and answer any questions you may have. Consultations are free and typically last 15–30 minutes.',
+    question: 'How do I book an appointment?',
+    answer: 'Simply head to our booking page, select your preferred date and time from our available slots, and fill in a brief description of your tattoo idea. Our team will confirm within 24 hours.',
   },
   {
-    question: 'How much should a tattoo cost in Bali?',
-    answer:
-      'Tattoos in Bali typically range from IDR 500,000 ($30 USD) for a tiny studio minimum to over IDR 25,000,000 ($1,600 USD) for extensive, multi-session custom work. Most reputable shops charge by the hour (IDR 1,000,000 to 2,000,000) or offer flat rates depending on size, detail, and placement.',
+    question: 'How much does a tattoo cost?',
+    answer: 'Pricing depends on design complexity, size, and estimated session time. We provide a detailed quote during your consultation. Our minimum charge starts at IDR 1,500,000.',
   },
   {
-    question: 'Is it safe? What about hygiene?',
-    answer:
-      'Absolutely. We adhere to hospital-grade sterilization standards. All needles are single-use, stations are fully sanitized between clients, and we use Class S autoclave sterilization. Our studio exceeds international health and safety regulations.',
+    question: 'Is it safe and hygienic?',
+    answer: 'Absolutely. We follow strict hospital-grade sterilization protocols, use single-use needles and equipment, and our artists are certified in bloodborne pathogen prevention.',
   },
   {
-    question: 'Do you accept walk-ins?',
-    answer:
-      'While we prioritize appointments and consultations, we do accept walk-ins based on artist availability. To avoid disappointment, we strongly recommend booking in advance through our website or by contacting us directly.',
+    question: "I'm visiting Bali. Can I still book?",
+    answer: 'Yes! We frequently work with travelers. We recommend booking well in advance of your trip to secure your spot. We can handle consultations online before you arrive.',
   },
   {
-    question: 'How should I prepare for my tattoo session?',
-    answer:
-      'Get a good night\'s sleep, eat a proper meal beforehand, stay hydrated, and avoid alcohol 24 hours before your session. Wear comfortable clothing that allows easy access to the area being tattooed. Your artist will provide specific preparation instructions during your consultation.',
+    question: 'Do I need to bring my own design?',
+    answer: 'Not at all! You can bring a reference or just an idea. Our artists specialize in creating custom designs tailored to your vision and body placement.',
   },
   {
-    question: 'What is your cancellation policy?',
-    answer:
-      'We require at least 48 hours notice for cancellations or rescheduling. A non-refundable deposit is required to secure your appointment. Deposits are deducted from your final session cost. Late cancellations or no-shows will forfeit the deposit.',
+    question: 'How long does a session typically take?',
+    answer: 'Session length varies depending on the design\'s size, detail, and placement. Small pieces may take 1–2 hours, while larger, intricate work can span multiple sessions of 3–6 hours each.',
   },
   {
-    question: 'Do you offer cover-up tattoos?',
-    answer:
-      'Yes, many of our artists specialize in cover-up work. During your consultation, bring a clear photo of your existing tattoo so we can assess the best approach. Cover-ups often require designs larger and darker than the original, so we will discuss all options with you.',
+    question: 'Can I see the design before my appointment?',
+    answer: 'Yes! After your consultation, your artist will prepare a digital mockup of the design for your review. Revisions are included to ensure you\'re completely satisfied.',
   },
   {
-    question: 'How long does healing take?',
-    answer:
-      'Initial healing (surface layer) takes about 2–3 weeks. Full healing of deeper skin layers can take 2–3 months. We provide comprehensive aftercare instructions and premium healing products. Proper aftercare is essential for the best results.',
+    question: 'Do you do cover-ups?',
+    answer: 'Yes, our artists are highly experienced in cover-up work. During your consultation, we\'ll assess your existing tattoo and design a piece that effectively conceals it.',
   },
 ];
 
-export default function FAQSection() {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-
-  const toggle = (index: number) => {
-    setActiveIndex((prev) => (prev === index ? null : index));
-  };
+function FAQItem({ faq }: { faq: FAQ }) {
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <section id="faq" className="pt-4 md:pt-24 pb-16 md:pb-24 bg-[#ede8e1]">
+    <div className="bg-[#e9e3df] rounded-xl mb-3 border border-black/[0.03]">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full flex items-center justify-between px-6 py-4 text-left group"
+      >
+        {/* Question */}
+        <span className="text-sm md:text-base font-bold text-[#1a1512] pr-4">
+          {faq.question}
+        </span>
+
+        {/* Toggle Icon */}
+        <span
+          className={`text-[#ba8426] text-2xl font-light leading-none transition-transform duration-300 shrink-0 ${
+            isOpen ? 'rotate-45' : ''
+          }`}
+        >
+          +
+        </span>
+      </button>
+
+      {/* Answer */}
+      <div
+        className={`overflow-hidden transition-all duration-300 ${
+          isOpen ? 'max-h-48 pb-5 opacity-100' : 'max-h-0 opacity-0'
+        }`}
+      >
+        <p className="text-sm text-[#6b6560] leading-relaxed px-6">
+          {faq.answer}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default function FAQSection() {
+  return (
+    <section className="py-20 md:py-28 bg-[#f4efed] relative overflow-hidden">
       <div className="container mx-auto px-4 lg:px-12">
-        {/* Header */}
-        <div className="text-center mb-12 md:mb-16">
-          <p className="text-[10px] font-extrabold tracking-[0.3em] uppercase text-[#1A1A1A]/40 mb-4 font-sans">
-            Your Questions, Answered
-          </p>
-          <h2 className="text-[1.8rem] md:text-[2.5rem] lg:text-[3rem] font-serif font-bold text-[#1A1A1A] leading-tight">
-            Frequently Asked <span className="italic font-normal">Questions</span>
+        <div className="max-w-4xl mx-auto">
+          {/* Section Header */}
+          <h2 className="text-2xl md:text-3xl font-serif font-bold text-[#ba8426] mb-6 md:mb-8">
+            FAQ
           </h2>
-          <p className="text-sm font-sans text-[#1A1A1A]/50 mt-4 max-w-lg mx-auto leading-relaxed">
-            Everything you need to know before your first session.
-          </p>
-        </div>
 
-        {/* FAQ Accordion */}
-        <div className="max-w-3xl mx-auto divide-y divide-[#C4BCB3]/30">
-          {faqs.map((faq, index) => {
-            const isActive = activeIndex === index;
+          {/* FAQ List */}
+          <div className="flex flex-col">
+            {faqs.map((faq, index) => (
+              <FAQItem key={index} faq={faq} />
+            ))}
+          </div>
 
-            return (
-              <div key={index} className="py-4 md:py-5">
-                <button
-                  onClick={() => toggle(index)}
-                  className="w-full flex items-start justify-between gap-4 text-left group"
-                  aria-expanded={isActive}
-                >
-                  {/* Number + Question */}
-                  <div className="flex items-start gap-4 md:gap-6">
-                    <span className="text-[10px] md:text-[11px] font-extrabold font-sans text-[#C4BCB3] mt-1 w-6 flex-shrink-0">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <h3 className="text-[13px] md:text-[14px] font-extrabold tracking-[0.08em] uppercase text-[#1A1A1A] font-sans pr-4">
-                      {faq.question}
-                    </h3>
-                  </div>
-
-                  {/* Icon */}
-                  <span
-                    className={`flex-shrink-0 w-6 h-6 flex items-center justify-center text-[#1A1A1A]/40 group-hover:text-[#1A1A1A] transition-all duration-300 mt-0.5 ${
-                      isActive ? 'rotate-45' : 'rotate-0'
-                    }`}
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 4v16m8-8H4"
-                      />
-                    </svg>
-                  </span>
-                </button>
-
-                {/* Answer */}
-                <div
-                  className={`grid transition-all duration-400 ease-out ${
-                    isActive ? 'grid-rows-[1fr] opacity-100 mt-3' : 'grid-rows-[0fr] opacity-0 mt-0'
-                  }`}
-                >
-                  <div className="overflow-hidden">
-                    <div className="pl-10 md:pl-14 pb-2">
-                      <p className="text-[12px] md:text-[13px] font-sans text-[#1A1A1A]/55 leading-relaxed">
-                        {faq.answer}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Bottom prompt */}
-        <div className="text-center mt-12 md:mt-16">
-          <p className="text-[11px] font-medium font-sans text-[#1A1A1A]/50 mb-4">
-            Still have questions?
-          </p>
-          <a
-            href="/contact"
-            className="inline-block text-[11px] font-extrabold tracking-[0.2em] uppercase text-[#1A1A1A] hover:text-gray-500 border-b-2 border-[#C4BCB3] hover:border-[#1A1A1A] pb-1 transition-all duration-300 font-sans"
-          >
-            Contact Us
-          </a>
+          {/* Contact Link */}
+          <div className="text-center mt-12">
+            <p className="text-xs text-[#6b6560] mb-3">
+              Still have questions?
+            </p>
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.2em] uppercase text-[#ba8426] hover:text-[#9e7020] transition-colors group"
+            >
+              Contact Us
+              <span className="text-lg leading-none group-hover:translate-x-1 transition-transform duration-300">→</span>
+            </Link>
+          </div>
         </div>
       </div>
     </section>
