@@ -112,17 +112,36 @@ model User {
 }
 
 model Blog {
-  id          String   @id @default(cuid())
-  title       String
-  slug        String   @unique
-  excerpt     String   @db.Text
-  content     String   @db.Text
-  coverImage  String?
-  authorId    String
-  author      User @relation(fields: [authorId], references: [id])
-  published   Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String         @id @default(cuid())
+  title         String
+  slug          String         @unique
+  excerpt       String         @db.Text
+  content       String         @db.Text
+  coverImage    String?
+  authorId      String
+  author        User           @relation(fields: [authorId], references: [id])
+  published     Boolean        @default(false)
+  categories    BlogOnCategory[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model BlogCategory {
+  id        String             @id @default(cuid())
+  name      String             @unique
+  slug      String             @unique
+  blogs     BlogOnCategory[]
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+}
+
+model BlogOnCategory {
+  blogId         String
+  blog           Blog         @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  blogCategoryId String
+  blogCategory   BlogCategory @relation(fields: [blogCategoryId], references: [id], onDelete: Cascade)
+
+  @@id([blogId, blogCategoryId])
 }
 
 model SiteSetting {

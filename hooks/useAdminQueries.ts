@@ -47,6 +47,29 @@ export interface User {
   createdAt: string;
 }
 
+export interface BlogCategoryRelation {
+  blogCategory: {
+    id: string;
+    name: string;
+    slug: string;
+  };
+}
+
+export interface Blog {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt?: string;
+  content: string;
+  coverImage?: string;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+  author?: { name: string };
+  categories?: BlogCategoryRelation[];
+  categoryIds?: string[];
+}
+
 // --------------- constants ---------------
 export const statusColors: Record<string, string> = {
   PENDING_DP: "text-yellow-400 border-yellow-500/50 bg-yellow-500/10",
@@ -131,6 +154,66 @@ async function deleteUserApi(id: string) {
   return res.json();
 }
 
+// Blogs
+async function fetchBlogs(params: {
+  page: number;
+  search: string;
+}): Promise<{ blogs: Blog[]; totalPages: number }> {
+  const sp = new URLSearchParams();
+  sp.set("page", String(params.page));
+  if (params.search) sp.set("search", params.search);
+  const res = await fetch(`/api/admin/blogs?${sp.toString()}`);
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || "Failed to load blogs");
+  }
+  return res.json();
+}
+
+async function fetchBlog(slug: string): Promise<Blog> {
+  const res = await fetch(`/api/admin/blogs/${slug}`);
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || "Failed to load blog");
+  }
+  return res.json();
+}
+
+async function createBlogApi(data: Partial<Blog>) {
+  const res = await fetch("/api/admin/blogs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || "Failed to create blog");
+  }
+  return res.json();
+}
+
+async function updateBlogApi(slug: string, data: Partial<Blog>) {
+  const res = await fetch(`/api/admin/blogs/${slug}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || "Failed to update blog");
+  }
+  return res.json();
+}
+
+async function deleteBlogApi(slug: string) {
+  const res = await fetch(`/api/admin/blogs/${slug}`, { method: "DELETE" });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || "Failed to delete blog");
+  }
+  return res.json();
+}
+
 // --------------- hooks ---------------
 
 /** Dashboard */
@@ -178,6 +261,55 @@ export function useDeleteUser() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin", "users"] });
       qc.invalidateQueries({ queryKey: ["admin", "dashboard"] });
+    },
+  });
+}
+
+/** Blogs */
+export function useBlogs(page: number, search: string) {
+  return useQuery({
+    queryKey: ["admin", "blogs", page, search],
+    queryFn: () => fetchBlogs({ page, search }),
+    placeholderData: (prev) => prev,
+  });
+}
+
+export function useBlog(slug: string) {
+  return useQuery({
+    queryKey: ["admin", "blog", slug],
+    queryFn: () => fetchBlog(slug),
+    enabled: !!slug,
+  });
+}
+
+export function useCreateBlog() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: Partial<Blog>) => createBlogApi(data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "blogs"] });
+    },
+  });
+}
+
+export function useUpdateBlog() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ slug, data }: { slug: string; data: Partial<Blog> }) =>
+      updateBlogApi(slug, data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "blogs"] });
+      qc.invalidateQueries({ queryKey: ["admin", "blog"] });
+    },
+  });
+}
+
+export function useDeleteBlog() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (slug: string) => deleteBlogApi(slug),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "blogs"] });
     },
   });
 }

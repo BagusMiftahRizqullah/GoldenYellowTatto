@@ -118,7 +118,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* ============ SIDEBAR — DESKTOP (fixed) ============ */}
       <aside
         className={`hidden lg:flex fixed left-0 top-0 h-full bg-white border-r border-[#C4BCB3]/30 transition-all duration-300 z-50 flex-col ${
-          collapsed ? "w-[72px]" : "w-[220px]"
+          collapsed ? "w-[64px]" : "w-[180px]"
         }`}
       >
         {sidebarContent}
@@ -126,7 +126,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* ============ SIDEBAR — MOBILE/TABLET (slide-in drawer) ============ */}
       <aside
-        className={`lg:hidden fixed left-0 top-0 h-full bg-white border-r border-[#C4BCB3]/30 transition-transform duration-300 z-50 flex flex-col w-[260px] shadow-xl ${
+        className={`lg:hidden fixed left-0 top-0 h-full bg-white border-r border-[#C4BCB3]/30 transition-transform duration-300 z-50 flex flex-col w-[240px] shadow-xl ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -170,7 +170,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         onClick={() => setCollapsed(!collapsed)}
         className="hidden lg:flex fixed top-4 z-[60] w-6 h-6 rounded-full bg-white border border-[#C4BCB3]/40 shadow-md items-center justify-center text-[#1A1A1A]/50 hover:text-[#D4AF37] hover:border-[#D4AF37]/60 transition-all duration-300 cursor-pointer"
         style={{
-          left: collapsed ? "60px" : "208px",
+          left: collapsed ? "52px" : "168px",
         }}
         title={collapsed ? "Open sidebar" : "Close sidebar"}
       >
@@ -183,8 +183,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* ============ MAIN AREA ============ */}
       <div
-        className={`flex-1 flex flex-col transition-all duration-300 lg:ml-[220px] ${
-          collapsed ? "lg:ml-[72px]" : ""
+        className={`flex-1 flex flex-col transition-all duration-300 lg:ml-[180px] ${
+          collapsed ? "lg:ml-[64px]" : ""
         }`}
       >
         {/* ============ TOP HEADER ============ */}

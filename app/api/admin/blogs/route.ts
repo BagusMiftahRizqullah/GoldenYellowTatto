@@ -20,11 +20,14 @@ export async function GET(req: NextRequest) {
     const [blogs, total] = await Promise.all([
       prisma.blog.findMany({
         where,
-        include: { author: { select: { name: true } } },
+        include: {
+          author: { select: { name: true } },
+          categories: { include: { blogCategory: true } },
+        },
         orderBy: { updatedAt: "desc" },
         skip: (page - 1) * limit,
         take: limit,
-      }),
+      }).catch(() => []),
       prisma.blog.count({ where }),
     ]);
 
@@ -47,29 +50,67 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { title, slug, excerpt, content, coverImage, published } = await req.json();
-    if (!title || !slug || !content) {
-      return NextResponse.json({ error: "Title, slug, dan content wajib diisi" }, { status: 400 });
+    const { title, slug: rawSlug, excerpt, content, coverImage, published, categoryIds } = await req.json();
+    if (!title || !content) {
+      return NextResponse.json({ error: "Title dan content wajib diisi" }, { status: 400 });
     }
+
+    // Pastikan user dari session masih ada di database
+    let authorId = session.id;
+    const user = await prisma.user.findUnique({ where: { id: authorId } });
+    if (!user) {
+      // Fallback: cari user pertama yang tersedia (superadmin/admin)
+      const fallbackUser = await prisma.user.findFirst({
+        where: { role: { in: ["superadmin", "admin"] } },
+        orderBy: { createdAt: "asc" },
+      });
+      if (!fallbackUser) {
+        return NextResponse.json({ error: "Tidak ada user author yang valid di database" }, { status: 500 });
+      }
+      authorId = fallbackUser.id;
+    }
+
+    // Auto-generate slug dari title jika tidak dikirim
+    const slug =
+      rawSlug ||
+      title
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, "")
+        .replace(/\s+/g, "-")
+        .replace(/-+/g, "-")
+        .trim();
 
     const existing = await prisma.blog.findUnique({ where: { slug } });
     if (existing) {
-      return NextResponse.json({ error: "Slug sudah digunakan" }, { status: 409 });
+      // Tambahkan random suffix jika slug sudah ada
+      const slug2 = slug + "-" + Math.random().toString(36).slice(2, 7);
+      return NextResponse.json({
+        error: "Slug sudah digunakan, coba slug lain",
+        suggestion: slug2,
+      }, { status: 409 });
     }
 
     const blog = await prisma.blog.create({
       data: {
-        title, slug, excerpt, content, coverImage,
-        authorId: session.id,
+        title, slug, excerpt: excerpt || "", content, coverImage: coverImage || "",
+        authorId,
         published: published || false,
+        ...(categoryIds && categoryIds.length > 0
+          ? { categories: { create: categoryIds.map((blogCategoryId: string) => ({ blogCategoryId })) } }
+          : {}),
       },
-      include: { author: { select: { name: true } } },
+      include: {
+        author: { select: { name: true } },
+        categories: { include: { blogCategory: true } },
+      },
     });
 
     return NextResponse.json({ blog }, { status: 201 });
   } catch (error) {
-    console.error("Create blog error:", error);
-    return NextResponse.json({ error: "Gagal membuat blog" }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Unknown error";
+    const stack = error instanceof Error ? error.stack : "";
+    console.error("Create blog error:", message, stack);
+    return NextResponse.json({ error: "Gagal membuat blog", detail: message }, { status: 500 });
   }
 }
 
