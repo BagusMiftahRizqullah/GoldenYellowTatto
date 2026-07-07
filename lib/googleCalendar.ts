@@ -62,7 +62,7 @@ const getCalendarClient = () => {
   const auth = new google.auth.JWT({
     email: clientEmail,
     key: privateKey,
-    scopes: ["https://www.googleapis.com/auth/calendar.events"],
+    scopes: ["https://www.googleapis.com/auth/calendar"],
   });
 
   return google.calendar({ version: "v3", auth });
@@ -186,8 +186,12 @@ Please arrive 10 minutes early.
       dateTime: endTime.toISOString(),
       timeZone: "Asia/Makassar",
     },
-    // Service account tidak bisa invite attendees tanpa Domain-Wide Delegation.
-    // Event tetap dibuat di kalender studio, customer diberi tahu via email sistem.
+    // Attendees diundang via service account.
+    // Customer akan otomatis mendapat undangan Google Calendar.
+    attendees: [
+      { email: customerEmail, responseStatus: "accepted" },
+      { email: STUDIO_CALENDAR_ID, responseStatus: "accepted" },
+    ],
     reminders: {
       useDefault: false,
       overrides: [
@@ -218,7 +222,18 @@ Please arrive 10 minutes early.
       console.error("  Google API Error:", JSON.stringify(googleApiError, null, 2));
     }
     console.error("  Status:", error?.code || error?.status);
-
+    
+    // Cek error spesifik
+    if (error?.code === 403 || error?.status === 403) {
+      return {
+        success: false,
+        error: "Service account tidak memiliki izin menulis ke Google Calendar. " +
+               "Pastikan service account (" + (process.env.GOOGLE_CLIENT_EMAIL || "") + ") " +
+               "telah diberi akses 'Make changes to events' di kalender " + STUDIO_CALENDAR_ID + ". " +
+               "Saat ini mungkin hanya memiliki akses 'See all event details'.",
+      };
+    }
+    
     return {
       success: false,
       error:

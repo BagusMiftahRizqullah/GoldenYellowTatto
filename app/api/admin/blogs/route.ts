@@ -1,0 +1,109 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
+
+export async function GET(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const page = parseInt(searchParams.get("page") || "1");
+    const limit = parseInt(searchParams.get("limit") || "20");
+    const search = searchParams.get("search");
+
+    const where: Record<string, unknown> = {};
+    if (search) {
+      where.OR = [
+        { title: { contains: search, mode: "insensitive" } },
+        { excerpt: { contains: search, mode: "insensitive" } },
+      ];
+    }
+
+    const [blogs, total] = await Promise.all([
+      prisma.blog.findMany({
+        where,
+        include: { author: { select: { name: true } } },
+        orderBy: { updatedAt: "desc" },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.blog.count({ where }),
+    ]);
+
+    return NextResponse.json({
+      blogs,
+      total,
+      page,
+      totalPages: Math.ceil(total / limit),
+    });
+  } catch (error) {
+    console.error("Get blogs error:", error);
+    return NextResponse.json({ error: "Gagal mengambil data blog" }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { title, slug, excerpt, content, coverImage, published } = await req.json();
+    if (!title || !slug || !content) {
+      return NextResponse.json({ error: "Title, slug, dan content wajib diisi" }, { status: 400 });
+    }
+
+    const existing = await prisma.blog.findUnique({ where: { slug } });
+    if (existing) {
+      return NextResponse.json({ error: "Slug sudah digunakan" }, { status: 409 });
+    }
+
+    const blog = await prisma.blog.create({
+      data: {
+        title, slug, excerpt, content, coverImage,
+        authorId: session.id,
+        published: published || false,
+      },
+      include: { author: { select: { name: true } } },
+    });
+
+    return NextResponse.json({ blog }, { status: 201 });
+  } catch (error) {
+    console.error("Create blog error:", error);
+    return NextResponse.json({ error: "Gagal membuat blog" }, { status: 500 });
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const { id, ...data } = await req.json();
+    if (!id) {
+      return NextResponse.json({ error: "ID blog wajib diisi" }, { status: 400 });
+    }
+
+    const blog = await prisma.blog.update({
+      where: { id },
+      data,
+      include: { author: { select: { name: true } } },
+    });
+
+    return NextResponse.json({ blog });
+  } catch (error) {
+    console.error("Update blog error:", error);
+    return NextResponse.json({ error: "Gagal update blog" }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const { id } = await req.json();
+    if (!id) {
+      return NextResponse.json({ error: "ID blog wajib diisi" }, { status: 400 });
+    }
+
+    await prisma.blog.delete({ where: { id } });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Delete blog error:", error);
+    return NextResponse.json({ error: "Gagal menghapus blog" }, { status: 500 });
+  }
+}
