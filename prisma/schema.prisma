@@ -42,29 +42,43 @@ model PortfolioItem {
 }
 
 model Booking {
-  id             String   @id @default(cuid())
+  id             String        @id @default(cuid())
   customerName   String
   customerEmail  String
   phone          String
-  
-  artistId       String
-  artist         Artist   @relation(fields: [artistId], references: [id])
-  
-  date           DateTime // Storing preferred date
+
+  artistId       String?
+  artist         Artist?       @relation(fields: [artistId], references: [id])
+
+  date           DateTime      // Preferred date
+  slotTime       String        // e.g. "10:00", "13:00", "15:00", "17:00"
   startTime      DateTime?
   endTime        DateTime?
-  
+
   style          String?
   placement      String?
-  details        String?  @db.Text // Description / Reference notes
-  status         String   @default("PENDING") // PENDING, CONFIRMED, CANCELLED
-  
-  eventId        String?  // Google Calendar Event ID
+  referenceImage String?       // Uploaded reference image URL
+  details        String?       @db.Text
 
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  dpAmount       Int           @default(100000) // DP amount in IDR
+  dpProofUrl     String?       // Uploaded DP proof image URL
+  status         BookingStatus @default(PENDING_DP)
 
+  eventId        String?       // Google Calendar Event ID
+
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([date, slotTime])
   @@index([artistId, date])
+}
+
+enum BookingStatus {
+  PENDING_DP
+  DP_CONFIRMED
+  CONFIRMED
+  CANCELLED
+  COMPLETED
 }
 
 model Review {

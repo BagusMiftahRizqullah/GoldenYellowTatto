@@ -12,7 +12,7 @@ export default function ConsultationBanner() {
           <h2 className="text-[1.8rem] md:text-[2rem] lg:text-[2.5rem] font-serif text-[#1A1A1A] tracking-wider uppercase">LET'S DO CONSULTATION</h2>
         </div>
         <div className="w-full md:w-auto lg:w-1/4 flex justify-center md:justify-end lg:justify-end">
-          <a href="#booking" className="bg-[#1A1A1A] hover:bg-black text-white text-[10px] font-bold uppercase tracking-[0.2em] py-3 md:py-4 px-8 md:px-9 transition-colors inline-block">
+          <a href="/booking" className="bg-[#1A1A1A] hover:bg-black text-white text-[10px] font-bold uppercase tracking-[0.2em] py-3 md:py-4 px-8 md:px-9 transition-colors inline-block">
             Book Now
           </a>
         </div>

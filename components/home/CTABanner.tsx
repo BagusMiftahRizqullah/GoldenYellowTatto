@@ -20,7 +20,7 @@ export default function CTABanner() {
           <p className="text-[9px] font-sans text-gray-400 mb-6 lowercase tracking-wide">
             Let's create something timeless<br/>together.
           </p>
-          <a href="#booking" className="inline-block border border-gray-500/30 bg-[#333]/50 hover:bg-[#EBE6E0] hover:text-[#1A1A1A] text-gray-300 text-[9px] font-bold uppercase tracking-[0.2em] py-3 px-8 transition-colors">
+          <a href="/booking" className="inline-block border border-gray-500/30 bg-[#333]/50 hover:bg-[#EBE6E0] hover:text-[#1A1A1A] text-gray-300 text-[9px] font-bold uppercase tracking-[0.2em] py-3 px-8 transition-colors">
             Book Consultation
           </a>
         </div>

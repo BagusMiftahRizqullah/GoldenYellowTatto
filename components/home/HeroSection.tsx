@@ -45,7 +45,7 @@ export default function HeroSection() {
             Every tattoo we create is original, intentional, and crafted with the highest standard. For those who value art, quality, and meaning.
           </p>
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 sm:gap-8">
-            <a href="#booking" className="bg-[#1A1A1A] hover:bg-black text-white text-[10px] font-bold uppercase tracking-[0.15em] py-4 px-8 transition-colors">
+            <a href="/booking" className="bg-[#1A1A1A] hover:bg-black text-white text-[10px] font-bold uppercase tracking-[0.15em] py-4 px-8 transition-colors">
               Book Consultation
             </a>
             <a href="#portfolio" className="text-[10px] font-bold tracking-[0.15em] uppercase text-[#1A1A1A] hover:text-gray-600 flex items-center gap-2">

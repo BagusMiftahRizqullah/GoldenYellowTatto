@@ -1,104 +1,228 @@
-import { google } from 'googleapis';
+import { google } from "googleapis";
 
-// Initialize the Google Calendar API client
-// This expects environment variables for the service account credentials:
-// GOOGLE_CLIENT_EMAIL and GOOGLE_PRIVATE_KEY
+/**
+ * ============================================================
+ * SETUP GOOGLE CALENDAR UNTUK hellogoldenyellowtattoo@gmail.com
+ * ============================================================
+ *
+ * Syarat agar integrasi berfungsi:
+ *
+ * 1. BUAT SERVICE ACCOUNT di Google Cloud Console:
+ *    - Buka https://console.cloud.google.com
+ *    - Pilih/buat project → APIs & Services → Enable Google Calendar API
+ *    - IAM & Admin → Service Accounts → Create Service Account
+ *    - Download JSON key
+ *
+ * 2. ISI .env dengan credential dari JSON key:
+ *    GOOGLE_CLIENT_EMAIL = client_email dari JSON key
+ *      (format: xxx@xxx.iam.gserviceaccount.com) ← INI BUKAN email Gmail!
+ *    GOOGLE_PRIVATE_KEY   = private_key dari JSON key
+ *      (dengan \n tetap utuh, library akan replace otomatis)
+ *
+ * 3. BERIKAN AKSES SERVICE ACCOUNT KE CALENDAR:
+ *    - Login ke Google Calendar sebagai hellogoldenyellowtattoo@gmail.com
+ *    - Settings → "Share with specific people or groups"
+ *    - Tambahkan email service account (dari langkah 2)
+ *    - Permission: "See all event details" (untuk membaca event)
+ *      atau "Make changes to events" (untuk membaca + membuat event)
+ *
+ * Setelah 3 langkah di atas, API akan berfungsi:
+ * - GET /api/calendar/slots?date=YYYY-MM-DD → cek slot available
+ * - createCalendarEvent() → buat booking di calendar
+ * ============================================================
+ */
+
+// Calendar ID studio — ini email Gmail yang kalendernya diakses
+const STUDIO_CALENDAR_ID = "hellogoldenyellowtattoo@gmail.com";
+
+// Slot jam yang tersedia per hari
+export const SLOT_TIMES = ["10:00", "13:00", "15:00", "17:00"];
+export const MAX_BOOKINGS_PER_SLOT = 3;
+
+/**
+ * Membuat Google Calendar API client menggunakan Service Account JWT.
+ * Service account bertindak ATAS NAMA akun Gmail studio.
+ */
 const getCalendarClient = () => {
-  const privateKey = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, '\n');
-  const clientEmail = process.env.GOOGLE_CLIENT_EMAIL;
+  let privateKey = process.env.GOOGLE_PRIVATE_KEY || "";
+  const clientEmail = process.env.GOOGLE_CLIENT_EMAIL || "";
+
+  // Bersihkan private key dari kutip luar (jika ada)
+  privateKey = privateKey.replace(/^"(.*)"$/, "$1");
+  // Ganti literal \n (backslash+n) menjadi newline — handle double escape juga
+  privateKey = privateKey.replace(/\\\\n/g, "\n").replace(/\\n/g, "\n");
 
   if (!privateKey || !clientEmail) {
-    throw new Error('Google Calendar credentials are not set in environment variables.');
+    throw new Error(
+      `Google Calendar credentials missing: ` +
+        `CLIENT_EMAIL=${!!clientEmail}, PRIVATE_KEY=${!!privateKey}`
+    );
   }
 
   const auth = new google.auth.JWT({
     email: clientEmail,
     key: privateKey,
-    scopes: ['https://www.googleapis.com/auth/calendar.events'],
+    scopes: ["https://www.googleapis.com/auth/calendar.events"],
   });
 
-  return google.calendar({ version: 'v3', auth });
+  return google.calendar({ version: "v3", auth });
 };
 
+/**
+ * Fetch slot yang sudah di-booking di tanggal tertentu.
+ * Mengembalikan jumlah booking per slot jam.
+ */
+export async function fetchBusySlots(date: string): Promise<
+  Record<
+    string,
+    { booked: number; events: Array<{ summary: string; start: string }> }
+  >
+> {
+  const calendar = getCalendarClient();
+
+  const startOfDay = new Date(date);
+  startOfDay.setHours(0, 0, 0, 0);
+
+  const endOfDay = new Date(date);
+  endOfDay.setHours(23, 59, 59, 999);
+
+  const result: Record<
+    string,
+    { booked: number; events: Array<{ summary: string; start: string }> }
+  > = {};
+  for (const slot of SLOT_TIMES) {
+    result[slot] = { booked: 0, events: [] };
+  }
+
+  try {
+    const response = await calendar.events.list({
+      calendarId: STUDIO_CALENDAR_ID,
+      timeMin: startOfDay.toISOString(),
+      timeMax: endOfDay.toISOString(),
+      singleEvents: true,
+      orderBy: "startTime",
+    });
+
+    const events = response.data.items || [];
+    for (const event of events) {
+      const start = event.start?.dateTime || event.start?.date || "";
+      if (!start) continue;
+
+      // Cari slot jam yang cocok
+      const d = new Date(start);
+      const hour = d.getHours();
+      const minute = d.getMinutes();
+      const timeString = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+
+      if (result[timeString] !== undefined) {
+        result[timeString].booked++;
+        result[timeString].events.push({
+          summary: event.summary || "Booked",
+          start,
+        });
+      }
+    }
+  } catch (error) {
+    console.error("Error fetching busy slots from Google Calendar:", error);
+    // Lempar ulang error agar route.ts bisa menampilkan detailnya
+    throw error;
+  }
+
+  return result;
+}
+
 export interface CreateCalendarEventParams {
-  artistEmail: string;
-  artistCalendarId?: string; // Optional custom calendar ID, defaults to 'primary' or artistEmail
   customerEmail: string;
   customerName: string;
+  phone: string;
   startTime: Date;
   endTime: Date;
   details: {
     style?: string;
     placement?: string;
-    referenceNotes?: string;
+    notes?: string;
   };
 }
 
-export const createCalendarEvent = async ({
-  artistEmail,
-  artistCalendarId,
+/**
+ * Buat event di Google Calendar studio + undang customer + owner.
+ * Mengembalikan eventId dan htmlLink.
+ */
+export async function createCalendarEvent({
   customerEmail,
   customerName,
+  phone,
   startTime,
   endTime,
   details,
-}: CreateCalendarEventParams) => {
+}: CreateCalendarEventParams) {
   const calendar = getCalendarClient();
-  
-  // Format the description
-  const description = `
-Tattoo Session details:
-- Style: ${details.style || 'N/A'}
-- Placement: ${details.placement || 'N/A'}
-- Notes: ${details.referenceNotes || 'None'}
 
-Please ensure you bring any necessary references and arrive 10 minutes early.
+  const description = `
+Golden Yellow Tattoo — Booking Confirmation
+
+Customer: ${customerName}
+Phone: ${phone}
+Email: ${customerEmail}
+
+Style: ${details.style || "N/A"}
+Placement: ${details.placement || "N/A"}
+Notes: ${details.notes || "None"}
+
+Date: ${startTime.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+Time: ${startTime.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
+
+Please arrive 10 minutes early.
   `.trim();
 
-  // The event payload
   const event = {
-    summary: `Tattoo Session: ${customerName} with Artist`,
+    summary: `Tattoo: ${customerName}`,
     description,
     start: {
       dateTime: startTime.toISOString(),
-      timeZone: 'Asia/Jakarta', // Configure your default timezone or pass dynamically
+      timeZone: "Asia/Makassar",
     },
     end: {
       dateTime: endTime.toISOString(),
-      timeZone: 'Asia/Jakarta',
+      timeZone: "Asia/Makassar",
     },
-    attendees: [
-      { email: customerEmail },
-      { email: artistEmail },
-    ],
-    // Reminders setup
+    // Service account tidak bisa invite attendees tanpa Domain-Wide Delegation.
+    // Event tetap dibuat di kalender studio, customer diberi tahu via email sistem.
     reminders: {
       useDefault: false,
       overrides: [
-        { method: 'email', minutes: 24 * 60 },
-        { method: 'popup', minutes: 60 },
+        { method: "email", minutes: 24 * 60 }, // 1 day before
+        { method: "popup", minutes: 60 }, // 1 hour before
       ],
     },
   };
 
   try {
-    const calendarId = artistCalendarId || 'primary';
     const response = await calendar.events.insert({
-      calendarId,
+      calendarId: STUDIO_CALENDAR_ID,
       requestBody: event,
-      sendUpdates: 'all', // Send email to attendees
+      sendUpdates: "none",
     });
 
     return {
       success: true,
-      eventId: response.data.id,
-      eventLink: response.data.htmlLink,
+      eventId: response.data.id || "",
+      eventLink: response.data.htmlLink || "",
     };
-  } catch (error) {
-    console.error('Error creating Google Calendar event:', error);
+  } catch (error: any) {
+    // Log detail error dari Google API
+    const googleApiError = error?.response?.data || error?.errors;
+    console.error("❌ Error creating Google Calendar event:");
+    console.error("  Message:", error?.message || error);
+    if (googleApiError) {
+      console.error("  Google API Error:", JSON.stringify(googleApiError, null, 2));
+    }
+    console.error("  Status:", error?.code || error?.status);
+
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Unknown error occurred',
+      error:
+        error instanceof Error ? error.message : "Unknown error occurred",
     };
   }
-};
+}

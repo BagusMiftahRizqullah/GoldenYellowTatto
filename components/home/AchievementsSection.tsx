@@ -39,7 +39,7 @@ const AwardCard = ({ award }: { award: { year: string, title: string, subtitle: 
       width={40} 
       height={96}
       unoptimized
-      className="absolute right-0 top-1/2 -translate-y-1/2 opacity-80"
+      className="absolute right-0 top-1/2 -translate-y-1/2 opacity-80 -scale-x-100"
     />
   </div>
 );

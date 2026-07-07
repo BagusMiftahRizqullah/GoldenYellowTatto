@@ -1,125 +1,172 @@
-'use server';
+"use server";
 
-import { prisma } from '../lib/prisma';
-// import { createCalendarEvent } from '../lib/googleCalendar';
+import { prisma } from "@/lib/prisma";
+import { createCalendarEvent } from "@/lib/googleCalendar";
+import { revalidatePath } from "next/cache";
+import generateICS from "@/lib/generateICS";
 
-export interface BookingFormData {
+interface BookingInput {
   customerName: string;
   customerEmail: string;
-  customerPhone: string;
-  artistId: string;
-  startTime: string; // ISO String
-  endTime: string;   // ISO String
-  style?: string;
-  placement?: string;
-  referenceNotes?: string;
+  phone: string;
+  date: string; // ISO date string
+  slotTime: string;
+  style: string;
+  placement: string;
+  details?: string;
+  referenceImageUrl?: string;
+  dpProofUrl?: string;
 }
 
-export async function bookSession(data: BookingFormData) {
+export async function bookSession(input: BookingInput) {
+  const {
+    customerName,
+    customerEmail,
+    phone,
+    date,
+    slotTime,
+    style,
+    placement,
+    details,
+    referenceImageUrl,
+    dpProofUrl,
+  } = input;
+
+  // Validasi input
+  if (!customerName || !customerEmail || !phone || !date || !slotTime) {
+    return {
+      success: false,
+      error: "Data tidak lengkap. Mohon isi semua field wajib.",
+    };
+  }
+
+  // Create datetime untuk start dan end
+  const [hour, minute] = slotTime.split(":").map(Number);
+  const startTime = new Date(date);
+  startTime.setHours(hour, minute, 0, 0);
+
+  const endTime = new Date(startTime);
+  endTime.setHours(hour + 2, minute, 0, 0); // Default durasi 2 jam
+
+  // 1. Simpan ke database (WAJIB — gagal = error)
+  let booking;
   try {
-    const {
-      customerName,
-      customerEmail,
-      customerPhone,
-      artistId,
-      startTime,
-      endTime,
-      style,
-      placement,
-      referenceNotes,
-    } = data;
-
-    const start = new Date(startTime);
-    const end = new Date(endTime);
-
-    // 1. Validate the artist exists
-    const artist = await prisma.artist.findUnique({
-      where: { id: artistId },
-    });
-
-    if (!artist) {
-      return { success: false, error: 'Artist not found.' };
-    }
-
-    // 2. Validate the time slot is still available (prevent double-booking)
-    const conflictingBookings = await prisma.booking.findMany({
-      where: {
-        artistId,
-        status: { not: 'CANCELLED' },
-        AND: [
-          { startTime: { lt: end } },
-          { endTime: { gt: start } }
-        ]
-      }
-    });
-
-    if (conflictingBookings.length > 0) {
-      return { success: false, error: 'The selected time slot is no longer available.' };
-    }
-
-    // 3. Save the Booking to PostgreSQL using Prisma
-    const newBooking = await prisma.booking.create({
+    booking = await prisma.booking.create({
       data: {
         customerName,
         customerEmail,
-        phone: customerPhone,
-        artistId,
-        date: start, // Add date field as required by Prisma schema
-        startTime: start,
-        endTime: end,
+        phone,
+        date: new Date(date),
+        slotTime,
+        startTime,
+        endTime,
         style,
         placement,
-        details: referenceNotes,
-        status: 'CONFIRMED'
-      }
+        details: details || "",
+        referenceImage: referenceImageUrl || null,
+        dpProofUrl: dpProofUrl || null,
+        dpAmount: 100000,
+        status: dpProofUrl ? "DP_CONFIRMED" : "PENDING_DP",
+      },
     });
 
-    // 4. Call Google Calendar Utility
-    // const calendarResult = await createCalendarEvent({
-    //   artistEmail: artist.email,
-    //   artistCalendarId: artist.googleCalendarId || undefined,
-    //   customerEmail,
-    //   customerName,
-    //   startTime: start,
-    //   endTime: end,
-    //   details: { style, placement, referenceNotes }
-    // });
-
-    // Update the booking with the event ID if successful
-    // if (calendarResult.success && calendarResult.eventId) {
-    //   await prisma.booking.update({
-    //     where: { id: newBooking.id },
-    //     data: { eventId: calendarResult.eventId }
-    //   });
-    // }
-
-    // 5. Generate WhatsApp redirect link
-    // Formatting date and time for the message
-    const formattedDate = start.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-    const formattedTime = start.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-
-    const waMessage = `Hello Golden Yellow Tattoo! I would like to confirm my booking:
-Name: ${customerName}
-Artist: ${artist.name}
-Date: ${formattedDate}
-Time: ${formattedTime}
-Style: ${style || 'N/A'}
-Placement: ${placement || 'N/A'}`;
-
-    const adminWhatsAppNumber = "6281234567890"; // Replace with actual WhatsApp number
-    const waLink = `https://wa.me/${adminWhatsAppNumber}?text=${encodeURIComponent(waMessage)}`;
-
-    return { 
-      success: true, 
-      bookingId: newBooking.id,
-      whatsappLink: waLink
-    };
-
-  } catch (error) {
-    console.error('Error in bookSession server action:', error);
-    return { 
-      success: false, 
-      error: 'An unexpected error occurred while processing your booking.' 
+    revalidatePath("/booking");
+  } catch (dbError) {
+    console.error("Gagal menyimpan booking ke database:", dbError);
+    return {
+      success: false,
+      error: "Gagal menyimpan booking. Silakan coba lagi atau hubungi admin.",
     };
   }
+
+  // 2. Buat calendar event DI Google Calendar (WAJIB — gagal = info ke user)
+  //    DP proof selalu ada karena step 3 mewajibkan upload sebelum submit
+  if (dpProofUrl) {
+    let calendarResult;
+    try {
+      calendarResult = await createCalendarEvent({
+        customerEmail,
+        customerName,
+        phone,
+        startTime,
+        endTime,
+        details: { style, placement, notes: details },
+      });
+    } catch (calendarError) {
+      console.error("❌ Calendar event exception:", calendarError);
+      // Tetap lanjut — booking sudah tersimpan di DB
+      return {
+        success: true,
+        bookingId: booking.id,
+        status: "DP_CONFIRMED",
+        message:
+          "Booking tersimpan! Namun gagal membuat event di Google Calendar. " +
+          "Tim kami akan menghubungi Anda untuk konfirmasi jadwal.",
+        calendarError:
+          calendarError instanceof Error
+            ? calendarError.message
+            : String(calendarError),
+      };
+    }
+
+    if (calendarResult.success) {
+      await prisma.booking.update({
+        where: { id: booking.id },
+        data: {
+          status: "CONFIRMED",
+          eventId: calendarResult.eventId,
+        },
+      });
+
+      revalidatePath("/booking");
+
+      // Generate .ics file content untuk auto-download customer
+      const icsContent = generateICS({
+        customerName,
+        customerEmail,
+        phone,
+        startTime,
+        endTime,
+        style,
+        placement,
+        notes: details,
+        eventId: calendarResult.eventId,
+      });
+
+      return {
+        success: true,
+        bookingId: booking.id,
+        status: "CONFIRMED",
+        message: "Booking berhasil! Silakan cek email untuk konfirmasi.",
+        eventLink: calendarResult.eventLink,
+        icsContent,
+      };
+    } else {
+      // Calendar API return success: false (misal: permission, quota, dll)
+      console.error(
+        "❌ Calendar API gagal membuat event:",
+        calendarResult.error
+      );
+
+      return {
+        success: true,
+        bookingId: booking.id,
+        status: "DP_CONFIRMED",
+        message:
+          "Booking tersimpan! Namun gagal membuat event di Google Calendar (" +
+          (calendarResult.error || "unknown error") +
+          "). Tim kami akan menghubungi Anda untuk konfirmasi jadwal.",
+        calendarError: calendarResult.error,
+      };
+    }
+  }
+
+  // Tanpa DP proof (fallback — seharusnya tidak terjadi di flow normal)
+  return {
+    success: true,
+    bookingId: booking.id,
+    status: "PENDING_DP",
+    message:
+      "Booking menunggu verifikasi DP. Kami akan mengkonfirmasi setelah pembayaran diverifikasi.",
+  };
 }

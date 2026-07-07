@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Inter, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -16,6 +17,10 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://www.goldenyellowtattoo.com'),
   alternates: {
     canonical: '/',
+  },
+  icons: {
+    icon: '/icon.webp',
+    apple: '/icon.webp',
   },
 };
 
@@ -41,9 +46,13 @@ export default function RootLayout({
               
               {/* Logo Col */}
               <div className="md:col-span-4 flex flex-col items-start">
-                <span className="text-xl font-serif font-medium tracking-widest text-[#1A1A1A] uppercase leading-tight">Golden</span>
-                <span className="text-xl font-serif font-medium tracking-widest text-[#1A1A1A] uppercase leading-tight">Yellow</span>
-                <span className="text-[10px] font-sans font-bold tracking-[0.2em] text-[#1A1A1A] uppercase mt-1 mb-6">Tattoo</span>
+                <Image
+                  src="/icon.webp"
+                  alt="Golden Yellow Tattoo"
+                  width={94}
+                  height={94}
+                  className="mb-4 object-contain"
+                />
                 <p className="text-[11px] font-sans text-[#1A1A1A]/70 leading-relaxed max-w-xs">
                   Premium tattoo studio based in Canggu, Bali. Specializing in fine line, realism, and custom designs.
                 </p>

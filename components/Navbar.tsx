@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -72,11 +74,16 @@ export default function Navbar() {
       <header className="fixed top-0 z-50 w-full transition-all duration-300 bg-[#ede8e1]/95 backdrop-blur-md border-b border-[#C4BCB3]/30">
         <div className="container mx-auto px-4 lg:px-12 h-20 md:h-24 flex items-center justify-between">
           {/* Logo */}
-          <div className="flex flex-col items-start justify-center cursor-pointer">
-            <span className="text-sm md:text-base font-serif font-medium tracking-widest text-[#1A1A1A] uppercase leading-tight">Golden</span>
-            <span className="text-sm md:text-base font-serif font-medium tracking-widest text-[#1A1A1A] uppercase leading-tight">Yellow</span>
-            <span className="text-xs md:text-sm font-sans font-bold tracking-[0.2em] text-[#1A1A1A] uppercase mt-1">Tattoo</span>
-          </div>
+          <Link href="/" className="flex items-center cursor-pointer">
+            <Image
+              src="/icon.webp"
+              alt="Golden Yellow Tattoo"
+              width={102}
+              height={102}
+              className="object-contain"
+              priority
+            />
+          </Link>
 
           {/* Desktop Navigation & Right Action */}
           <div className="hidden xl:flex items-center space-x-8">
@@ -94,7 +101,7 @@ export default function Navbar() {
             </nav>
 
             <a
-              href="#booking"
+              href="/booking"
               className="bg-[#1A1A1A] hover:bg-black text-white text-[11px] font-extrabold uppercase tracking-[0.15em] py-3.5 px-6 rounded-none transition-colors"
             >
               Book Consultation
@@ -195,8 +202,8 @@ export default function Navbar() {
               isOpen ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
             }`}>
               <a
-                href="#booking"
-                onClick={(e) => handleLinkClick(e, '#booking')}
+                href="/booking"
+                onClick={(e) => handleLinkClick(e, '/booking')}
                 className="block w-full bg-[#1A1A1A] hover:bg-black text-white text-[12px] font-extrabold uppercase tracking-[0.15em] py-4 text-center transition-colors"
               >
                 Book Consultation
