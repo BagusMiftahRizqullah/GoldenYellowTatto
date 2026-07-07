@@ -58,7 +58,7 @@ export default function FAQSection() {
   };
 
   return (
-    <section id="faq" className="py-16 md:py-24 bg-[#ede8e1]">
+    <section id="faq" className="pt-4 md:pt-24 pb-16 md:pb-24 bg-[#ede8e1]">
       <div className="container mx-auto px-4 lg:px-12">
         {/* Header */}
         <div className="text-center mb-12 md:mb-16">

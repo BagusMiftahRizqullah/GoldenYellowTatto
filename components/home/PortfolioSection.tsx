@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function PortfolioSection() {
   return (
-    <section id="portfolio" className="py-20 bg-[#ede8e1]">
+    <section id="portfolio" className="pt-4 md:pt-20 pb-4 md:pb-20 bg-[#ede8e1]">
       <div className="container mx-auto px-4 lg:px-12">
         <div className="flex justify-between items-center mb-10">
           <h2 className="text-[2rem] font-serif text-[#1A1A1A] tracking-wide">PORTFOLIO</h2>
