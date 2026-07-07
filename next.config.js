@@ -5,9 +5,6 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   turbopack: {},
-  serverActions: {
-    bodySizeLimit: '10mb',
-  },
 }
 
 module.exports = nextConfig
