@@ -84,8 +84,8 @@ function FAQItem({ faq }: { faq: FAQ }) {
 export default function FAQSection() {
   return (
     <section className="py-12 md:py-16 bg-[#f4efed] relative overflow-hidden">
-      <div className="container mx-auto px-4 lg:px-12">
-        <div className="max-w-4xl mx-auto">
+      <div className="container mx-auto px-4 lg:px-12 max-w-7xl">
+        <div className="max-w-7xl mx-auto">
           {/* Section Header */}
           <h2 className="text-2xl md:text-3xl font-serif font-bold text-[#ba8426] mb-4 md:mb-6">
             FAQ
