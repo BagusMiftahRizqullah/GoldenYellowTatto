@@ -53,13 +53,10 @@ export default function AchievementsSection() {
     return result;
   };
 
-  // 5 items always visible: row1 (3) + row2 (2 centered)
-  const alwaysVisibleRows = groupIntoRows(achievements.slice(0, 5));
-  // [[1,2,3], [4,5]]
-
-  // Extra 2 items animate in when expanded: [6,7] as 1 row (2 centered)
-  const extraRows = groupIntoRows(achievements.slice(5));
-  // [[6,7]]
+  // Collapsed: 5 items → [[1,2,3], [4,5]]
+  // Expanded:  7 items → [[1,2,3], [4,5,6], [7]]
+  const collapsedRows = groupIntoRows(achievements.slice(0, 5));
+  const expandedRows = groupIntoRows(achievements);
 
   return (
     <section className="pt-16 pb-8 bg-[#f4efed] border-t border-[#C4BCB3]/30 overflow-hidden relative">
@@ -69,43 +66,53 @@ export default function AchievementsSection() {
         </h2>
       </div>
 
-      {/* Mobile/Tablet Layout: 5 always visible, extra 2 animate */}
+      {/* Mobile/Tablet Layout: collapsible rows */}
       <div className="flex flex-col items-center gap-3 sm:gap-4 px-2 sm:px-4 max-w-5xl mx-auto lg:hidden">
-        {/* Always visible: 5 items in 2 rows (3 + 2 centered) */}
-        {alwaysVisibleRows.map((row, rowIdx) => {
+        {/* Row 1: always 3 items (unchanged) */}
+        {(() => {
+          const row = expanded ? expandedRows[0] : collapsedRows[0];
+          return (
+            <div className="flex justify-center gap-3 sm:gap-4 w-full">
+              {row.map((award, i) => (
+                <AwardItem key={`row1-${i}`} award={award} />
+              ))}
+            </div>
+          );
+        })()}
+
+        {/* Row 2: 2 items collapsed (centered) → 3 items expanded */}
+        {(() => {
+          const row = expanded ? expandedRows[1] : collapsedRows[1];
           const needsCentering = row.length < 3;
           return (
-            <div key={`always-${rowIdx}`} className="flex justify-center gap-3 sm:gap-4 w-full">
+            <div className="flex justify-center gap-3 sm:gap-4 w-full">
               {needsCentering && <div className="w-[14%] max-w-[100px] shrink-0" />}
               {row.map((award, i) => (
-                <AwardItem key={`always-${rowIdx}-${i}`} award={award} />
+                <AwardItem key={`row2-${i}`} award={award} />
               ))}
               {needsCentering && <div className="w-[14%] max-w-[100px] shrink-0" />}
             </div>
           );
-        })}
+        })()}
 
-        {/* Extra rows (2 items) with smooth expand/collapse animation */}
+        {/* Row 3: 1 item centered, only when expanded — with animation */}
         <div
-          className="flex flex-col items-center gap-3 sm:gap-4 w-full overflow-hidden transition-all duration-500 ease-in-out"
+          className="flex justify-center gap-3 sm:gap-4 w-full overflow-hidden transition-all duration-500 ease-in-out"
           style={{
             maxHeight: expanded ? "300px" : "0px",
             opacity: expanded ? 1 : 0,
-            transform: expanded ? "translateY(0)" : "translateY(-16px)",
+            marginTop: expanded ? undefined : "0px",
           }}
         >
-          {extraRows.map((row, rowIdx) => {
-            const needsCentering = row.length < 3;
-            return (
-              <div key={`extra-${rowIdx}`} className="flex justify-center gap-3 sm:gap-4 w-full">
-                {needsCentering && <div className="w-[14%] max-w-[100px] shrink-0" />}
-                {row.map((award, i) => (
-                  <AwardItem key={`extra-${rowIdx}-${i}`} award={award} />
-                ))}
-                {needsCentering && <div className="w-[14%] max-w-[100px] shrink-0" />}
-              </div>
-            );
-          })}
+          {expandedRows.length > 2 && (
+            <>
+              <div className="w-[14%] max-w-[100px] shrink-0" />
+              {expandedRows[2].map((award, i) => (
+                <AwardItem key={`row3-${i}`} award={award} />
+              ))}
+              <div className="w-[14%] max-w-[100px] shrink-0" />
+            </>
+          )}
         </div>
       </div>
 
