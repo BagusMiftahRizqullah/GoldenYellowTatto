@@ -68,8 +68,8 @@ export default function AchievementsSection() {
         </h2>
       </div>
 
-      {/* Grid Layout */}
-      <div className="flex flex-col items-center gap-3 sm:gap-4 px-2 sm:px-4 max-w-5xl mx-auto">
+      {/* Mobile/Tablet Layout: rows of 3 */}
+      <div className="flex flex-col items-center gap-3 sm:gap-4 px-2 sm:px-4 max-w-5xl mx-auto lg:hidden">
         {/* Always visible: 5 items (row1: 3, row2: 2 centered) */}
         {alwaysVisibleRows.map((row, rowIdx) => {
           const isCenteredRow = row.length === 2;
@@ -103,6 +103,13 @@ export default function AchievementsSection() {
         </div>
       </div>
 
+      {/* Desktop Layout: 1 line, 5 items, scaled down */}
+      <div className="hidden lg:flex justify-center items-center gap-4 px-4 max-w-6xl mx-auto lg:scale-75">
+        {alwaysVisibleItems.map((award, i) => (
+          <AwardItem key={`desktop-${i}`} award={award} />
+        ))}
+      </div>
+
       {/* AND MORE AWARDS Button */}
       <style
         dangerouslySetInnerHTML={{
@@ -112,7 +119,7 @@ export default function AchievementsSection() {
           `
         }}
       />
-      <div className="flex justify-center mt-2">
+      <div className="flex justify-center mt-2 lg:hidden">
         <button
           onClick={() => setExpanded(!expanded)}
           className="flex flex-col items-center gap-0.5 text-[#ba8426] hover:text-[#d4a03c] transition-colors text-xs sm:text-sm font-bold uppercase tracking-[0.15em]"
