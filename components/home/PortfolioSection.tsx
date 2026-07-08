@@ -47,6 +47,66 @@ const portfolioItems: PortfolioItem[] = [
     title: 'Abstract Noir',
     style: 'Blackwork',
   },
+   {
+    id: '07',
+    image: '/6tatoexample.png',
+    title: 'Abstract Noir',
+    style: 'Blackwork',
+  },
+   {
+    id: '08',
+    image: '/6tatoexample.png',
+    title: 'Abstract Noir',
+    style: 'Blackwork',
+  },
+   {
+    id: '09',
+    image: '/6tatoexample.png',
+    title: 'Abstract Noir',
+    style: 'Blackwork',
+  },
+   {
+    id: '10',
+    image: '/6tatoexample.png',
+    title: 'Abstract Noir',
+    style: 'Blackwork',
+  },
+   {
+    id: '11',
+    image: '/1tatoexample.png',
+    title: 'Japanese Dragon',
+    style: 'Irezumi',
+  },
+  {
+    id: '12',
+    image: '/2tatoexample.png',
+    title: 'Sacred Geometry',
+    style: 'Geometric',
+  },
+  {
+    id: '13',
+    image: '/3tatoexample.png',
+    title: 'Botanical Study',
+    style: 'Realism',
+  },
+  {
+    id: '14',
+    image: '/4tatoexample.png',
+    title: 'Mandala Lotus',
+    style: 'Dotwork',
+  },
+  {
+    id: '15',
+    image: '/5tatoexample.png',
+    title: 'Neo-Traditional Rose',
+    style: 'Neo-Traditional',
+  },
+  {
+    id: '16',
+    image: '/6tatoexample.png',
+    title: 'Abstract Noir',
+    style: 'Blackwork',
+  },
 ];
 
 const categories = ['ALL', 'REALISM', 'BLACK & GREY', 'JAPANESE', 'FINE LINE', 'MORE'];
@@ -81,8 +141,8 @@ export default function PortfolioSection() {
           </div>
         </div>
 
-        {/* Portfolio Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4 max-w-6xl mx-auto">
+        {/* Portfolio Grid - Desktop: 5-column, Mobile/Tablet: snap-scroll pages of 5 items */}
+        <div className="hidden lg:grid lg:grid-cols-5 gap-4 max-w-6xl mx-auto">
           {portfolioItems.slice(0, 5).map((item) => (
             <div key={item.id} className="relative group overflow-hidden rounded-xl aspect-[3/4] cursor-pointer">
               {/* Image */}
@@ -108,6 +168,90 @@ export default function PortfolioSection() {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Mobile: Snap-scroll pages, 6 items per page */}
+        <div className="flex overflow-x-auto snap-x snap-mandatory md:hidden pb-4 hide-scrollbar">
+          {portfolioItems
+            .reduce<PortfolioItem[][]>((acc, item, i) => {
+              const page = Math.floor(i / 6);
+              if (!acc[page]) acc[page] = [];
+              acc[page].push(item);
+              return acc;
+            }, [])
+            .map((page, pageIdx) => (
+              <div key={pageIdx} className="snap-center shrink-0 w-screen px-4">
+                <div className="grid grid-cols-6 gap-2 mx-auto">
+                  {page.map((item) => (
+                    <div key={item.id} className="relative group overflow-hidden rounded-xl aspect-[2/7] cursor-pointer">
+                      {/* Image */}
+                      <div
+                        className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                        style={{ backgroundImage: `url(${item.image})` }}
+                      />
+                      {/* Hover Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0f0b0a]/90 via-[#0f0b0a]/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500" />
+                      {/* Gold accent border on hover */}
+                      <div className="absolute inset-2 border border-[#C9A74B]/0 group-hover:border-[#C9A74B]/30 transition-all duration-500" />
+                      {/* Info */}
+                      <div className="absolute bottom-0 left-0 right-0 p-2 translate-y-4 group-hover:translate-y-0 transition-all duration-500 opacity-0 group-hover:opacity-100">
+                        <p className="text-[7px] font-bold tracking-[0.1em] uppercase text-[#C9A74B] mb-0.5">
+                          {item.style}
+                        </p>
+                        <h3 className="text-[10px] font-serif font-bold text-[#F5EFE6] leading-tight">
+                          {item.title}
+                        </h3>
+                      </div>
+                    </div>
+                  ))}
+                  {Array.from({ length: 6 - page.length }).map((_, i) => (
+                    <div key={`empty-${i}`} />
+                  ))}
+                </div>
+              </div>
+            ))}
+        </div>
+
+        {/* Tablet: Snap-scroll pages, 10 items per page */}
+        <div className="hidden md:flex overflow-x-auto snap-x snap-mandatory lg:hidden pb-4 hide-scrollbar">
+          {portfolioItems
+            .reduce<PortfolioItem[][]>((acc, item, i) => {
+              const page = Math.floor(i / 10);
+              if (!acc[page]) acc[page] = [];
+              acc[page].push(item);
+              return acc;
+            }, [])
+            .map((page, pageIdx) => (
+              <div key={pageIdx} className="snap-center shrink-0 w-screen px-6">
+                <div className="grid grid-cols-10 gap-4 mx-auto">
+                  {page.map((item) => (
+                    <div key={item.id} className="relative group overflow-hidden rounded-xl aspect-[2/7] cursor-pointer">
+                      {/* Image */}
+                      <div
+                        className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                        style={{ backgroundImage: `url(${item.image})` }}
+                      />
+                      {/* Hover Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0f0b0a]/90 via-[#0f0b0a]/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500" />
+                      {/* Gold accent border on hover */}
+                      <div className="absolute inset-2 border border-[#C9A74B]/0 group-hover:border-[#C9A74B]/30 transition-all duration-500" />
+                      {/* Info */}
+                      <div className="absolute bottom-0 left-0 right-0 p-2.5 translate-y-4 group-hover:translate-y-0 transition-all duration-500 opacity-0 group-hover:opacity-100">
+                        <p className="text-[7px] font-bold tracking-[0.1em] uppercase text-[#C9A74B] mb-0.5">
+                          {item.style}
+                        </p>
+                        <h3 className="text-[9px] font-serif font-bold text-[#F5EFE6] leading-tight">
+                          {item.title}
+                        </h3>
+                      </div>
+                    </div>
+                  ))}
+                  {Array.from({ length: 10 - page.length }).map((_, i) => (
+                    <div key={`empty-${i}`} />
+                  ))}
+                </div>
+              </div>
+            ))}
         </div>
 
         {/* View Full Portfolio Button */}

@@ -103,8 +103,8 @@ export default function AchievementsSection() {
         </div>
       </div>
 
-      {/* Desktop Layout: 1 line, 5 items, scaled down */}
-      <div className="hidden lg:flex justify-center items-center gap-4 px-4 max-w-6xl mx-auto lg:scale-75">
+      {/* Desktop Layout: 1 line, 5 items */}
+      <div className="hidden lg:flex justify-center items-center gap-2 xl:gap-4 px-2 xl:px-4 max-w-7xl mx-auto lg:scale-[0.65] xl:scale-75">
         {alwaysVisibleItems.map((award, i) => (
           <AwardItem key={`desktop-${i}`} award={award} />
         ))}
