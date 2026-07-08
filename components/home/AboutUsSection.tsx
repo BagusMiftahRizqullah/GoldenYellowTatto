@@ -1,25 +1,79 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 
 export default function AboutUsSection() {
+  const [rating, setRating] = useState(0);
+  const [visibleStars, setVisibleStars] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [hasAnimated, setHasAnimated] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimated) {
+          setHasAnimated(true);
+
+          // Animate rating counting from 0 to 5.0
+          const target = 5.0;
+          const duration = 1200;
+          const steps = 50;
+          const increment = target / steps;
+          const stepTime = duration / steps;
+          let current = 0;
+          const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+              setRating(target);
+              clearInterval(timer);
+            } else {
+              setRating(Math.round(current * 10) / 10);
+            }
+          }, stepTime);
+
+          // Animate stars appearing one by one
+          let star = 0;
+          const starTimer = setInterval(() => {
+            star++;
+            setVisibleStars(star);
+            if (star >= 5) clearInterval(starTimer);
+          }, 150);
+
+          return () => {
+            clearInterval(timer);
+            clearInterval(starTimer);
+          };
+        }
+      },
+      { threshold: 0.3 }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [hasAnimated]);
+
   return (
-    <section className="py-16 md:py-24 bg-[#f4efed]">
+    <section ref={sectionRef} className="pt-16 md:pt-24 pb-8 md:pb-12 bg-[#f4efed]">
       <div className="container mx-auto px-4 lg:px-12 max-w-7xl">
         
         {/* Main Content Area */}
         <div className="flex flex-col-reverse lg:flex-row items-center gap-12 lg:gap-16 mb-16">
           {/* Left: Content */}
           <div className="w-full lg:w-5/12 flex flex-col justify-center">
-            <h2 className="text-xl md:text-2xl font-serif font-bold text-[#ba8426] tracking-widest uppercase mb-6">
+            <h2 className="text-xl md:text-2xl font-serif font-bold text-[#ba8426] uppercase mb-6">
               ABOUT US
             </h2>
-            <p className="text-[14px] md:text-[15px] text-foreground/80 leading-[1.8] mb-8 max-w-md">
+            <p className="text-[16px] md:text-[18px] text-foreground/80 leading-[1.8] mb-8 max-w-md">
               Since 2018, Golden Yellow Tattoo has created original artwork with premium craftsmanship, strict hygiene, and a friendly experience trusted by clients from around the world.
             </p>
             <div>
               <Link
                 href="/about"
-                className="group inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-foreground hover:text-black transition-colors"
+                className="group inline-flex items-center gap-2 text-[14px] font-bold tracking-[0.1em] uppercase text-foreground hover:text-black transition-colors"
               >
                 READ OUR STORY
                 <span className="text-lg leading-none group-hover:translate-x-1 transition-transform duration-300">→</span>
@@ -42,12 +96,23 @@ export default function AboutUsSection() {
         <div className="w-full h-[1px] bg-black/10 mb-12"></div>
 
         {/* Google Reviews Area */}
-        <div className="flex flex-col items-center justify-center text-center">
+        <div className="flex flex-col items-center justify-center text-center pb-10 border-b border-black/10">
           <div className="flex items-center gap-4 mb-3">
-            <span className="text-3xl font-serif font-bold text-foreground">5.0</span>
+            <span className="text-3xl font-serif font-bold text-foreground">
+              {rating.toFixed(1)}
+            </span>
             <div className="flex items-center gap-1">
               {[...Array(5)].map((_, i) => (
-                <svg key={i} className="w-5 h-5 text-[#ba8426]" fill="currentColor" viewBox="0 0 20 20">
+                <svg
+                  key={i}
+                  className={`w-5 h-5 text-[#ba8426] transition-all duration-500 ${
+                    i < visibleStars
+                      ? 'opacity-100 scale-100'
+                      : 'opacity-0 scale-50'
+                  }`}
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
                   <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                 </svg>
               ))}
@@ -57,7 +122,7 @@ export default function AboutUsSection() {
             </span>
           </div>
           
-          <p className="text-[13px] md:text-sm text-foreground/70 mb-6">
+          <p className="text-[15px] md:text-base text-foreground/70 mb-6">
             Trusted by thousands of happy clients from around the world.
           </p>
 
@@ -65,7 +130,7 @@ export default function AboutUsSection() {
             href="https://g.page/goldenyellowtattoo/review"
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-foreground hover:text-black transition-colors"
+            className="group inline-flex items-center gap-2 text-[14px] font-bold tracking-[0.1em] uppercase text-foreground hover:text-black transition-colors"
           >
             VIEW ALL REVIEWS
             <span className="text-lg leading-none group-hover:translate-x-1 transition-transform duration-300">→</span>
