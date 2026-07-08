@@ -17,6 +17,7 @@ import {
   UserCircle,
   Menu,
   X,
+  Palette,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -24,6 +25,7 @@ const navItems = [
   { href: "/adminGoldenYellowTattoo", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/adminGoldenYellowTattoo/bookings", icon: CalendarCheck, label: "Bookings" },
   { href: "/adminGoldenYellowTattoo/blogs", icon: FileText, label: "Blogs" },
+  { href: "/adminGoldenYellowTattoo/appearance", icon: Palette, label: "Appearance" },
   { href: "/adminGoldenYellowTattoo/users", icon: Users, label: "Users" },
   { href: "/adminGoldenYellowTattoo/settings", icon: Settings, label: "Settings" },
 ];

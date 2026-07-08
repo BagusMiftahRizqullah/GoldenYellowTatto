@@ -6,6 +6,7 @@ import {
   Trash2,
   Loader2,
   Image as ImageIcon,
+  Video as VideoIcon,
   Check,
   AlertTriangle,
 } from "lucide-react";
@@ -23,6 +24,7 @@ interface MediaLibraryProps {
   onClose: () => void;
   onSelect: (url: string) => void;
   title?: string;
+  prefix?: string;
 }
 
 function formatSize(bytes: number): string {
@@ -31,11 +33,16 @@ function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function isVideo(url: string): boolean {
+  return /\.(mp4|webm|ogg)$/i.test(url);
+}
+
 export default function MediaLibrary({
   open,
   onClose,
   onSelect,
   title = "Media Library",
+  prefix = "blog/",
 }: MediaLibraryProps) {
   const [items, setItems] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -50,7 +57,7 @@ export default function MediaLibrary({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin/media?prefix=blog/&max=60");
+      const res = await fetch(`/api/admin/media?prefix=${encodeURIComponent(prefix)}&max=60`);
       if (!res.ok) throw new Error("Gagal load media");
       const data = await res.json();
       setItems(data.items || []);
@@ -59,7 +66,7 @@ export default function MediaLibrary({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [prefix]);
 
   useEffect(() => {
     if (open) {
@@ -80,6 +87,7 @@ export default function MediaLibrary({
       try {
         const formData = new FormData();
         formData.append("file", file);
+        formData.append("prefix", prefix);
         const res = await fetch("/api/admin/upload-image", {
           method: "POST",
           body: formData,
@@ -105,7 +113,7 @@ export default function MediaLibrary({
         setUploading(false);
       }
     },
-    []
+    [prefix]
   );
 
   const handleDelete = useCallback(async (objectName: string) => {
@@ -159,7 +167,7 @@ export default function MediaLibrary({
               {title}
             </h3>
             <p className="text-[10px] text-[#1A1A1A]/50 mt-0.5">
-              Upload atau pilih gambar dari library
+              Upload atau pilih gambar/video dari library
             </p>
           </div>
           <button
@@ -186,14 +194,14 @@ export default function MediaLibrary({
             ) : (
               <>
                 <Upload size={14} />
-                Upload Image
+                Upload
               </>
             )}
           </button>
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml"
+            accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml,video/mp4,video/webm,video/ogg"
             onChange={handleUpload}
             className="hidden"
           />
@@ -228,16 +236,17 @@ export default function MediaLibrary({
             <div className="flex flex-col items-center justify-center py-16 text-[#1A1A1A]/40">
               <ImageIcon size={48} className="mb-3 opacity-30" />
               <p className="text-sm font-semibold text-[#1A1A1A]/50">
-                Belum ada gambar
+                Belum ada media
               </p>
               <p className="text-[10px] mt-1 text-[#1A1A1A]/30">
-                Upload gambar untuk memulai
+                Upload gambar/video untuk memulai
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
               {items.map((item) => {
                 const isSelected = selectedUrl === item.url;
+                const video = isVideo(item.url);
                 return (
                   <div
                     key={item.name}
@@ -250,13 +259,26 @@ export default function MediaLibrary({
                         : "border-[#C4BCB3]/20 hover:border-[#C4BCB3]/60 hover:shadow-sm"
                     }`}
                   >
-                    <div className="aspect-square bg-[#f5f3f0]">
-                      <img
-                        src={item.url}
-                        alt={item.name}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
+                    <div className="aspect-square bg-[#f5f3f0] relative">
+                      {video ? (
+                        <>
+                          <video
+                            src={item.url}
+                            className="w-full h-full object-cover"
+                            muted
+                          />
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <VideoIcon size={24} className="text-white drop-shadow-md opacity-70" />
+                          </div>
+                        </>
+                      ) : (
+                        <img
+                          src={item.url}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                        />
+                      )}
                     </div>
                     {isSelected && (
                       <div className="absolute inset-0 bg-[#D4AF37]/20 flex items-center justify-center">
@@ -304,7 +326,7 @@ export default function MediaLibrary({
               onClick={handleConfirm}
               className="px-5 py-2.5 text-[11px] font-extrabold text-black tracking-[0.1em] uppercase bg-[#D4AF37] hover:bg-[#c4a22e] transition-colors"
             >
-              Pilih Gambar
+              Pilih Media
             </button>
           </div>
         )}
@@ -315,7 +337,7 @@ export default function MediaLibrary({
             <div className="bg-white border border-[#C4BCB3]/30 rounded-xl p-6 max-w-xs text-center shadow-xl">
               <Trash2 size={32} className="mx-auto text-red-400 mb-2" />
               <p className="text-sm text-[#1A1A1A] font-bold mb-1">
-                Hapus gambar ini?
+                Hapus media ini?
               </p>
               <p className="text-[11px] text-[#1A1A1A]/50 mb-4">
                 Tindakan ini tidak bisa dibatalkan.

@@ -18,32 +18,36 @@ export async function POST(req: NextRequest) {
     }
 
     // Validate file type
-    const allowedTypes = [
+    const allowedImages = [
       "image/jpeg",
       "image/png",
       "image/gif",
       "image/webp",
       "image/svg+xml",
     ];
+    const allowedVideos = ["video/mp4", "video/webm", "video/ogg"];
+    const allowedTypes = [...allowedImages, ...allowedVideos];
+
     if (!allowedTypes.includes(file.type)) {
       return NextResponse.json(
-        { error: "Tipe file tidak didukung. Gunakan JPEG, PNG, GIF, WebP, atau SVG" },
+        { error: "Tipe file tidak didukung. Gunakan JPEG, PNG, GIF, WebP, SVG, MP4, WebM, atau OGG" },
         { status: 400 }
       );
     }
 
-    // Validate file size (max 10MB)
-    const maxSize = 10 * 1024 * 1024;
+    // Validate file size (max 2MB)
+    const maxSize = 2 * 1024 * 1024;
     if (file.size > maxSize) {
       return NextResponse.json(
-        { error: "Ukuran file maksimal 10MB" },
+        { error: "Ukuran file maksimal 2MB" },
         { status: 400 }
       );
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const ext = file.name.split(".").pop() || "png";
-    const uniqueName = `blog/${Date.now()}-${crypto.randomBytes(8).toString("hex")}.${ext}`;
+    const prefix = (formData.get("prefix") as string) || "blog/";
+    const uniqueName = `${prefix}${Date.now()}-${crypto.randomBytes(8).toString("hex")}.${ext}`;
 
     const url = await uploadToMinio(BUCKET_NAME, uniqueName, buffer, file.type);
 

@@ -1,22 +1,68 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Link from 'next/link';
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+
+interface HeroData {
+  backgroundType: string;
+  backgroundVideo: string;
+  backgroundImage: string;
+  label: string;
+  headingLine1: string;
+  headingLine2: string;
+  descriptionLine1: string;
+  descriptionLine2: string;
+  primaryButtonText: string;
+  primaryButtonLink: string;
+  secondaryButtonText: string;
+  secondaryButtonLink: string;
+}
+
+const defaults: HeroData = {
+  backgroundType: "video",
+  backgroundVideo: "/hero-video.mp4",
+  backgroundImage: "/hero-bg.webp",
+  label: "MORE THAN INK",
+  headingLine1: "TIMELESS ART,",
+  headingLine2: "MADE FOR YOU.",
+  descriptionLine1: "Custom tattoos with meaning, precision, and care.",
+  descriptionLine2: "Every piece is unique—just like you.",
+  primaryButtonText: "Book Consultation",
+  primaryButtonLink: "/booking",
+  secondaryButtonText: "View Portofolio",
+  secondaryButtonLink: "/portfolio",
+};
 
 export default function HeroSection() {
+  const [hero, setHero] = useState<HeroData>(defaults);
+
+  useEffect(() => {
+    fetch("/api/admin/landing-page/hero")
+      .then((res) => res.json())
+      .then((data) => setHero({ ...defaults, ...data }))
+      .catch(() => {});
+  }, []);
+
   return (
     <section className="relative w-full h-screen min-h-[650px] max-h-[900px] overflow-hidden">
-      {/* Video Background */}
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        poster="/hero-bg.webp"
-        className="absolute inset-0 w-full h-full object-cover"
-      >
-        <source src="/hero-video.mp4" type="video/mp4" />
-      </video>
+      {/* Background: Video or Image */}
+      {hero.backgroundType === "video" ? (
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster={hero.backgroundImage}
+          className="absolute inset-0 w-full h-full object-cover"
+        >
+          <source src={hero.backgroundVideo} type="video/mp4" />
+        </video>
+      ) : (
+        <div
+          className="absolute inset-0 w-full h-full bg-cover bg-center"
+          style={{ backgroundImage: `url('${hero.backgroundImage}')` }}
+        />
+      )}
 
       {/* Dark Overlay with gradient */}
       <div className="absolute inset-0 bg-gradient-to-r from-[#0f0b0a]/95 via-[#0f0b0a]/80 to-[#0f0b0a]/60" />
@@ -34,40 +80,40 @@ export default function HeroSection() {
         <div className="max-w-2xl lg:max-w-3xl">
           {/* Label */}
           <div className="flex items-center gap-3">
-            <p className="text-[28px] font-serif font-bold  uppercase text-[#ba8426]">
-              MORE THAN INK
+            <p className="text-[28px] font-serif font-bold uppercase text-[#ba8426]">
+              {hero.label}
             </p>
           </div>
 
           {/* Main Heading */}
           <h1 className="text-[2rem] md:text-[3.5rem] lg:text-[4.5rem] font-serif font-bold text-[#F5EFE6] leading-[1.1] mb-6 tracking-tight">
-            TIMELESS ART,
+            {hero.headingLine1}
             <br />
-            MADE FOR YOU.
+            {hero.headingLine2}
           </h1>
 
           {/* Description */}
           <p className="text-sm md:text-base text-[#A89F91] max-w-lg leading-relaxed mb-10">
-            Custom tattoos with meaning, precision, and care.
+            {hero.descriptionLine1}
             <br />
-            Every piece is unique—just like you.
+            {hero.descriptionLine2}
           </p>
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row items-start gap-4">
             <Link
-              href="/booking"
+              href={hero.primaryButtonLink}
               className="group inline-flex items-center gap-3 bg-[#ba8426] hover:bg-[#d4a03c] text-[#F5EFE6] text-[11px] font-bold tracking-[0.2em] uppercase py-4 px-10 rounded-md transition-all duration-300"
             >
-              Book Consultation
+              {hero.primaryButtonText}
               <span className="group-hover:translate-x-1 transition-transform duration-300">→</span>
             </Link>
 
             <Link
-              href="/portfolio"
+              href={hero.secondaryButtonLink}
               className="inline-flex items-center gap-3 text-[11px] font-bold tracking-[0.2em] uppercase text-[#F5EFE6] hover:text-[#C9A74B] py-4 px-10 transition-colors border border-[#F5EFE6]/20 hover:border-[#C9A74B]/40"
             >
-              View Portofolio
+              {hero.secondaryButtonText}
             </Link>
           </div>
         </div>
