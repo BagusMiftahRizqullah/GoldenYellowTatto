@@ -76,17 +76,23 @@ const blogPosts: BlogPost[] = [
 
 export default function BlogsPage() {
   return (
-    <main className="min-h-screen bg-[#ede8e1] pt-20 md:pt-24">
+    <main className="min-h-screen bg-[#f4efed]">
       {/* Hero Section */}
-      <section className="py-20 md:py-28 bg-[#E4DED7] border-b border-[#C4BCB3]/30">
-        <div className="container mx-auto px-4 lg:px-12 text-center">
-          <p className="text-[10px] font-extrabold tracking-[0.3em] uppercase text-[#1A1A1A]/50 mb-6 font-sans">
+      <section className="relative py-24 md:py-28 bg-[#0f0b0a] border-b border-[#C4BCB3]/30 overflow-hidden">
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.03]">
+          <span className="text-[6rem] md:text-[14rem] font-serif font-bold text-[#F5EFE6] leading-none">
+            STORIES
+          </span>
+        </div>
+
+        <div className="container mx-auto px-4 lg:px-12 text-center relative z-10">
+          <p className="text-[10px] font-extrabold tracking-[0.3em] uppercase text-[#F5EFE6]/50 mb-6 font-sans">
             Stories, Guides & Inspiration
           </p>
-          <h1 className="text-[3rem] md:text-[4.5rem] lg:text-[5.5rem] font-serif font-bold text-[#1A1A1A] tracking-tight leading-none">
+          <h1 className="text-[2.8rem] md:text-[4rem] lg:text-[5rem] font-serif font-bold text-[#F5EFE6] tracking-tight leading-none">
             THE <span className="italic font-normal">blog</span>
           </h1>
-          <p className="text-xl md:text-2xl font-serif font-medium text-[#1A1A1A]/70 mt-8 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-base md:text-lg font-serif font-medium text-[#F5EFE6]/60 mt-6 max-w-xl mx-auto leading-relaxed">
             Insights from our artists, tattoo care guides, and stories from the
             world of ink and art.
           </p>
@@ -94,7 +100,7 @@ export default function BlogsPage() {
       </section>
 
       {/* Blog Grid */}
-      <section className="py-20 md:py-28">
+      <section className="py-16 md:py-24">
         <div className="container mx-auto px-4 lg:px-12">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
             {blogPosts.map((post) => (
@@ -105,40 +111,44 @@ export default function BlogsPage() {
               >
                 <article className="flex flex-col h-full">
                   {/* Image */}
-                  <div className="aspect-[4/3] bg-[#D9D2C8] overflow-hidden mb-6 relative">
+                  <div className="aspect-[4/3] bg-[#1a1512] overflow-hidden mb-6 relative">
                     <div
                       role="img"
                       aria-label={post.title}
                       className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-105"
                       style={{ backgroundImage: `url('${post.image}')` }}
                     />
+                    {/* Category badge */}
+                    <div className="absolute top-3 left-3 bg-[#ba8426] text-white text-[9px] font-extrabold tracking-[0.15em] uppercase px-3 py-1 font-sans">
+                      {post.category}
+                    </div>
                   </div>
 
                   {/* Meta */}
                   <div className="flex items-center gap-3 mb-3">
-                    <span className="text-[10px] font-extrabold tracking-[0.15em] uppercase text-[#1A1A1A]/50 font-sans">
-                      {post.category}
-                    </span>
-                    <span className="text-[10px] font-extrabold text-[#1A1A1A]/20">•</span>
-                    <span className="text-[10px] font-medium tracking-[0.1em] uppercase text-[#1A1A1A]/40 font-sans">
+                    <span className="text-[10px] font-medium tracking-[0.1em] uppercase text-[#1a1512]/40 font-sans">
                       {post.readTime}
+                    </span>
+                    <span className="text-[10px] font-extrabold text-[#1a1512]/20">•</span>
+                    <span className="text-[10px] font-medium tracking-[0.1em] uppercase text-[#1a1512]/40 font-sans">
+                      {post.date}
                     </span>
                   </div>
 
                   {/* Title */}
-                  <h2 className="text-lg md:text-xl font-serif font-bold text-[#1A1A1A] tracking-wide leading-tight mb-3 group-hover:text-[#1A1A1A]/70 transition-colors">
+                  <h2 className="text-lg md:text-xl font-serif font-bold text-[#1a1512] tracking-wide leading-tight mb-3 group-hover:text-[#ba8426] transition-colors">
                     {post.title}
                   </h2>
 
                   {/* Excerpt */}
-                  <p className="text-sm font-sans text-[#1A1A1A]/60 leading-relaxed mb-4 flex-1">
+                  <p className="text-sm font-sans text-[#1a1512]/60 leading-relaxed mb-4 flex-1">
                     {post.excerpt}
                   </p>
 
-                  {/* Date */}
-                  <p className="text-[11px] font-medium tracking-[0.1em] uppercase text-[#1A1A1A]/40 font-sans">
-                    {post.date}
-                  </p>
+                  {/* Read more */}
+                  <span className="text-[10px] font-extrabold tracking-[0.15em] uppercase text-[#ba8426] font-sans group-hover:tracking-[0.25em] transition-all">
+                    Read Article →
+                  </span>
                 </article>
               </Link>
             ))}
@@ -147,12 +157,15 @@ export default function BlogsPage() {
       </section>
 
       {/* Newsletter CTA */}
-      <section className="py-16 md:py-20 bg-[#DFD8CF] border-t border-[#C4BCB3]/30">
+      <section className="py-16 md:py-20 bg-[#0f0b0a] border-t border-[#F5EFE6]/10">
         <div className="container mx-auto px-4 lg:px-12 text-center">
-          <h2 className="text-[1.8rem] md:text-[2.5rem] font-serif font-bold text-[#1A1A1A] tracking-tight mb-4">
+          <p className="text-[10px] font-extrabold tracking-[0.3em] uppercase text-[#F5EFE6]/40 mb-4 font-sans">
+            Never Miss a Story
+          </p>
+          <h2 className="text-[1.8rem] md:text-[2.4rem] font-serif font-bold text-[#F5EFE6] leading-tight mb-4">
             Stay <span className="italic font-normal">inspired</span>
           </h2>
-          <p className="text-sm md:text-base font-sans text-[#1A1A1A]/70 mb-8 max-w-md mx-auto">
+          <p className="text-sm font-sans text-[#F5EFE6]/50 max-w-md mx-auto mb-8 leading-relaxed">
             Subscribe to receive the latest articles, tattoo tips, and studio
             updates directly to your inbox.
           </p>
@@ -160,11 +173,11 @@ export default function BlogsPage() {
             <input
               type="email"
               placeholder="Your email address"
-              className="flex-1 bg-transparent border border-[#C4BCB3] px-4 py-3.5 text-sm font-sans text-[#1A1A1A] placeholder-[#1A1A1A]/40 outline-none focus:border-[#1A1A1A] transition-colors"
+              className="flex-1 bg-transparent border border-[#F5EFE6]/20 px-4 py-3.5 text-sm font-sans text-[#F5EFE6] placeholder-[#F5EFE6]/30 outline-none focus:border-[#ba8426] transition-colors"
             />
             <button
               type="submit"
-              className="bg-[#1A1A1A] hover:bg-black text-white text-[11px] font-extrabold uppercase tracking-[0.15em] py-3.5 px-8 transition-colors font-sans"
+              className="bg-[#ba8426] hover:bg-[#D4AF37] text-white text-[11px] font-extrabold uppercase tracking-[0.15em] py-3.5 px-8 transition-colors font-sans"
             >
               Subscribe
             </button>

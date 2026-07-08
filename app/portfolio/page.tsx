@@ -102,48 +102,48 @@ export default function PortfolioPage() {
   }, [lightboxIndex]);
 
   return (
-    <main className="min-h-screen bg-[#ede8e1] pt-20 md:pt-24">
+    <main className="min-h-screen bg-[#f4efed]">
       {/* Hero Banner */}
-      <section className="relative py-24 md:py-28 bg-[#E4DED7] border-b border-[#C4BCB3]/30 overflow-hidden">
+      <section className="relative py-24 md:py-28 bg-[#0f0b0a] border-b border-[#C4BCB3]/30 overflow-hidden">
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.03]">
-          <span className="text-[10rem] md:text-[18rem] font-serif font-bold text-[#1A1A1A] leading-none">
+          <span className="text-[10rem] md:text-[18rem] font-serif font-bold text-[#F5EFE6] leading-none">
             INK
           </span>
         </div>
 
         <div className="container mx-auto px-4 lg:px-12 text-center relative z-10">
-          <p className="text-[10px] font-extrabold tracking-[0.3em] uppercase text-[#1A1A1A]/50 mb-6 font-sans">
+          <p className="text-[10px] font-extrabold tracking-[0.3em] uppercase text-[#F5EFE6]/50 mb-6 font-sans">
             Our Work
           </p>
-          <h1 className="text-[2.8rem] md:text-[4rem] lg:text-[5rem] font-serif font-bold text-[#1A1A1A] tracking-tight leading-none">
+          <h1 className="text-[2.8rem] md:text-[4rem] lg:text-[5rem] font-serif font-bold text-[#F5EFE6] tracking-tight leading-none">
             PORT<span className="italic font-normal">folio</span>
           </h1>
-          <p className="text-base md:text-lg font-serif font-medium text-[#1A1A1A]/60 mt-6 max-w-lg mx-auto leading-relaxed">
+          <p className="text-base md:text-lg font-serif font-medium text-[#F5EFE6]/60 mt-6 max-w-lg mx-auto leading-relaxed">
             A curated selection of tattoos crafted by our artists. Each piece tells its own story.
           </p>
 
           {/* Stats row */}
           <div className="flex items-center justify-center gap-8 md:gap-12 mt-10">
             <div className="text-center">
-              <p className="text-2xl md:text-3xl font-serif font-bold text-[#1A1A1A]">{items.length}</p>
-              <p className="text-[8px] font-extrabold tracking-[0.2em] uppercase text-[#1A1A1A]/50 font-sans mt-1">Masterpieces</p>
+              <p className="text-2xl md:text-3xl font-serif font-bold text-[#F5EFE6]">{items.length}</p>
+              <p className="text-[8px] font-extrabold tracking-[0.2em] uppercase text-[#F5EFE6]/50 font-sans mt-1">Masterpieces</p>
             </div>
-            <div className="w-px h-8 bg-[#C4BCB3]/50" />
+            <div className="w-px h-8 bg-[#F5EFE6]/20" />
             <div className="text-center">
-              <p className="text-2xl md:text-3xl font-serif font-bold text-[#1A1A1A]">4</p>
-              <p className="text-[8px] font-extrabold tracking-[0.2em] uppercase text-[#1A1A1A]/50 font-sans mt-1">Artists</p>
+              <p className="text-2xl md:text-3xl font-serif font-bold text-[#F5EFE6]">4</p>
+              <p className="text-[8px] font-extrabold tracking-[0.2em] uppercase text-[#F5EFE6]/50 font-sans mt-1">Artists</p>
             </div>
-            <div className="w-px h-8 bg-[#C4BCB3]/50" />
+            <div className="w-px h-8 bg-[#F5EFE6]/20" />
             <div className="text-center">
-              <p className="text-2xl md:text-3xl font-serif font-bold text-[#1A1A1A]">{allCategories.length - 1}</p>
-              <p className="text-[8px] font-extrabold tracking-[0.2em] uppercase text-[#1A1A1A]/50 font-sans mt-1">Styles</p>
+              <p className="text-2xl md:text-3xl font-serif font-bold text-[#F5EFE6]">{allCategories.length - 1}</p>
+              <p className="text-[8px] font-extrabold tracking-[0.2em] uppercase text-[#F5EFE6]/50 font-sans mt-1">Styles</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* Filter & Search Bar */}
-      <section className="sticky top-[80px] md:top-[96px] z-30 bg-[#ede8e1]/95 backdrop-blur-md border-b border-[#C4BCB3]/20">
+      <section className="sticky top-[80px] md:top-[96px] z-30 bg-[#f4efed]/95 backdrop-blur-md border-b border-[#C4BCB3]/20">
         <div className="container mx-auto px-4 lg:px-12 py-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             {/* Category Tabs — Horizontal scroll on mobile */}
@@ -154,8 +154,8 @@ export default function PortfolioPage() {
                   onClick={() => handleCategoryChange(cat)}
                   className={`whitespace-nowrap text-[10px] md:text-[11px] font-extrabold tracking-[0.15em] uppercase px-4 py-2 transition-all duration-300 font-sans ${
                     activeCategory === cat
-                      ? 'bg-[#1A1A1A] text-white'
-                      : 'text-[#1A1A1A]/60 hover:text-[#1A1A1A] hover:bg-[#1A1A1A]/5'
+                      ? 'bg-[#ba8426] text-white'
+                      : 'text-[#1a1512]/60 hover:text-[#1a1512] hover:bg-[#1a1512]/5'
                   }`}
                 >
                   {cat}
@@ -166,7 +166,7 @@ export default function PortfolioPage() {
             {/* Search */}
             <div className="relative w-full sm:w-64 flex-shrink-0">
               <svg
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#1A1A1A]/30"
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#1a1512]/30"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -183,7 +183,7 @@ export default function PortfolioPage() {
                 value={searchQuery}
                 onChange={handleSearchChange}
                 placeholder="Search by title, style, or artist..."
-                className="w-full pl-10 pr-4 py-2.5 text-[11px] font-medium font-sans text-[#1A1A1A] bg-white/60 border border-[#C4BCB3]/40 focus:outline-none focus:border-[#1A1A1A]/40 placeholder:text-[#1A1A1A]/30 transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 text-[11px] font-medium font-sans text-[#1a1512] bg-white/60 border border-[#C4BCB3]/40 focus:outline-none focus:border-[#1a1512]/40 placeholder:text-[#1a1512]/30 transition-colors"
               />
               {searchQuery && (
                 <button
@@ -191,7 +191,7 @@ export default function PortfolioPage() {
                     setSearchQuery('');
                     setCurrentPage(1);
                   }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#1A1A1A]/40 hover:text-[#1A1A1A] transition-colors text-xs"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#1a1512]/40 hover:text-[#1a1512] transition-colors text-xs"
                   aria-label="Clear search"
                 >
                   ✕
@@ -201,7 +201,7 @@ export default function PortfolioPage() {
           </div>
 
           {/* Results count */}
-          <div className="flex items-center justify-between mt-3 text-[9px] font-extrabold tracking-[0.15em] uppercase text-[#1A1A1A]/40 font-sans">
+          <div className="flex items-center justify-between mt-3 text-[9px] font-extrabold tracking-[0.15em] uppercase text-[#1a1512]/40 font-sans">
             <span>
               {filtered.length} result{filtered.length !== 1 ? 's' : ''}
               {activeCategory !== 'All' && ` in ${activeCategory}`}
@@ -216,8 +216,8 @@ export default function PortfolioPage() {
         <div className="container mx-auto px-4 lg:px-12">
           {paginated.length === 0 ? (
             <div className="text-center py-20">
-              <p className="text-4xl font-serif font-bold text-[#1A1A1A]/20 mb-4">No results</p>
-              <p className="text-[11px] font-extrabold tracking-[0.2em] uppercase text-[#1A1A1A]/40 font-sans">
+              <p className="text-4xl font-serif font-bold text-[#1a1512]/20 mb-4">No results</p>
+              <p className="text-[11px] font-extrabold tracking-[0.2em] uppercase text-[#1a1512]/40 font-sans">
                 Try adjusting your search or filter
               </p>
             </div>
@@ -235,9 +235,9 @@ export default function PortfolioPage() {
                     }}
                   >
                     {/* Image */}
-                    <div className="relative aspect-[4/5] bg-[#D9D2C8] overflow-hidden mb-3 shadow-sm">
+                    <div className="relative aspect-[4/5] bg-[#1a1512] overflow-hidden mb-3 shadow-sm">
                       {!loadedImages.has(item.id) && (
-                        <div className="absolute inset-0 bg-[#D9D2C8] animate-pulse" />
+                        <div className="absolute inset-0 bg-[#1a1512] animate-pulse" />
                       )}
 
                       <img
@@ -251,7 +251,7 @@ export default function PortfolioPage() {
                       />
 
                       {/* Hover overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#1A1A1A]/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-4">
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#1a1512]/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-4">
                         <p className="text-white text-[10px] font-extrabold tracking-[0.2em] uppercase font-sans">
                           View Detail
                         </p>
@@ -259,17 +259,17 @@ export default function PortfolioPage() {
                       </div>
 
                       {/* Category badge */}
-                      <span className="absolute top-2 left-2 text-[7px] font-extrabold tracking-[0.15em] uppercase bg-[#1A1A1A]/70 backdrop-blur-sm text-white px-2 py-0.5 font-sans">
+                      <span className="absolute top-2 left-2 text-[7px] font-extrabold tracking-[0.15em] uppercase bg-[#ba8426]/90 backdrop-blur-sm text-white px-2 py-0.5 font-sans">
                         {item.category}
                       </span>
                     </div>
 
                     {/* Info */}
                     <div className="text-center sm:text-left px-1">
-                      <p className="text-[10px] md:text-[11px] font-extrabold tracking-[0.12em] uppercase text-[#1A1A1A] font-sans truncate">
+                      <p className="text-[10px] md:text-[11px] font-extrabold tracking-[0.12em] uppercase text-[#1a1512] font-sans truncate">
                         {item.title}
                       </p>
-                      <p className="text-[9px] font-medium text-[#1A1A1A]/50 mt-0.5 font-sans">
+                      <p className="text-[9px] font-medium text-[#1a1512]/50 mt-0.5 font-sans">
                         by {item.artist}
                       </p>
                     </div>
@@ -284,7 +284,7 @@ export default function PortfolioPage() {
                   <button
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage === 1}
-                    className="w-10 h-10 flex items-center justify-center text-[#1A1A1A]/40 hover:text-[#1A1A1A] disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                    className="w-10 h-10 flex items-center justify-center text-[#1a1512]/40 hover:text-[#1a1512] disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
                     aria-label="Previous page"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -298,8 +298,8 @@ export default function PortfolioPage() {
                       onClick={() => setCurrentPage(page)}
                       className={`w-10 h-10 text-[11px] font-extrabold font-sans transition-all duration-300 ${
                         currentPage === page
-                          ? 'bg-[#1A1A1A] text-white'
-                          : 'text-[#1A1A1A]/50 hover:text-[#1A1A1A] hover:bg-[#1A1A1A]/5'
+                          ? 'bg-[#ba8426] text-white'
+                          : 'text-[#1a1512]/50 hover:text-[#1a1512] hover:bg-[#1a1512]/5'
                       }`}
                     >
                       {String(page).padStart(2, '0')}
@@ -310,7 +310,7 @@ export default function PortfolioPage() {
                   <button
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage === totalPages}
-                    className="w-10 h-10 flex items-center justify-center text-[#1A1A1A]/40 hover:text-[#1A1A1A] disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                    className="w-10 h-10 flex items-center justify-center text-[#1a1512]/40 hover:text-[#1a1512] disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
                     aria-label="Next page"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -382,7 +382,7 @@ export default function PortfolioPage() {
               <a
                 href="/booking"
                 onClick={(e) => e.stopPropagation()}
-                className="inline-block mt-5 bg-white text-[#1A1A1A] hover:bg-[#ede8e1] text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.2em] py-3 px-8 transition-colors font-sans"
+                className="inline-block mt-5 bg-[#ba8426] text-white hover:bg-[#D4AF37] text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.2em] py-3 px-8 transition-colors font-sans"
               >
                 Let's Do Consultation
               </a>

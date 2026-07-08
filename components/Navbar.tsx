@@ -6,12 +6,12 @@ import Link from 'next/link';
 
 const navLinks = [
   { href: '/', label: 'Home' },
-  { href: '/about', label: 'About' },
+  { href: '/about', label: 'About Us' },
   { href: '/artists', label: 'Artists' },
   { href: '/portfolio', label: 'Portfolio' },
   { href: '/studio', label: 'Studio' },
   { href: '/blogs', label: 'Blogs' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/contact', label: 'Contact Us' },
 ];
 
 export default function Navbar() {

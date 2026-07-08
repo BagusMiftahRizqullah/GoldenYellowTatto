@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogIn, Eye, EyeOff, Shield } from "lucide-react";
+import { LogIn, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
 
 export default function LoginPage() {
@@ -34,98 +34,175 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#ede8e1] p-4">
-      {/* Card */}
-      <div className="w-full max-w-md bg-white/80 backdrop-blur-sm border border-[#C4BCB3]/40 rounded-2xl shadow-xl p-8">
-        {/* Logo */}
-        <div className="flex justify-center mb-4">
-          <Image
-            src="/icon.webp"
-            alt="Golden Yellow Tattoo"
-            width={64}
-            height={64}
-            className="object-contain"
-          />
+    <div className="min-h-screen flex bg-[#F5EFE6]">
+      {/* LEFT PANEL — Dark branding side with video background */}
+      <div className="hidden lg:flex lg:w-[45%] xl:w-[40%] relative overflow-hidden bg-[#0f0b0a]">
+        {/* Video Background */}
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster="/hero-bg.webp"
+          className="absolute inset-0 w-full h-full object-cover"
+        >
+          <source src="/hero-video.mp4" type="video/mp4" />
+        </video>
+
+        {/* Dark Overlay with gradient */}
+        <div className="absolute inset-0 bg-[#0f0b0a]/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0f0b0a] via-[#0f0b0a]/60 to-transparent" />
+
+        {/* Gold accent lines — left edge */}
+        <div className="absolute left-0 top-0 bottom-0 flex flex-col gap-3 pl-8 xl:pl-12 justify-center">
+          <div className="w-[2px] h-12 bg-[#ba8426]/30" />
+          <div className="w-[2px] h-20 bg-[#ba8426]/50" />
+          <div className="w-[2px] h-12 bg-[#ba8426]/30" />
         </div>
 
-        <div className="text-center mb-8">
-          <h1 className="text-xl font- tracking-[0.15em] uppercase text-[#1A1A1A] font-serif font-bold">
-            Golden Yellow Tattoo
-          </h1>
-          <div className="flex items-center justify-center gap-2 mt-1">
-            <Shield size={14} className="text-[#D4AF37]" />
-            <p className="text-xs text-stone-500 font-medium tracking-wider uppercase">
+        {/* Content */}
+        <div className="relative z-10 flex flex-col justify-center px-12 xl:px-16 w-full">
+          {/* Logo */}
+          <div className="mb-10">
+            <div className="relative inline-block">
+              <div className="absolute -inset-8 bg-[#ba8426]/10 rounded-full blur-3xl" />
+              <Image
+                src="/icon.webp"
+                alt="Golden Yellow Tattoo"
+                width={160}
+                height={50}
+                className="object-contain relative z-10"
+                style={{ filter: 'invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)' }}
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 mb-8">
+            <div className="h-[2px] w-6 bg-[#ba8426]" />
+            <span className="text-[10px] font-bold tracking-[0.25em] uppercase text-[#ba8426]/60">
               Admin Panel
+            </span>
+          </div>
+
+          <p className="text-sm text-[#A89F91] leading-relaxed max-w-sm">
+            Where artistry meets precision. Manage bookings, showcase portfolio pieces, and craft
+            the Golden Yellow experience.
+          </p>
+
+          {/* Decorative quote */}
+          <div className="mt-12 pt-8 border-t border-[#F5EFE6]/8">
+            <p className="text-xs text-[#A89F91]/60 italic font-serif leading-relaxed">
+              &ldquo;Every tattoo tells a story.
+              <br />
+              Make yours legendary.&rdquo;
             </p>
           </div>
         </div>
 
-        {error && (
-          <div className="mb-5 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-xs text-center font-medium">
-            {error}
-          </div>
-        )}
+        {/* Bottom gold gradient line */}
+        <div className="absolute bottom-0 left-8 right-8 xl:left-12 xl:right-12 h-[2px] bg-gradient-to-r from-transparent via-[#ba8426]/40 to-transparent" />
+      </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-[10px] font-bold tracking-[0.15em] uppercase text-[#1A1A1A]/60 mb-1.5">
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-white border border-[#C4BCB3]/60 rounded-none px-4 py-2.5 text-sm text-[#1A1A1A] placeholder:text-stone-400 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
-              placeholder="admin@goldenyellowtattoo.com"
-              required
+      {/* RIGHT PANEL — Login form */}
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 lg:p-16 bg-[#F5EFE6]">
+        <div className="w-full max-w-md">
+          {/* Mobile logo (visible only on small screens) */}
+          <div className="lg:hidden text-center mb-10">
+            <Image
+              src="/icon.webp"
+              alt="Golden Yellow Tattoo"
+              width={56}
+              height={56}
+              className="object-contain mx-auto mb-4"
             />
+            <h2 className="font-serif text-2xl font-bold text-[#1a1512]">
+              Golden Yellow <span className="text-[#ba8426]">Tattoo</span>
+            </h2>
+            <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#ba8426]/60 mt-2">
+              Admin Panel
+            </p>
           </div>
 
-          <div>
-            <label className="block text-[10px] font-bold tracking-[0.15em] uppercase text-[#1A1A1A]/60 mb-1.5">
-              Password
-            </label>
-            <div className="relative">
+          {/* Form heading (desktop) */}
+          <div className="hidden lg:block mb-10">
+            <h2 className="font-serif text-2xl font-bold text-[#1a1512] mb-2">
+              Welcome back
+            </h2>
+            <p className="text-sm text-[#6B5E53]">
+              Sign in to access the admin dashboard.
+            </p>
+          </div>
+
+          {error && (
+            <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 text-sm">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label className="block text-[11px] font-bold tracking-[0.15em] uppercase text-[#6B5E53] mb-2">
+                Email Address
+              </label>
               <input
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-white border border-[#C4BCB3]/60 rounded-none px-4 py-2.5 text-sm text-[#1A1A1A] placeholder:text-stone-400 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 pr-10 transition-colors"
-                placeholder="••••••••"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full bg-white border border-[#D4C8B8] px-4 py-3.5 text-sm text-[#1a1512] placeholder:text-[#A89F91] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all"
+                placeholder="admin@goldenyellowtattoo.com"
                 required
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#1A1A1A] transition-colors"
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
             </div>
+
+            <div>
+              <label className="block text-[11px] font-bold tracking-[0.15em] uppercase text-[#6B5E53] mb-2">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-white border border-[#D4C8B8] px-4 py-3.5 text-sm text-[#1a1512] placeholder:text-[#A89F91] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 pr-12 transition-all"
+                  placeholder="Enter your password"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A89F91] hover:text-[#ba8426] transition-colors"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#0f0b0a] hover:bg-[#1a1512] disabled:bg-[#0f0b0a]/40 text-[#F5EFE6] text-[11px] font-bold tracking-[0.2em] uppercase py-4 flex items-center justify-center gap-3 transition-all duration-300 group"
+            >
+              {loading ? (
+                <>
+                  <span className="animate-spin h-4 w-4 border-2 border-[#F5EFE6] border-t-transparent rounded-full" />
+                  Signing in...
+                </>
+              ) : (
+                <>
+                  <LogIn size={16} className="group-hover:translate-x-1 transition-transform" />
+                  Sign In
+                </>
+              )}
+            </button>
+          </form>
+
+          {/* Footer */}
+          <div className="mt-10 pt-6 border-t border-[#D4C8B8] text-center">
+            <p className="text-[11px] text-[#A89F91] tracking-wider">
+              &copy; {new Date().getFullYear()} Golden Yellow Tattoo. All rights reserved.
+            </p>
           </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-[#1A1A1A] hover:bg-black disabled:bg-stone-400 text-white text-[11px] font-extrabold uppercase tracking-[0.15em] py-3.5 rounded-none flex items-center justify-center gap-2 transition-colors"
-          >
-            {loading ? (
-              <>
-                <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
-                Processing...
-              </>
-            ) : (
-              <>
-                <LogIn size={16} />
-                Login
-              </>
-            )}
-          </button>
-        </form>
-
-        <p className="text-[10px] text-stone-400 text-center mt-6 tracking-wider uppercase">
-          &copy; {new Date().getFullYear()} Golden Yellow Tattoo
-        </p>
+        </div>
       </div>
     </div>
   );

@@ -61,24 +61,24 @@ export default function ArtistsPage() {
   const [imageLoaded, setImageLoaded] = useState<Record<number, boolean>>({});
 
   return (
-    <main className="min-h-screen bg-[#ede8e1] pt-20 md:pt-24">
+    <main className="min-h-screen bg-[#f4efed]">
       {/* Hero Banner */}
-      <section className="relative py-24 md:py-32 bg-[#E4DED7] border-b border-[#C4BCB3]/30 overflow-hidden">
+      <section className="relative py-24 md:py-32 bg-[#0f0b0a] border-b border-[#C4BCB3]/30 overflow-hidden">
         {/* Decorative background text */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.03]">
-          <span className="text-[12rem] md:text-[20rem] font-serif font-bold text-[#1A1A1A] leading-none">
+          <span className="text-[12rem] md:text-[20rem] font-serif font-bold text-[#F5EFE6] leading-none">
             GYT
           </span>
         </div>
 
         <div className="container mx-auto px-4 lg:px-12 text-center relative z-10">
-          <p className="text-[10px] font-extrabold tracking-[0.3em] uppercase text-[#1A1A1A]/50 mb-6 font-sans">
+          <p className="text-[10px] font-extrabold tracking-[0.3em] uppercase text-[#F5EFE6]/50 mb-6 font-sans">
             Canggu, Bali
           </p>
-          <h1 className="text-[3rem] md:text-[4.5rem] lg:text-[5.5rem] font-serif font-bold text-[#1A1A1A] tracking-tight leading-none">
+          <h1 className="text-[3rem] md:text-[4.5rem] lg:text-[5.5rem] font-serif font-bold text-[#F5EFE6] tracking-tight leading-none">
             OUR <span className="italic font-normal">artists</span>
           </h1>
-          <p className="text-lg md:text-xl font-serif font-medium text-[#1A1A1A]/60 mt-6 max-w-xl mx-auto leading-relaxed">
+          <p className="text-lg md:text-xl font-serif font-medium text-[#F5EFE6]/60 mt-6 max-w-xl mx-auto leading-relaxed">
             Four artists. Four distinct styles. One shared obsession with creating tattoos that last a lifetime.
           </p>
 
@@ -95,10 +95,10 @@ export default function ArtistsPage() {
               >
                 <span
                   className={`block w-2 h-2 rounded-full transition-all duration-300 ${
-                    activeIndex === i ? 'bg-[#1A1A1A] scale-150' : 'bg-[#1A1A1A]/30 group-hover:bg-[#1A1A1A]/60'
+                    activeIndex === i ? 'bg-[#ba8426] scale-150' : 'bg-[#F5EFE6]/30 group-hover:bg-[#F5EFE6]/60'
                   }`}
                 />
-                <span className="text-[8px] font-extrabold tracking-[0.2em] uppercase text-[#1A1A1A]/40 font-sans">
+                <span className="text-[8px] font-extrabold tracking-[0.2em] uppercase text-[#F5EFE6]/40 font-sans">
                   {artist.name.split(' ')[0]}
                 </span>
               </button>
@@ -113,7 +113,7 @@ export default function ArtistsPage() {
           key={i}
           id={`artist-${i}`}
           className={`py-20 md:py-28 ${
-            i % 2 === 0 ? 'bg-[#ede8e1]' : 'bg-[#E4DED7]'
+            i % 2 === 0 ? 'bg-[#f4efed]' : 'bg-[#0f0b0a]'
           } border-b border-[#C4BCB3]/20`}
           onMouseEnter={() => setActiveIndex(i)}
           onMouseLeave={() => setActiveIndex(null)}
@@ -126,10 +126,10 @@ export default function ArtistsPage() {
             >
               {/* Photo */}
               <div className="w-full lg:w-[45%]">
-                <div className="relative aspect-[3/4] bg-[#D9D2C8] overflow-hidden shadow-sm group cursor-pointer">
+                <div className="relative aspect-[3/4] bg-[#1a1512] overflow-hidden shadow-sm group cursor-pointer">
                   {/* Skeleton */}
                   {!imageLoaded[i] && (
-                    <div className="absolute inset-0 bg-[#D9D2C8] animate-pulse" />
+                    <div className="absolute inset-0 bg-[#1a1512] animate-pulse" />
                   )}
 
                   <img
@@ -152,11 +152,11 @@ export default function ArtistsPage() {
                   </div>
 
                   {/* Instagram overlay on hover */}
-                  <a
+                   <a
                     href={artist.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`absolute bottom-0 left-0 right-0 bg-[#1A1A1A]/80 backdrop-blur-sm text-white text-[10px] font-extrabold tracking-[0.2em] uppercase py-4 text-center transition-all duration-500 font-sans ${
+                    className={`absolute bottom-0 left-0 right-0 bg-[#ba8426]/90 backdrop-blur-sm text-white text-[10px] font-extrabold tracking-[0.2em] uppercase py-4 text-center transition-all duration-500 font-sans ${
                       activeIndex === i ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
                     }`}
                   >
@@ -169,47 +169,47 @@ export default function ArtistsPage() {
               <div className="w-full lg:w-[55%]">
                 {/* Number + Name */}
                 <div className="mb-8">
-                  <p className="text-[10px] font-extrabold tracking-[0.3em] uppercase text-[#1A1A1A]/50 mb-3 font-sans">
+                  <p className={`text-[10px] font-extrabold tracking-[0.3em] uppercase mb-3 font-sans ${i % 2 === 0 ? 'text-[#1a1512]/50' : 'text-[#F5EFE6]/50'}`}>
                     Artist {String(i + 1).padStart(2, '0')}
                   </p>
-                  <h2 className="text-[2.5rem] md:text-[3.5rem] lg:text-[4rem] font-serif font-bold text-[#1A1A1A] tracking-tight leading-none">
+                  <h2 className={`text-[2.5rem] md:text-[3.5rem] lg:text-[4rem] font-serif font-bold tracking-tight leading-none ${i % 2 === 0 ? 'text-[#1a1512]' : 'text-[#F5EFE6]'}`}>
                     {artist.name}
                   </h2>
-                  <p className="text-base md:text-lg font-serif font-medium text-[#1A1A1A]/60 mt-3 italic">
+                  <p className={`text-base md:text-lg font-serif font-medium mt-3 italic ${i % 2 === 0 ? 'text-[#1a1512]/60' : 'text-[#F5EFE6]/60'}`}>
                     {artist.role}
                   </p>
                 </div>
 
                 {/* Bio */}
-                <p className="text-sm md:text-base font-sans text-[#1A1A1A]/70 leading-relaxed mb-8 max-w-lg">
+                <p className={`text-sm md:text-base font-sans leading-relaxed mb-8 max-w-lg ${i % 2 === 0 ? 'text-[#1a1512]/70' : 'text-[#F5EFE6]/70'}`}>
                   {artist.bio}
                 </p>
 
                 {/* Detail cards */}
                 <div className="grid grid-cols-3 gap-4 mb-8">
-                  <div className="bg-[#1A1A1A]/5 p-4 text-center">
-                    <p className="text-[8px] font-extrabold tracking-[0.2em] uppercase text-[#1A1A1A]/50 mb-1 font-sans">
+                  <div className={`p-4 text-center ${i % 2 === 0 ? 'bg-[#1a1512]/5' : 'bg-[#F5EFE6]/10'}`}>
+                    <p className={`text-[8px] font-extrabold tracking-[0.2em] uppercase mb-1 font-sans ${i % 2 === 0 ? 'text-[#1a1512]/50' : 'text-[#F5EFE6]/50'}`}>
                       Experience
                     </p>
-                    <p className="text-sm font-serif font-bold text-[#1A1A1A]">
+                    <p className={`text-sm font-serif font-bold ${i % 2 === 0 ? 'text-[#1a1512]' : 'text-[#F5EFE6]'}`}>
                       {artist.experience}
                     </p>
                   </div>
-                  <div className="bg-[#1A1A1A]/5 p-4 text-center">
-                    <p className="text-[8px] font-extrabold tracking-[0.2em] uppercase text-[#1A1A1A]/50 mb-1 font-sans">
+                  <div className={`p-4 text-center ${i % 2 === 0 ? 'bg-[#1a1512]/5' : 'bg-[#F5EFE6]/10'}`}>
+                    <p className={`text-[8px] font-extrabold tracking-[0.2em] uppercase mb-1 font-sans ${i % 2 === 0 ? 'text-[#1a1512]/50' : 'text-[#F5EFE6]/50'}`}>
                       Specialty
                     </p>
-                    <p className="text-sm font-serif font-bold text-[#1A1A1A]">
+                    <p className={`text-sm font-serif font-bold ${i % 2 === 0 ? 'text-[#1a1512]' : 'text-[#F5EFE6]'}`}>
                       {artist.specialty}
                     </p>
                   </div>
-                  <div className="bg-[#1A1A1A]/5 p-4 text-center">
-                    <p className="text-[8px] font-extrabold tracking-[0.2em] uppercase text-[#1A1A1A]/50 mb-1 font-sans">
+                  <div className={`p-4 text-center ${i % 2 === 0 ? 'bg-[#1a1512]/5' : 'bg-[#F5EFE6]/10'}`}>
+                    <p className={`text-[8px] font-extrabold tracking-[0.2em] uppercase mb-1 font-sans ${i % 2 === 0 ? 'text-[#1a1512]/50' : 'text-[#F5EFE6]/50'}`}>
                       Book
                     </p>
                     <a
                       href="/booking"
-                      className="text-[10px] font-extrabold tracking-[0.15em] uppercase text-[#1A1A1A] hover:text-gray-500 transition-colors font-sans"
+                      className={`text-[10px] font-extrabold tracking-[0.15em] uppercase transition-colors font-sans ${i % 2 === 0 ? 'text-[#1a1512] hover:text-[#ba8426]' : 'text-[#F5EFE6] hover:text-[#D4AF37]'}`}
                     >
                       Enquire ↗
                     </a>
@@ -221,7 +221,7 @@ export default function ArtistsPage() {
                   {artist.style.map((tag) => (
                     <span
                       key={tag}
-                      className="text-[9px] font-extrabold tracking-[0.15em] uppercase px-3 py-1.5 border border-[#C4BCB3]/60 text-[#1A1A1A]/60 font-sans"
+                      className={`text-[9px] font-extrabold tracking-[0.15em] uppercase px-3 py-1.5 border font-sans ${i % 2 === 0 ? 'border-[#C4BCB3]/60 text-[#1a1512]/60' : 'border-[#F5EFE6]/30 text-[#F5EFE6]/60'}`}
                     >
                       {tag}
                     </span>
@@ -234,24 +234,24 @@ export default function ArtistsPage() {
       ))}
 
       {/* CTA Banner */}
-      <section className="py-16 md:py-20 bg-[#DFD8CF] border-t border-[#C4BCB3]/30">
+      <section className="py-16 md:py-20 bg-[#0f0b0a] border-t border-[#C4BCB3]/30">
         <div className="container mx-auto px-4 lg:px-12 text-center">
-          <h2 className="text-[1.8rem] md:text-[2.5rem] font-serif font-bold text-[#1A1A1A] tracking-tight mb-4">
+          <h2 className="text-[1.8rem] md:text-[2.5rem] font-serif font-bold text-[#F5EFE6] tracking-tight mb-4">
             Ready to work with our <span className="italic font-normal">artists</span>?
           </h2>
-          <p className="text-sm md:text-base font-sans text-[#1A1A1A]/70 mb-8 max-w-md mx-auto">
+          <p className="text-sm md:text-base font-sans text-[#F5EFE6]/70 mb-8 max-w-md mx-auto">
             Each of our artists brings a unique vision. Book a consultation and we'll match you with the perfect artist for your idea.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a
               href="/booking"
-              className="bg-[#1A1A1A] hover:bg-black text-white text-[11px] font-extrabold uppercase tracking-[0.2em] py-4 px-10 transition-colors font-sans inline-block"
+              className="bg-[#ba8426] hover:bg-[#D4AF37] text-white text-[11px] font-extrabold uppercase tracking-[0.2em] py-4 px-10 transition-colors font-sans inline-block"
             >
               Book Consultation
             </a>
             <a
               href="/#portfolio"
-              className="border border-[#1A1A1A] text-[#1A1A1A] hover:bg-[#1A1A1A] hover:text-white text-[11px] font-extrabold uppercase tracking-[0.2em] py-4 px-10 transition-colors font-sans inline-block"
+              className="border border-[#F5EFE6] text-[#F5EFE6] hover:bg-[#F5EFE6] hover:text-[#0f0b0a] text-[11px] font-extrabold uppercase tracking-[0.2em] py-4 px-10 transition-colors font-sans inline-block"
             >
               View Portfolio
             </a>

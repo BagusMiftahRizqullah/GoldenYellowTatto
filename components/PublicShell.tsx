@@ -18,7 +18,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
     <>
       <Navbar />
       <main className="min-h-screen">{children}</main>
-      <footer className="bg-[#0f0b0a] md:bg-[#f4efed] pt-16 pb-8 border-t border-white/20 md:border-[#1a1512]/10">
+      <footer className="bg-[#0f0b0a] pt-16 pb-8 border-t border-white/20">
         <div className="container mx-auto px-4 lg:px-12">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8 mb-16">
             {/* Logo Col */}
@@ -28,19 +28,19 @@ export default function PublicShell({ children }: { children: React.ReactNode })
                 alt="Golden Yellow Tattoo"
                 width={94}
                 height={94}
-                className="mb-4 object-contain [filter:invert(57%)_sepia(44%)_saturate(645%)_hue-rotate(3deg)_brightness(93%)_contrast(91%)] md:[filter:brightness(0)]"
+                className="mb-4 object-contain [filter:invert(57%)_sepia(44%)_saturate(645%)_hue-rotate(3deg)_brightness(93%)_contrast(91%)]"
               />
-              <p className="text-[11px] font-sans text-white/70 md:text-[#6b6560] leading-relaxed max-w-xs">
+              <p className="text-[11px] font-sans text-white/70 leading-relaxed max-w-xs">
                 Premium tattoo studio based in Canggu, Bali. Specializing in fine line, realism, and custom designs.
               </p>
             </div>
 
             {/* Navigation Col */}
             <div className="md:col-span-2">
-              <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase mb-6 text-white md:text-[#1a1512]">
+              <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase mb-6 text-white">
                 Quick Links
               </h4>
-              <ul className="space-y-3 text-[11px] font-medium tracking-[0.1em] uppercase text-white/70 md:text-[#6b6560]">
+              <ul className="space-y-3 text-[11px] font-medium tracking-[0.1em] uppercase text-white/70">
                 <li>
                   <a href="#about" className="hover:text-white md:hover:text-[#ba8426] transition-colors">
                     About
@@ -71,10 +71,10 @@ export default function PublicShell({ children }: { children: React.ReactNode })
 
             {/* Contact Details Col */}
             <div className="md:col-span-3">
-              <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase mb-6 text-white md:text-[#1a1512]">
+              <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase mb-6 text-white">
                 Contact Details
               </h4>
-              <ul className="space-y-3 text-sm font-serif text-white/80 md:text-[#1a1512]/80">
+              <ul className="space-y-3 text-sm font-serif text-white/80">
                 <li>
                   <a
                     href="mailto:hello@goldenyellowtattoo.com"
@@ -88,7 +88,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
                     +62 821-1144-5704
                   </a>
                 </li>
-                <li className="pt-2 text-[10px] uppercase tracking-widest text-white/50 md:text-[#6b6560] font-sans font-bold">
+                <li className="pt-2 text-[10px] uppercase tracking-widest text-white/50 font-sans font-bold">
                   Opening Hours
                 </li>
                 <li>Mon - Sun : 10:00 AM - 08:00 PM</li>
@@ -97,7 +97,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
 
             {/* Follow Us Col */}
             <div className="md:col-span-3">
-              <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase mb-6 text-white md:text-[#1a1512]">
+              <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase mb-6 text-white">
                 Follow Us
               </h4>
               <div className="flex items-center gap-4">
@@ -106,7 +106,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
                   href="https://www.instagram.com/goldenyellow_bali/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-white/70 md:text-[#6b6560] hover:text-[#ba8426] transition-colors"
+                  className="text-white/70 hover:text-[#ba8426] transition-colors"
                   aria-label="Instagram"
                 >
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -118,7 +118,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
                   href="https://web.facebook.com/greatinktattoo"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-white/70 md:text-[#6b6560] hover:text-[#ba8426] transition-colors"
+                  className="text-white/70 hover:text-[#ba8426] transition-colors"
                   aria-label="Facebook"
                 >
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -130,7 +130,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
                   href="https://wa.me/6282111445704"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-white/70 md:text-[#6b6560] hover:text-[#ba8426] transition-colors"
+                  className="text-white/70 hover:text-[#ba8426] transition-colors"
                   aria-label="WhatsApp"
                 >
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -142,7 +142,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
                   href="https://maps.app.goo.gl/yZRBE7sDM9UhReRq8"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-white/70 md:text-[#6b6560] hover:text-[#ba8426] transition-colors"
+                  className="text-white/70 hover:text-[#ba8426] transition-colors"
                   aria-label="Google Maps"
                 >
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -154,7 +154,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
           </div>
 
           {/* Copyright */}
-          <div className="pt-8 border-t border-white/20 md:border-[#1a1512]/10 flex flex-col md:flex-row justify-between items-center text-[10px] font-medium tracking-[0.1em] uppercase text-white/60 md:text-[#6b6560]">
+          <div className="pt-8 border-t border-white/20 flex flex-col md:flex-row justify-between items-center text-[10px] font-medium tracking-[0.1em] uppercase text-white/60">
             <p>
               © {new Date().getFullYear()} Golden Yellow Tattoo. All Rights Reserved.
             </p>

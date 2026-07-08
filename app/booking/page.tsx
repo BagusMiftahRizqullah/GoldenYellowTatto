@@ -42,13 +42,13 @@ export default function BookingPage() {
   const handleSubmit = () => submitBooking();
 
   return (
-    <main className="min-h-screen bg-white pt-20 md:pt-24">
+    <main className="min-h-screen bg-[#f4efed] pt-20 md:pt-24">
       {/* Header */}
-      <section className="bg-black text-white text-center py-16 sm:py-20 px-4">
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-widest">
-          Booking
+      <section className="bg-[#0f0b0a] text-[#F5EFE6] text-center py-16 sm:py-20 px-4">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold tracking-tight">
+          BOOK <span className="italic font-normal">a session</span>
         </h1>
-        <p className="mt-3 text-sm sm:text-base text-gray-300 max-w-xl mx-auto">
+        <p className="mt-3 text-sm sm:text-base text-[#F5EFE6]/60 max-w-xl mx-auto font-sans">
           Reserve your tattoo session online. Choose a date, fill in your details, and complete the deposit to confirm.
         </p>
       </section>
@@ -57,7 +57,7 @@ export default function BookingPage() {
         <BookingStepper currentStep={step} />
 
         {/* Step Content */}
-        <div className="bg-white border border-gray-200 p-6 sm:p-8">
+        <div className="bg-white border border-[#C4BCB3]/30 p-6 sm:p-8">
           {step === 1 && (
             <CalendarStep
               selectedDate={selectedDate}

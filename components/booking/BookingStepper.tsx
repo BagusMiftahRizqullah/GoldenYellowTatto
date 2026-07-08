@@ -11,7 +11,7 @@ interface BookingStepperProps {
 
 export default function BookingStepper({ currentStep, onStepClick }: BookingStepperProps) {
   return (
-    <div className="flex items-center justify-center gap-1 sm:gap-3 mb-10 flex-wrap px-2">
+    <div className="flex items-center justify-center gap-0.5 sm:gap-3 mb-10 flex-wrap px-1 sm:px-2">
       {STEPS.map((label, index) => {
         const stepNum = index + 1;
         const isActive = stepNum === currentStep;
@@ -22,7 +22,7 @@ export default function BookingStepper({ currentStep, onStepClick }: BookingStep
             {/* Connector line (kecuali item pertama) */}
             {index > 0 && (
               <div
-                className={`h-[1px] w-6 sm:w-12 transition-colors ${
+                className={`h-[1px] w-3 sm:w-12 transition-colors ${
                   isDone ? "bg-[#D4AF37]" : "bg-gray-300"
                 }`}
               />
@@ -33,12 +33,12 @@ export default function BookingStepper({ currentStep, onStepClick }: BookingStep
               type="button"
               disabled={!onStepClick || stepNum > currentStep}
               onClick={() => onStepClick?.(stepNum)}
-              className="flex flex-col items-center gap-1 group cursor-pointer disabled:cursor-default"
+              className="flex flex-col items-center gap-0.5 sm:gap-1 group cursor-pointer disabled:cursor-default"
             >
               <div
                 className={`
-                  w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center
-                  text-xs sm:text-sm font-bold transition-all duration-300
+                  w-7 h-7 sm:w-10 sm:h-10 rounded-full flex items-center justify-center
+                  text-[10px] sm:text-sm font-bold transition-all duration-300
                   ${
                     isDone
                       ? "bg-[#D4AF37] text-white border-[#D4AF37]"
@@ -49,7 +49,7 @@ export default function BookingStepper({ currentStep, onStepClick }: BookingStep
                 `}
               >
                 {isDone ? (
-                  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3 sm:w-4 sm:h-4" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                   </svg>
                 ) : (
@@ -57,7 +57,7 @@ export default function BookingStepper({ currentStep, onStepClick }: BookingStep
                 )}
               </div>
               <span
-                className={`text-[10px] sm:text-xs font-medium transition-colors ${
+                className={`text-[8px] sm:text-xs font-medium transition-colors text-center leading-tight ${
                   isActive ? "text-[#D4AF37]" : isDone ? "text-gray-500" : "text-gray-400"
                 }`}
               >
