@@ -43,18 +43,19 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
 
-# Create empty package.json for npx to work without warning in production, if needed
-COPY package.json ./
+# Instead of copying individual node_modules directories which causes missing dependency files like .wasm,
+# we need to install ONLY production dependencies using npm.
+COPY package.json package-lock.json* ./
+# We use npm ci --omit=dev to install production dependencies (this includes @prisma/client)
+RUN npm ci --omit=dev
 
-# Copy prisma schema and engine
+# We also need the prisma CLI itself in production for the migration step.
+# Installing the EXACT version matching the package.json dependency.
+RUN npm install prisma@6.19.3
+
+# Copy the generated prisma client from builder
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma ./node_modules/@prisma
-
-# Copy prisma CLI and its executables correctly
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules/prisma ./node_modules/prisma
-# Important: ensure bin executable is copied
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules/.bin/prisma ./node_modules/.bin/prisma
 
 # Next.js standalone output
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
@@ -71,6 +72,5 @@ EXPOSE 3005
 ENV PORT=3005
 ENV HOSTNAME="0.0.0.0"
 
-# Run Prisma migrate deploy using the local prisma cli version before starting the Node server
-# Using direct path to executable because npx sometimes fails to find local binaries if setup isn't perfect
-CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node server.js"]
+# Using npx since we have installed prisma locally in this runner stage
+CMD ["sh", "-c", "npx prisma migrate deploy && node server.js"]
