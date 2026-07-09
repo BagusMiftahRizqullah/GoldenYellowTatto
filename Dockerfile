@@ -23,19 +23,14 @@ RUN npx prisma generate
 FROM base AS builder
 WORKDIR /app
 
+# Copy dependency node_modules
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/package.json ./
-COPY components ./components
-COPY app ./app
-COPY lib ./lib
-COPY hooks ./hooks
-COPY stores ./stores
-COPY actions ./actions
-COPY public ./public
-COPY next.config.js tsconfig.json postcss.config.js tailwind.config.js ./
+# Copy all source files
+COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# ARG for build phase if Prisma requires DB connection
 ARG DATABASE_URL
 ENV DATABASE_URL=$DATABASE_URL
 
@@ -53,23 +48,25 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
 
-COPY --from=builder /app/public ./public
+# Install prisma globally for migration in runtime
+RUN npm install -g prisma
 
-RUN mkdir .next
-RUN chown -R nextjs:nodejs .next
+# Prisma schema and generated client engine
+COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/.prisma ./node_modules/.prisma
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma ./node_modules/@prisma
 
 # Next standalone output
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-
-# Prisma
-COPY --from=deps /app/prisma ./prisma
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
 USER nextjs
 
 EXPOSE 3005
 
 ENV PORT=3005
-ENV HOSTNAME=0.0.0.0
+ENV HOSTNAME="0.0.0.0"
 
-CMD ["node", "server.js"]
+# CMD to deploy migrations and start server
+CMD ["sh", "-c", "prisma migrate deploy && node server.js"]
