@@ -63,7 +63,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
 # Prisma
-COPY --from=builder /app/prisma ./prisma
+COPY --from=deps /app/prisma ./prisma
 
 USER nextjs
 
