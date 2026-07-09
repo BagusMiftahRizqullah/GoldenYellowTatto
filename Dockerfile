@@ -43,24 +43,20 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
 
-# Instead of copying individual node_modules directories which causes missing dependency files like .wasm,
-# we need to install ONLY production dependencies using npm.
-COPY package.json package-lock.json* ./
-# We use npm ci --omit=dev to install production dependencies (this includes @prisma/client)
-RUN npm ci --omit=dev
-
-# We also need the prisma CLI itself in production for the migration step.
-# Installing the EXACT version matching the package.json dependency.
-RUN npm install prisma@6.19.3
-
-# Copy the generated prisma client from builder
-COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules/.prisma ./node_modules/.prisma
+# Instead of running npm ci in production which can fail without full source,
+# we copy node_modules directly from the deps phase. The deps phase already
+# contains all dependencies needed.
+COPY --from=deps /app/node_modules ./node_modules
+# Also copy package.json so Next.js and npm can read versions/metadata
+COPY package.json ./
 
 # Next.js standalone output
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+
+# Copy Prisma schema
+COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 
 # Ensure the .next directory has correct permissions
 RUN mkdir -p .next && chown nextjs:nodejs .next
@@ -72,5 +68,5 @@ EXPOSE 3005
 ENV PORT=3005
 ENV HOSTNAME="0.0.0.0"
 
-# Using npx since we have installed prisma locally in this runner stage
+# Running npx prisma from the fully intact node_modules copied from deps
 CMD ["sh", "-c", "npx prisma migrate deploy && node server.js"]
