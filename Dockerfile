@@ -12,7 +12,10 @@ COPY package.json package-lock.json* ./
 COPY prisma ./prisma/
 
 RUN --mount=type=cache,target=/root/.npm \
-    npm ci --omit=dev
+    npm ci
+
+# Generate Prisma Client di deps stage, hasilnya ikut tercopy ke builder
+RUN npx prisma generate
 
 # ============================
 # Build application
@@ -30,9 +33,6 @@ COPY stores ./stores
 COPY actions ./actions
 COPY public ./public
 COPY next.config.js tsconfig.json postcss.config.js tailwind.config.js ./
-
-# Generate Prisma Client (prisma CLI is devDependency, use npx to auto-fetch)
-RUN npx --yes prisma generate
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
