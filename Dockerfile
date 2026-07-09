@@ -11,7 +11,8 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 COPY prisma ./prisma/
 
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --omit=dev
 
 # ============================
 # Build application
@@ -20,17 +21,26 @@ FROM base AS builder
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
-COPY . .
+COPY --from=deps /app/package.json ./
+COPY components ./components
+COPY app ./app
+COPY lib ./lib
+COPY hooks ./hooks
+COPY stores ./stores
+COPY actions ./actions
+COPY public ./public
+COPY next.config.js tsconfig.json postcss.config.js tailwind.config.js ./
 
-# Generate Prisma Client
-RUN npx prisma generate
+# Generate Prisma Client (prisma CLI is devDependency, use npx to auto-fetch)
+RUN npx --yes prisma generate
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
 ARG DATABASE_URL
 ENV DATABASE_URL=$DATABASE_URL
 
-RUN npm run build
+RUN --mount=type=cache,target=/root/.npm \
+    npm run build
 
 # ============================
 # Production image
