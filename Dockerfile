@@ -14,7 +14,6 @@ COPY prisma ./prisma/
 RUN --mount=type=cache,target=/root/.npm \
     npm ci
 
-# Generate Prisma Client di deps stage, hasilnya ikut tercopy ke builder
 RUN npx prisma generate
 
 # ============================
@@ -23,16 +22,10 @@ RUN npx prisma generate
 FROM base AS builder
 WORKDIR /app
 
-# Copy dependency node_modules
 COPY --from=deps /app/node_modules ./node_modules
-# Copy all source files
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
-
-# ARG for build phase if Prisma requires DB connection
-ARG DATABASE_URL
-ENV DATABASE_URL=$DATABASE_URL
 
 RUN --mount=type=cache,target=/root/.npm \
     npm run build
@@ -48,15 +41,16 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
 
-# Install prisma globally for migration in runtime
-RUN npm install -g prisma
+# Prisma CLI + engine diambil dari node_modules builder (versi exact sama
+# dengan package.json, bukan install global "latest")
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/prisma ./node_modules/prisma
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/.bin/prisma ./node_modules/.bin/prisma
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma/engines ./node_modules/@prisma/engines
 
-# Prisma schema and generated client engine
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma ./node_modules/@prisma
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma/client ./node_modules/@prisma/client
 
-# Next standalone output
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
@@ -68,5 +62,4 @@ EXPOSE 3005
 ENV PORT=3005
 ENV HOSTNAME="0.0.0.0"
 
-# CMD to deploy migrations and start server
-CMD ["sh", "-c", "prisma migrate deploy && node server.js"]
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node server.js"]
