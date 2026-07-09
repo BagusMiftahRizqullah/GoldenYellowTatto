@@ -43,13 +43,16 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
 
-# Install prisma globally untuk memudahkan command migrate di produksi
-RUN npm install -g prisma
+# Instead of installing latest Prisma globally, we'll run it from node_modules 
+# to ensure version match (Prisma 6.19.3 vs Prisma 7 from global)
+# No RUN npm install -g prisma
 
 # Copy prisma schema and engine
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma ./node_modules/@prisma
+# Copy prisma cli to use local version
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/prisma ./node_modules/prisma
 
 # Next.js standalone output
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
@@ -66,5 +69,5 @@ EXPOSE 3005
 ENV PORT=3005
 ENV HOSTNAME="0.0.0.0"
 
-# Run Prisma migrate deploy before starting the Node server
-CMD ["sh", "-c", "prisma migrate deploy && node server.js"]
+# Run Prisma migrate deploy using the local prisma cli version before starting the Node server
+CMD ["sh", "-c", "npx prisma migrate deploy && node server.js"]
