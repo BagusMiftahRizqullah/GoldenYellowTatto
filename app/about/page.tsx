@@ -2,6 +2,7 @@
 
 import React, { useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 
 // ─── Data ───────────────────────────────────────────────────────────────────
@@ -763,6 +764,93 @@ function AwardsSection() {
   );
 }
 
+// ─── CTA Section ──────────────────────────────────────────────────────────
+
+function CTASection() {
+  return (
+    <section className="py-20 md:py-32 bg-[#0f0b0a] relative overflow-hidden">
+      {/* Top gradient transition from ivory */}
+      <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-[#f4efed] to-transparent pointer-events-none" />
+
+      {/* Decorative corner accents */}
+      <div className="absolute top-0 left-0 w-40 h-40 border-l border-t border-[#ba8426]/15 pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-40 h-40 border-r border-b border-[#ba8426]/15 pointer-events-none" />
+
+      {/* Gold glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#ba8426]/[0.04] rounded-full blur-3xl pointer-events-none" />
+
+      <div className="container mx-auto px-4 lg:px-12 text-center relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
+        >
+          <h2 className="text-[1.8rem] md:text-[2.6rem] lg:text-[3.2rem] font-serif font-bold text-[#F5EFE6] leading-tight max-w-3xl mx-auto">
+            Ready to Bring Your Vision to Life?
+          </h2>
+
+          <p className="text-sm md:text-base font-sans text-[#A89F91] mt-6 max-w-xl mx-auto leading-relaxed">
+            Whether you already have a design or are starting with just an idea,
+            our artists are here to create a tattoo that's uniquely yours. Book
+            a consultation and let's create something unforgettable.
+          </p>
+
+          {/* Gold divider */}
+          <div className="flex items-center justify-center gap-3 py-6">
+            <span className="block w-8 h-px bg-[#ba8426]/50" />
+            <span className="block w-1.5 h-1.5 rotate-45 bg-[#ba8426]/60" />
+            <span className="block w-8 h-px bg-[#ba8426]/50" />
+          </div>
+
+          {/* CTAs */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link
+              href="/booking"
+              className="inline-flex items-center gap-3 bg-[#ba8426] hover:bg-[#D4AF37] text-white text-[11px] md:text-[12px] font-extrabold uppercase tracking-[0.2em] py-4 px-10 transition-colors font-sans"
+            >
+              Book Your Session
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M17 8l4 4m0 0l-4 4m4-4H3"
+                />
+              </svg>
+            </Link>
+
+            <Link
+              href="/portfolio"
+              className="inline-flex items-center gap-3 border border-[#ba8426]/40 hover:border-[#ba8426] text-[#ba8426] hover:text-[#D4AF37] text-[11px] md:text-[12px] font-extrabold uppercase tracking-[0.2em] py-4 px-10 transition-colors font-sans"
+            >
+              View Our Portfolio
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M17 8l4 4m0 0l-4 4m4-4H3"
+                />
+              </svg>
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
 // ─── Page Entry ─────────────────────────────────────────────────────────────
 
 export default function AboutPage() {
@@ -772,6 +860,7 @@ export default function AboutPage() {
       <FrameImageSection />
       <StorySection />
       <AwardsSection />
+      <CTASection />
     </main>
   );
 }
