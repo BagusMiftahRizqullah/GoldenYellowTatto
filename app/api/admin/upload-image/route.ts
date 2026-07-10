@@ -35,11 +35,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Validate file size (max 2MB)
-    const maxSize = 2 * 1024 * 1024;
+    // Validate file size
+    const isVideo = allowedVideos.includes(file.type);
+    const maxSize = isVideo ? 2 * 1024 * 1024 : 5 * 1024 * 1024;
+    const sizeLabel = isVideo ? "2MB" : "5MB";
     if (file.size > maxSize) {
       return NextResponse.json(
-        { error: "Ukuran file maksimal 2MB" },
+        { error: `Ukuran file maksimal ${sizeLabel} untuk ${isVideo ? "video" : "gambar"}` },
         { status: 400 }
       );
     }

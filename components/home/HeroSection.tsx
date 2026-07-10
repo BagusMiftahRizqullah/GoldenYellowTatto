@@ -8,10 +8,16 @@ interface HeroData {
   backgroundVideo: string;
   backgroundImage: string;
   label: string;
+  labelColor: string;
+  labelFont: string;
   headingLine1: string;
   headingLine2: string;
+  headingColor: string;
+  headingFont: string;
   descriptionLine1: string;
   descriptionLine2: string;
+  descriptionColor: string;
+  descriptionFont: string;
   primaryButtonText: string;
   primaryButtonLink: string;
   secondaryButtonText: string;
@@ -23,10 +29,16 @@ const defaults: HeroData = {
   backgroundVideo: "/hero-video.mp4",
   backgroundImage: "/hero-bg.webp",
   label: "MORE THAN INK",
+  labelColor: "#ba8426",
+  labelFont: "font-serif",
   headingLine1: "TIMELESS ART,",
   headingLine2: "MADE FOR YOU.",
+  headingColor: "#F5EFE6",
+  headingFont: "font-serif",
   descriptionLine1: "Custom tattoos with meaning, precision, and care.",
   descriptionLine2: "Every piece is unique—just like you.",
+  descriptionColor: "#A89F91",
+  descriptionFont: "font-sans",
   primaryButtonText: "Book Consultation",
   primaryButtonLink: "/booking",
   secondaryButtonText: "View Portofolio",
@@ -80,20 +92,29 @@ export default function HeroSection() {
         <div className="max-w-2xl lg:max-w-3xl">
           {/* Label */}
           <div className="flex items-center gap-3">
-            <p className="text-[28px] font-serif font-bold uppercase text-[#ba8426]">
+            <p
+              className={`text-[28px] font-bold uppercase ${hero.labelFont}`}
+              style={{ color: hero.labelColor }}
+            >
               {hero.label}
             </p>
           </div>
 
           {/* Main Heading */}
-          <h1 className="text-[2rem] md:text-[3.5rem] lg:text-[4.5rem] font-serif font-bold text-[#F5EFE6] leading-[1.1] mb-6 tracking-tight">
+          <h1
+            className={`text-[2rem] md:text-[3.5rem] lg:text-[4.5rem] font-bold leading-[1.1] mb-6 tracking-tight ${hero.headingFont}`}
+            style={{ color: hero.headingColor }}
+          >
             {hero.headingLine1}
             <br />
             {hero.headingLine2}
           </h1>
 
           {/* Description */}
-          <p className="text-sm md:text-base text-[#A89F91] max-w-lg leading-relaxed mb-10">
+          <p
+            className={`text-sm md:text-base max-w-lg leading-relaxed mb-10 ${hero.descriptionFont}`}
+            style={{ color: hero.descriptionColor }}
+          >
             {hero.descriptionLine1}
             <br />
             {hero.descriptionLine2}

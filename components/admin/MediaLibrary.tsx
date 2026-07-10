@@ -82,6 +82,12 @@ export default function MediaLibrary({
       if (!file) return;
       e.target.value = "";
 
+      // Validate video size: max 2MB
+      if (file.type.startsWith("video/") && file.size > 2 * 1024 * 1024) {
+        setError("Ukuran video maksimal 2MB");
+        return;
+      }
+
       setUploading(true);
       setError(null);
       try {

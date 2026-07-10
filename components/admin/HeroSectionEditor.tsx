@@ -10,16 +10,24 @@ import {
   Upload,
 } from "lucide-react";
 import MediaLibrary from "@/components/admin/MediaLibrary";
+import ColorPicker from "@/components/admin/ColorPicker";
+import FontSelector from "@/components/admin/FontSelector";
 
 interface HeroData {
   backgroundType: string;
   backgroundVideo: string;
   backgroundImage: string;
   label: string;
+  labelColor: string;
+  labelFont: string;
   headingLine1: string;
   headingLine2: string;
+  headingColor: string;
+  headingFont: string;
   descriptionLine1: string;
   descriptionLine2: string;
+  descriptionColor: string;
+  descriptionFont: string;
   primaryButtonText: string;
   primaryButtonLink: string;
   secondaryButtonText: string;
@@ -31,10 +39,16 @@ const defaultHero: HeroData = {
   backgroundVideo: "/hero-video.mp4",
   backgroundImage: "/hero-bg.webp",
   label: "MORE THAN INK",
+  labelColor: "#ba8426",
+  labelFont: "font-serif",
   headingLine1: "TIMELESS ART,",
   headingLine2: "MADE FOR YOU.",
+  headingColor: "#F5EFE6",
+  headingFont: "font-serif",
   descriptionLine1: "Custom tattoos with meaning, precision, and care.",
   descriptionLine2: "Every piece is unique—just like you.",
+  descriptionColor: "#A89F91",
+  descriptionFont: "font-sans",
   primaryButtonText: "Book Consultation",
   primaryButtonLink: "/booking",
   secondaryButtonText: "View Portofolio",
@@ -134,7 +148,6 @@ export default function HeroSectionEditor() {
         </div>
       )}
 
-
       {/* Hero Section Editor */}
       <div className="bg-white rounded-xl border border-[#ba8426]/10 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-[#ba8426]/10 bg-[#0f0b0a] flex items-center gap-2">
@@ -175,7 +188,7 @@ export default function HeroSectionEditor() {
             </div>
           </div>
 
-          {/* Background Video URL (hanya jika tipe video) */}
+          {/* Background Video URL */}
           {hero.backgroundType === "video" && (
             <div>
               <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
@@ -234,70 +247,52 @@ export default function HeroSectionEditor() {
           {/* Divider */}
           <div className="border-t border-[#ba8426]/10" />
 
-          {/* Label */}
-          <div>
-            <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
-              Label / Tagline Kecil
-            </label>
-            <input
-              type="text"
-              value={hero.label}
-              onChange={(e) => updateHero("label", e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-sm text-[#0f0b0a] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all"
-            />
-          </div>
+          {/* ---------- TEXT GROUPS ---------- */}
 
-          {/* Heading */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
-                Heading Baris 1
-              </label>
-              <input
-                type="text"
-                value={hero.headingLine1}
-                onChange={(e) => updateHero("headingLine1", e.target.value)}
-                className="w-full px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-sm text-[#0f0b0a] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
-                Heading Baris 2
-              </label>
-              <input
-                type="text"
-                value={hero.headingLine2}
-                onChange={(e) => updateHero("headingLine2", e.target.value)}
-                className="w-full px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-sm text-[#0f0b0a] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all"
-              />
-            </div>
-          </div>
+          {/* Label Group */}
+          <TextGroup
+            label="Label / Tagline Kecil"
+            textValue={hero.label}
+            onTextChange={(v) => updateHero("label", v)}
+            colorValue={hero.labelColor}
+            onColorChange={(v) => updateHero("labelColor", v)}
+            fontValue={hero.labelFont}
+            onFontChange={(v) => updateHero("labelFont", v)}
+          />
 
-          {/* Description */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
-                Deskripsi Baris 1
-              </label>
-              <input
-                type="text"
-                value={hero.descriptionLine1}
-                onChange={(e) => updateHero("descriptionLine1", e.target.value)}
-                className="w-full px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-sm text-[#0f0b0a] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
-                Deskripsi Baris 2
-              </label>
-              <input
-                type="text"
-                value={hero.descriptionLine2}
-                onChange={(e) => updateHero("descriptionLine2", e.target.value)}
-                className="w-full px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-sm text-[#0f0b0a] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all"
-              />
-            </div>
-          </div>
+          {/* Heading Group */}
+          <TextGroup
+            label="Heading"
+            textValue={hero.headingLine1}
+            onTextChange={(v) => updateHero("headingLine1", v)}
+            textValue2={hero.headingLine2}
+            onTextChange2={(v) => updateHero("headingLine2", v)}
+            colorValue={hero.headingColor}
+            onColorChange={(v) => updateHero("headingColor", v)}
+            fontValue={hero.headingFont}
+            onFontChange={(v) => updateHero("headingFont", v)}
+            textLabel1="Heading Baris 1"
+            textLabel2="Heading Baris 2"
+            colorLabel="Warna Heading"
+            fontLabel="Font Heading"
+          />
+
+          {/* Description Group */}
+          <TextGroup
+            label="Deskripsi"
+            textValue={hero.descriptionLine1}
+            onTextChange={(v) => updateHero("descriptionLine1", v)}
+            textValue2={hero.descriptionLine2}
+            onTextChange2={(v) => updateHero("descriptionLine2", v)}
+            colorValue={hero.descriptionColor}
+            onColorChange={(v) => updateHero("descriptionColor", v)}
+            fontValue={hero.descriptionFont}
+            onFontChange={(v) => updateHero("descriptionFont", v)}
+            textLabel1="Deskripsi Baris 1"
+            textLabel2="Deskripsi Baris 2"
+            colorLabel="Warna Deskripsi"
+            fontLabel="Font Deskripsi"
+          />
 
           {/* Divider */}
           <div className="border-t border-[#ba8426]/10" />
@@ -396,6 +391,85 @@ export default function HeroSectionEditor() {
         title="Pilih Background"
         prefix="landing/"
       />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Internal helper: TextGroup – wraps text fields + ColorPicker + FontSelector */
+/* ------------------------------------------------------------------ */
+
+function TextGroup({
+  label,
+  textValue,
+  onTextChange,
+  textValue2,
+  onTextChange2,
+  colorValue,
+  onColorChange,
+  fontValue,
+  onFontChange,
+  textLabel1 = "Baris 1",
+  textLabel2 = "Baris 2",
+  colorLabel = "Warna",
+  fontLabel = "Font",
+}: {
+  label: string;
+  textValue: string;
+  onTextChange: (v: string) => void;
+  textValue2?: string;
+  onTextChange2?: (v: string) => void;
+  colorValue: string;
+  onColorChange: (v: string) => void;
+  fontValue: string;
+  onFontChange: (v: string) => void;
+  textLabel1?: string;
+  textLabel2?: string;
+  colorLabel?: string;
+  fontLabel?: string;
+}) {
+  const hasSecondLine = textValue2 !== undefined && onTextChange2 !== undefined;
+
+  return (
+    <div className="space-y-4">
+      {/* Title */}
+      <h3 className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60">
+        {label}
+      </h3>
+
+      {/* Text fields */}
+      <div className={`grid grid-cols-1 ${hasSecondLine ? "md:grid-cols-2" : ""} gap-4`}>
+        <div>
+          <label className="block text-[10px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50 mb-2">
+            {textLabel1}
+          </label>
+          <input
+            type="text"
+            value={textValue}
+            onChange={(e) => onTextChange(e.target.value)}
+            className="w-full px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-sm text-[#0f0b0a] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all"
+          />
+        </div>
+        {hasSecondLine && (
+          <div>
+            <label className="block text-[10px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50 mb-2">
+              {textLabel2}
+            </label>
+            <input
+              type="text"
+              value={textValue2}
+              onChange={(e) => onTextChange2!(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-sm text-[#0f0b0a] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Styling */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-lg border border-[#ba8426]/10 bg-[#f4efed]/30">
+        <ColorPicker label={colorLabel} value={colorValue} onChange={onColorChange} />
+        <FontSelector label={fontLabel} value={fontValue} onChange={onFontChange} />
+      </div>
     </div>
   );
 }
