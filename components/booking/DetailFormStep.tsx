@@ -1,236 +1,228 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React from "react";
 
-const STYLES = [
-  "Fine Line",
-  "Black & Grey Realism",
-  "Traditional / Japanese",
-  "Color",
-  "Watercolor",
-  "Tribal",
-  "Minimalist",
-];
-
-const PLACEMENTS = [
-  "Arm",
-  "Forearm",
-  "Wrist",
-  "Shoulder",
-  "Back",
-  "Chest",
-  "Leg",
-  "Thigh",
-  "Calf",
-  "Neck",
-  "Other",
-];
-
-interface CustomerInfo {
+interface DetailFormStepProps {
   customerName: string;
   customerEmail: string;
   phone: string;
-}
-
-interface TattooDetail {
   style: string;
   placement: string;
   details: string;
   referenceFile: File | null;
+  onCustomerChange: (partial: { customerName?: string; customerEmail?: string; phone?: string }) => void;
+  onTattooChange: (partial: { style?: string; placement?: string; details?: string; referenceFile?: File | null }) => void;
 }
 
-interface DetailFormStepProps {
-  customerInfo: CustomerInfo;
-  tattooDetail: TattooDetail;
-  onCustomerChange: (info: CustomerInfo) => void;
-  onTattooChange: (detail: TattooDetail) => void;
-}
+const STYLE_OPTIONS = [
+  "Realism",
+  "Neo-Traditional",
+  "Traditional / Old School",
+  "Japanese / Irezumi",
+  "Tribal",
+  "Blackwork / Dotwork",
+  "Geometric",
+  "Watercolor",
+  "Minimalist / Fine Line",
+  "Illustrative",
+  "Sketch",
+  "Lettering / Script",
+  "Other",
+];
+
+const PLACEMENT_OPTIONS = [
+  "Arm",
+  "Forearm",
+  "Wrist",
+  "Chest",
+  "Back",
+  "Shoulder",
+  "Leg",
+  "Thigh",
+  "Calf",
+  "Ankle",
+  "Neck",
+  "Hand",
+  "Foot",
+  "Other",
+];
 
 export default function DetailFormStep({
-  customerInfo,
-  tattooDetail,
+  customerName,
+  customerEmail,
+  phone,
+  style,
+  placement,
+  details,
+  referenceFile,
   onCustomerChange,
   onTattooChange,
 }: DetailFormStepProps) {
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string>("");
-
-  const handleCustomer = (field: keyof CustomerInfo, value: string) => {
-    onCustomerChange({ ...customerInfo, [field]: value });
-  };
-
-  const handleTattoo = (field: keyof TattooDetail, value: string | File | null) => {
-    onTattooChange({ ...tattooDetail, [field]: value });
-  };
-
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      handleTattoo("referenceFile", file);
-      const reader = new FileReader();
-      reader.onloadend = () => setPreview(reader.result as string);
-      reader.readAsDataURL(file);
-    }
+    const file = e.target.files?.[0] || null;
+    onTattooChange({ referenceFile: file });
   };
 
   return (
     <div className="space-y-8">
-      {/* Step 2a: Personal Details */}
+      {/* Section: Informasi Pelanggan */}
       <div>
-        <h3 className="text-lg font-bold text-gray-800 uppercase tracking-wide mb-4">
-          Personal Details
-        </h3>
+        <div className="flex items-center gap-3 mb-4">
+          <div className="h-px flex-1 bg-[#ba8426]/15" />
+          <h3 className="text-xs font-extrabold text-[#1a1512] uppercase tracking-[0.2em] font-sans whitespace-nowrap">
+            Your Details
+          </h3>
+          <div className="h-px flex-1 bg-[#ba8426]/15" />
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wide">
+            <label className="block text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A89F91] mb-2 font-sans">
               Full Name *
             </label>
             <input
               type="text"
-              value={customerInfo.customerName}
-              onChange={(e) => handleCustomer("customerName", e.target.value)}
-              placeholder="Your Name"
-              required
-              className="w-full border border-gray-200 p-3 text-sm focus:outline-none focus:border-[#D4AF37] transition-colors"
+              value={customerName}
+              onChange={(e) => onCustomerChange({ customerName: e.target.value })}
+              placeholder="Enter your full name"
+              className="w-full px-4 py-3 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm font-sans placeholder:text-[#A89F91]/50 focus:outline-none focus:border-[#ba8426]/50 transition-colors"
             />
           </div>
+
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wide">
+            <label className="block text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A89F91] mb-2 font-sans">
               Email *
             </label>
             <input
               type="email"
-              value={customerInfo.customerEmail}
-              onChange={(e) => handleCustomer("customerEmail", e.target.value)}
-              placeholder="email@example.com"
-              required
-              className="w-full border border-gray-200 p-3 text-sm focus:outline-none focus:border-[#D4AF37] transition-colors"
+              value={customerEmail}
+              onChange={(e) => onCustomerChange({ customerEmail: e.target.value })}
+              placeholder="you@example.com"
+              className="w-full px-4 py-3 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm font-sans placeholder:text-[#A89F91]/50 focus:outline-none focus:border-[#ba8426]/50 transition-colors"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="block text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A89F91] mb-2 font-sans">
+              Phone / WhatsApp *
+            </label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => onCustomerChange({ phone: e.target.value })}
+              placeholder="+62 812-3456-7890"
+              className="w-full px-4 py-3 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm font-sans placeholder:text-[#A89F91]/50 focus:outline-none focus:border-[#ba8426]/50 transition-colors"
             />
           </div>
         </div>
-
-        <div className="mt-4">
-            <label className="block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wide">
-              WhatsApp No. *
-            </label>
-          <input
-            type="tel"
-            value={customerInfo.phone}
-            onChange={(e) => handleCustomer("phone", e.target.value)}
-            placeholder="6281234567890"
-            required
-            className="w-full border border-gray-200 p-3 text-sm focus:outline-none focus:border-[#D4AF37] transition-colors"
-          />
-        </div>
       </div>
 
-      {/* Step 2b: Tattoo Details */}
+      {/* Section: Detail Tato */}
       <div>
-        <h3 className="text-lg font-bold text-gray-800 uppercase tracking-wide mb-4">
-          Tattoo Details
-        </h3>
+        <div className="flex items-center gap-3 mb-4">
+          <div className="h-px flex-1 bg-[#ba8426]/15" />
+          <h3 className="text-xs font-extrabold text-[#1a1512] uppercase tracking-[0.2em] font-sans whitespace-nowrap">
+            Tattoo Details
+          </h3>
+          <div className="h-px flex-1 bg-[#ba8426]/15" />
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wide">
+            <label className="block text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A89F91] mb-2 font-sans">
               Style *
             </label>
             <select
-              value={tattooDetail.style}
-              onChange={(e) => handleTattoo("style", e.target.value)}
-              required
-              className="w-full border border-gray-200 p-3 text-sm text-gray-700 focus:outline-none focus:border-[#D4AF37] transition-colors bg-white"
+              value={style}
+              onChange={(e) => onTattooChange({ style: e.target.value })}
+              className="w-full px-4 py-3 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm font-sans focus:outline-none focus:border-[#ba8426]/50 transition-colors appearance-none cursor-pointer"
             >
-              <option value="" disabled>
-                Select Style
+              <option value="" disabled className="text-[#A89F91]">
+                Select style
               </option>
-              {STYLES.map((s) => (
+              {STYLE_OPTIONS.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
               ))}
             </select>
           </div>
+
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wide">
+            <label className="block text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A89F91] mb-2 font-sans">
               Placement *
             </label>
             <select
-              value={tattooDetail.placement}
-              onChange={(e) => handleTattoo("placement", e.target.value)}
-              required
-              className="w-full border border-gray-200 p-3 text-sm text-gray-700 focus:outline-none focus:border-[#D4AF37] transition-colors bg-white"
+              value={placement}
+              onChange={(e) => onTattooChange({ placement: e.target.value })}
+              className="w-full px-4 py-3 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm font-sans focus:outline-none focus:border-[#ba8426]/50 transition-colors appearance-none cursor-pointer"
             >
-              <option value="" disabled>
-                Select Placement
+              <option value="" disabled className="text-[#A89F91]">
+                Select placement
               </option>
-              {PLACEMENTS.map((p) => (
+              {PLACEMENT_OPTIONS.map((p) => (
                 <option key={p} value={p}>
                   {p}
                 </option>
               ))}
             </select>
           </div>
-        </div>
 
-        <div className="mt-4">
-            <label className="block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wide">
-              Description / Notes
+          <div className="md:col-span-2">
+            <label className="block text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A89F91] mb-2 font-sans">
+              Design Description
             </label>
             <textarea
-              value={tattooDetail.details}
-              onChange={(e) => handleTattoo("details", e.target.value)}
-              placeholder="Describe the tattoo design you want..."
-            rows={3}
-            className="w-full border border-gray-200 p-3 text-sm focus:outline-none focus:border-[#D4AF37] transition-colors"
-          />
-        </div>
-
-        <div className="mt-4">
-            <label className="block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wide">
-              Upload Reference Image
-            </label>
-          <div
-            onClick={() => fileRef.current?.click()}
-            className="relative border-2 border-dashed border-gray-300 p-4 text-center cursor-pointer hover:border-[#D4AF37] transition-colors"
-          >
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              className="hidden"
+              value={details}
+              onChange={(e) =>
+                onTattooChange({ details: e.target.value })
+              }
+              placeholder="Describe your desired tattoo design, style, elements, colors, or attach a reference image below..."
+              rows={4}
+              className="w-full px-4 py-3 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm font-sans placeholder:text-[#A89F91]/50 focus:outline-none focus:border-[#ba8426]/50 transition-colors resize-none"
             />
-            {preview ? (
-              <div className="space-y-2">
-                <img
-                  src={preview}
-                  alt="Preview"
-                  className="max-h-32 mx-auto object-contain"
-                />
-                <p className="text-xs text-gray-500">Click to change image</p>
-              </div>
-            ) : (
-              <div className="text-gray-400">
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="block text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A89F91] mb-2 font-sans">
+              Reference Image (optional)
+            </label>
+            <div className="border border-dashed border-[#ba8426]/20 bg-[#ba8426]/[0.02] p-6 text-center">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+                id="reference-image-upload"
+              />
+              <label
+                htmlFor="reference-image-upload"
+                className="cursor-pointer flex flex-col items-center gap-2"
+              >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="w-8 h-8 mx-auto mb-1"
+                  className="w-8 h-8 text-[#ba8426]/40"
                   fill="none"
-                  stroke="currentColor"
                   viewBox="0 0 24 24"
+                  stroke="currentColor"
                 >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 4v16m8-8H4"
+                    strokeWidth={1.5}
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
                   />
                 </svg>
-                <p className="text-xs">Click to upload reference image</p>
-                <p className="text-[10px] text-gray-300">JPG, PNG, WebP (max 5MB)</p>
-              </div>
-            )}
+                <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#A89F91] font-sans">
+                  {referenceFile
+                    ? referenceFile.name
+                    : "Click to upload image"}
+                </span>
+                <span className="text-[9px] text-[#A89F91]/50 font-sans">
+                  JPG, PNG, WebP (Max 10MB)
+                </span>
+              </label>
+            </div>
           </div>
         </div>
       </div>

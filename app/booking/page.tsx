@@ -27,8 +27,8 @@ export default function BookingPage() {
     prevStep,
     setSelectedDate,
     setSelectedTime,
-    setCustomerInfo,
-    setTattooDetail,
+    updateCustomerInfo,
+    updateTattooDetail,
     setDpProofFile,
     submitBooking,
     reset,
@@ -42,22 +42,60 @@ export default function BookingPage() {
   const handleSubmit = () => submitBooking();
 
   return (
-    <main className="min-h-screen bg-[#f4efed] pt-20 md:pt-24">
-      {/* Header */}
-      <section className="bg-[#0f0b0a] text-[#F5EFE6] text-center py-16 sm:py-20 px-4">
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold tracking-tight">
-          BOOK <span className="italic font-normal">a session</span>
-        </h1>
-        <p className="mt-3 text-sm sm:text-base text-[#F5EFE6]/60 max-w-xl mx-auto font-sans">
-          Reserve your tattoo session online. Choose a date, fill in your details, and complete the deposit to confirm.
-        </p>
+    <main className="min-h-screen bg-[#f4efed]">
+      {/* Hero Header — full dark section */}
+      <section className="relative bg-[#0f0b0a] text-center py-20 md:py-28 px-4 overflow-hidden">
+        {/* Decorative corner accents */}
+        <div className="absolute top-0 left-0 w-32 h-32 border-l border-t border-[#ba8426]/15 pointer-events-none" />
+        <div className="absolute bottom-0 right-0 w-32 h-32 border-r border-b border-[#ba8426]/15 pointer-events-none" />
+
+        {/* Gold glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-[#ba8426]/[0.03] rounded-full blur-3xl pointer-events-none" />
+
+        {/* Gold accent lines — left */}
+        <div className="absolute left-8 top-1/2 -translate-y-1/2 hidden lg:flex flex-col gap-2 pointer-events-none">
+          <div className="w-[1px] h-12 bg-[#ba8426]/20" />
+          <div className="w-[1px] h-20 bg-[#ba8426]/35" />
+          <div className="w-[1px] h-12 bg-[#ba8426]/20" />
+        </div>
+
+        {/* Gold accent lines — right */}
+        <div className="absolute right-8 top-1/2 -translate-y-1/2 hidden lg:flex flex-col gap-2 pointer-events-none">
+          <div className="w-[1px] h-12 bg-[#ba8426]/20 ml-auto" />
+          <div className="w-[1px] h-20 bg-[#ba8426]/35 ml-auto" />
+          <div className="w-[1px] h-12 bg-[#ba8426]/20 ml-auto" />
+        </div>
+
+        <div className="relative z-10">
+          <p className="font-sans text-[10px] md:text-xs font-bold tracking-[0.35em] uppercase text-[#ba8426] mb-4">
+            Reserve Your Spot
+          </p>
+          <h1 className="text-[2.5rem] sm:text-[3.5rem] lg:text-[4.5rem] font-serif font-bold text-[#F5EFE6] leading-[1.08] tracking-tight">
+            BOOK{" "}
+            <span className="italic font-normal text-[#ba8426]">
+              a session
+            </span>
+          </h1>
+          <div className="flex items-center justify-center gap-4 mt-6">
+            <div className="h-[1px] w-10 bg-[#ba8426]/25" />
+            <span className="text-[#ba8426]/50 text-xs">✦</span>
+            <div className="h-[1px] w-10 bg-[#ba8426]/25" />
+          </div>
+          <p className="mt-6 text-sm md:text-base text-[#A89F91] max-w-xl mx-auto font-sans leading-relaxed">
+            Choose a date, fill in your details, and complete the deposit to
+            confirm your tattoo session.
+          </p>
+        </div>
+
+        {/* Gradient transition to ivory */}
+        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-b from-transparent to-[#f4efed] pointer-events-none" />
       </section>
 
       <div className="max-w-4xl mx-auto px-4 py-10 sm:py-16">
         <BookingStepper currentStep={step} />
 
         {/* Step Content */}
-        <div className="bg-white border border-[#C4BCB3]/30 p-6 sm:p-8">
+        <div className="bg-white border border-[#ba8426]/10 shadow-[0_2px_20px_rgba(0,0,0,0.04)] p-6 sm:p-8">
           {step === 1 && (
             <CalendarStep
               selectedDate={selectedDate}
@@ -69,10 +107,15 @@ export default function BookingPage() {
 
           {step === 2 && (
             <DetailFormStep
-              customerInfo={customerInfo}
-              tattooDetail={tattooDetail}
-              onCustomerChange={setCustomerInfo}
-              onTattooChange={setTattooDetail}
+              customerName={customerInfo.customerName}
+              customerEmail={customerInfo.customerEmail}
+              phone={customerInfo.phone}
+              style={tattooDetail.style}
+              placement={tattooDetail.placement}
+              details={tattooDetail.details}
+              referenceFile={tattooDetail.referenceFile}
+              onCustomerChange={updateCustomerInfo}
+              onTattooChange={updateTattooDetail}
             />
           )}
 
@@ -84,11 +127,11 @@ export default function BookingPage() {
           )}
 
           {step === 4 && (
-            <div className="text-center py-8 space-y-4">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+            <div className="text-center py-10 space-y-6">
+              <div className="w-20 h-20 bg-[#ba8426]/10 rounded-full flex items-center justify-center mx-auto">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="w-8 h-8 text-green-600"
+                  className="w-10 h-10 text-[#ba8426]"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -101,20 +144,42 @@ export default function BookingPage() {
                   />
                 </svg>
               </div>
-              <h3 className="text-xl font-bold text-gray-800">Booking Submitted!</h3>
-              <p className="text-gray-600 max-w-md mx-auto">{resultMessage}</p>
+              <h3 className="text-2xl font-serif font-bold text-[#1a1512]">
+                Booking Submitted!
+              </h3>
+              <p className="text-[#A89F91] max-w-md mx-auto font-sans leading-relaxed">
+                {resultMessage}
+              </p>
+              <div className="flex items-center justify-center gap-3 pt-2">
+                <span className="block w-6 h-px bg-[#ba8426]/30" />
+                <span className="block w-1.5 h-1.5 rotate-45 bg-[#ba8426]/40" />
+                <span className="block w-6 h-px bg-[#ba8426]/30" />
+              </div>
               <a
                 href="/"
-                className="inline-block mt-4 bg-black text-white px-6 py-2 uppercase text-sm tracking-widest hover:bg-[#D4AF37] hover:text-black transition-colors"
+                className="inline-flex items-center gap-3 mt-4 bg-[#ba8426] hover:bg-[#D4AF37] text-white text-[11px] md:text-[12px] font-extrabold uppercase tracking-[0.2em] py-4 px-10 transition-colors font-sans"
               >
                 Back to Home
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M17 8l4 4m0 0l-4 4m4-4H3"
+                  />
+                </svg>
               </a>
             </div>
           )}
 
           {/* Error */}
           {error && (
-            <div className="mt-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm">
+            <div className="mt-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm font-sans">
               {error}
             </div>
           )}
@@ -127,7 +192,7 @@ export default function BookingPage() {
               type="button"
               onClick={prevStep}
               disabled={step === 1}
-              className="px-6 py-2 border border-gray-300 text-gray-600 uppercase text-sm tracking-widest hover:bg-gray-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-6 py-3 border border-[#ba8426]/20 text-[#A89F91] uppercase text-[11px] tracking-[0.2em] font-extrabold font-sans hover:border-[#ba8426]/50 hover:text-[#1a1512] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
             >
               Back
             </button>
@@ -140,7 +205,7 @@ export default function BookingPage() {
                   (step === 1 && !canProceedStep1()) ||
                   (step === 2 && !canProceedStep2())
                 }
-                className="px-6 py-2 bg-black text-white uppercase text-sm tracking-widest hover:bg-[#D4AF37] hover:text-black transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-6 py-3 bg-[#ba8426] hover:bg-[#D4AF37] text-white uppercase text-[11px] tracking-[0.2em] font-extrabold font-sans transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Next
               </button>
@@ -149,11 +214,14 @@ export default function BookingPage() {
                 type="button"
                 onClick={handleSubmit}
                 disabled={!canProceedStep3() || loading}
-                className="px-6 py-2 bg-[#D4AF37] text-white uppercase text-sm tracking-widest hover:bg-black transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-6 py-3 bg-[#ba8426] hover:bg-[#D4AF37] text-white uppercase text-[11px] tracking-[0.2em] font-extrabold font-sans transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <span className="flex items-center gap-2">
-                    <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24">
+                    <svg
+                      className="animate-spin w-4 h-4"
+                      viewBox="0 0 24 24"
+                    >
                       <circle
                         className="opacity-25"
                         cx="12"
