@@ -10,6 +10,7 @@ const navLinks = [
   { href: '/artists', label: 'Artists' },
   { href: '/portfolio', label: 'Portfolio' },
   { href: '/studio', label: 'Studio' },
+  { href: '/process', label: 'Process' },
   { href: '/blogs', label: 'Blogs' },
   { href: '/contact', label: 'Contact Us' },
 ];
