@@ -71,7 +71,7 @@ export default function PaymentStep({
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6 md:space-y-8 w-full max-w-2xl mx-auto px-0 sm:px-0 md:px-4">
+    <div className="space-y-4 sm:space-y-6 md:space-y-8 w-full max-w-2xl mx-auto px-3 sm:px-5 md:px-0">
       {/* Header */}
       <div className="flex items-center gap-2 sm:gap-3 md:gap-4 mb-2 sm:mb-4 md:mb-6">
         <div className="h-px flex-1 bg-[#ba8426]/15" />
@@ -168,7 +168,7 @@ export default function PaymentStep({
               <img
                 src={preview}
                 alt="Transfer Proof"
-                className="max-h-28 sm:max-h-40 md:max-h-52 lg:max-h-64 mx-auto object-contain rounded w-full"
+                className="max-h-36 sm:max-h-44 md:max-h-52 lg:max-h-64 mx-auto object-contain rounded w-full"
               />
               <p className="text-[10px] sm:text-xs md:text-sm text-[#A89F91] font-sans">
                 Klik untuk mengganti gambar

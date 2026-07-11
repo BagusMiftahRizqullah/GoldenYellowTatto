@@ -21,6 +21,7 @@ import {
   Image as ImageIcon,
   Tags,
   ClipboardList,
+  Paintbrush,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -49,6 +50,7 @@ const navItems: NavItem[] = [
       { href: "/adminGoldenYellowTattoo/portfolio-categories", icon: Tags, label: "Kategori Portofolio" },
     ],
   },
+  { href: "/adminGoldenYellowTattoo/artists", icon: Paintbrush, label: "Artists" },
   { href: "/adminGoldenYellowTattoo/blogs", icon: FileText, label: "Blogs" },
   { href: "/adminGoldenYellowTattoo/appearance", icon: Palette, label: "Appearance" },
   { href: "/adminGoldenYellowTattoo/users", icon: Users, label: "Users" },
