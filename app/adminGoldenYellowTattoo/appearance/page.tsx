@@ -4,18 +4,21 @@ import { useState } from "react";
 import { Palette, Layout, ChevronRight, ArrowLeft, Globe, FileText } from "lucide-react";
 import HeroSectionEditor from "@/components/admin/HeroSectionEditor";
 import AboutUsSectionEditor from "@/components/admin/AboutUsSectionEditor";
+import AboutPageEditor from "@/components/admin/AboutPageEditor";
 import AchievementsSectionEditor from "@/components/admin/AchievementsSectionEditor";
 import ProcessSectionEditor from "@/components/admin/ProcessSectionEditor";
 import StudioSectionEditor from "@/components/admin/StudioSectionEditor";
 import CTASectionEditor from "@/components/admin/CTASectionEditor";
+import StudioPageEditor from "@/components/admin/StudioPageEditor";
 import ArtistsSectionEditor from "@/components/admin/ArtistsSectionEditor";
-import PortfolioSectionEditor from "@/components/admin/PortfolioSectionEditor";
+import PortfolioPageEditor from "@/components/admin/PortfolioPageEditor";
 import ContactSectionEditor from "@/components/admin/ContactSectionEditor";
+import ContactPageEditor from "@/components/admin/ContactPageEditor";
 import BlogSectionEditor from "@/components/admin/BlogSectionEditor";
 
 // ── Types ──────────────────────────────────────────────
 type PageKey = "landing" | "about" | "process" | "studio" | "artists" | "portfolio" | "contact" | "blog" | "booking";
-type SectionKey = "hero" | "about" | "achievements" | "process" | "studio" | "cta" | "artists" | "portfolio" | "contact" | "blog";
+type SectionKey = "hero" | "about" | "about_page" | "achievements" | "process" | "studio" | "studio_page" | "cta" | "artists" | "portfolio" | "portfolio_page" | "contact" | "contact_page" | "blog";
 
 interface SectionDef {
   key: SectionKey;
@@ -35,26 +38,34 @@ interface PageDef {
 const sectionEditors: Record<SectionKey, React.ComponentType> = {
   hero: HeroSectionEditor,
   about: AboutUsSectionEditor,
+  about_page: AboutPageEditor,
   achievements: AchievementsSectionEditor,
   process: ProcessSectionEditor,
   studio: StudioSectionEditor,
+  studio_page: StudioPageEditor,
   cta: CTASectionEditor,
   artists: ArtistsSectionEditor,
-  portfolio: PortfolioSectionEditor,
+  portfolio: PortfolioPageEditor,
+  portfolio_page: PortfolioPageEditor,
   contact: ContactSectionEditor,
+  contact_page: ContactPageEditor,
   blog: BlogSectionEditor,
 };
 
 const sectionLabels: Record<SectionKey, { label: string; description: string }> = {
   hero: { label: "Hero Section", description: "Atur background, heading, deskripsi, dan tombol CTA" },
   about: { label: "About Us Section", description: "Atur judul, deskripsi, dan konten About Us" },
+  about_page: { label: "About Page Editor", description: "Edit halaman /about — Hero, Story, Awards & CTA" },
   achievements: { label: "Achievements Section", description: "Atur statistik dan penghargaan" },
   process: { label: "Process Section", description: "Atur judul dan langkah-langkah proses" },
   studio: { label: "Studio Section", description: "Atur judul, deskripsi, gambar, dan fitur studio" },
+  studio_page: { label: "Studio Page Editor", description: "Edit halaman /studio — Hero, Story, Gallery, Features, Environment & Visit" },
   cta: { label: "CTA Banner", description: "Atur headline, deskripsi, dan tombol CTA" },
   artists: { label: "Artists Page", description: "Atur konten halaman Artists" },
-  portfolio: { label: "Portfolio Page", description: "Atur konten halaman Portfolio" },
+  portfolio: { label: "Portfolio Page Editor", description: "Edit halaman /portfolio — Hero, Featured, Gallery, CTA" },
+  portfolio_page: { label: "Portfolio Page Editor (Full)", description: "Edit halaman /portfolio — Hero, Featured, Kategori, Items, CTA" },
   contact: { label: "Contact Page", description: "Atur konten halaman Contact" },
+  contact_page: { label: "Contact Page Editor", description: "Edit halaman /contact — Hero, Info Cards, Form, Location, FAQ & CTA" },
   blog: { label: "Blog Page", description: "Atur konten halaman Blog" },
 };
 
@@ -71,7 +82,7 @@ const pages: PageDef[] = [
     label: "About Page",
     path: "/about",
     description: "Halaman About Us",
-    sections: ["about", "cta"],
+    sections: ["about_page", "cta"],
   },
   {
     key: "process",
@@ -85,7 +96,7 @@ const pages: PageDef[] = [
     label: "Studio Page",
     path: "/studio",
     description: "Halaman studio & workspace",
-    sections: ["studio", "cta"],
+    sections: ["studio_page", "cta"],
   },
   {
     key: "artists",
@@ -99,14 +110,14 @@ const pages: PageDef[] = [
     label: "Portfolio Page",
     path: "/portfolio",
     description: "Halaman portfolio tattoo",
-    sections: ["portfolio", "cta"],
+    sections: ["portfolio_page", "cta"],
   },
   {
     key: "contact",
     label: "Contact Page",
     path: "/contact",
     description: "Halaman kontak & lokasi studio",
-    sections: ["contact", "cta"],
+    sections: ["contact_page"],
   },
   {
     key: "blog",
