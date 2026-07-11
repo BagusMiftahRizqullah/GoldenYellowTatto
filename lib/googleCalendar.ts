@@ -281,3 +281,24 @@ Please arrive 10 minutes early.
     };
   }
 }
+
+/**
+ * Hapus event dari Google Calendar (untuk rollback jika DB gagal).
+ */
+export async function deleteCalendarEvent(eventId: string): Promise<{ success: boolean; error?: string }> {
+  const calendar = getCalendarClient();
+
+  try {
+    console.log("🗑️ Deleting calendar event:", eventId);
+    await calendar.events.delete({
+      calendarId: STUDIO_CALENDAR_ID,
+      eventId,
+    });
+    console.log("✅ Calendar event deleted:", eventId);
+    return { success: true };
+  } catch (error: any) {
+    const errorMsg = error?.message || String(error);
+    console.error("❌ Gagal menghapus calendar event (rollback):", errorMsg);
+    return { success: false, error: errorMsg };
+  }
+}

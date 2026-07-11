@@ -27,11 +27,11 @@ export default function BlogsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
         <h2 className="text-xl font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
           Blog Management
         </h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             href="/adminGoldenYellowTattoo/blog-categories"
             className="flex items-center gap-2 px-4 py-2 bg-transparent border border-[#C4BCB3]/40 text-[#1A1A1A]/60 text-[11px] font-extrabold tracking-[0.1em] uppercase rounded-none hover:text-[#D4AF37] hover:border-[#D4AF37]/40 transition-colors"
@@ -63,7 +63,8 @@ export default function BlogsPage() {
 
       {/* Table */}
       <div className="bg-white border border-[#C4BCB3]/40 rounded-xl shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Desktop Table */}
+        <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-[#1A1A1A]/50 border-b border-[#C4BCB3]/30">
@@ -164,6 +165,71 @@ export default function BlogsPage() {
             </tbody>
           </table>
         </div>
+
+        {/* Mobile/Tablet Card View */}
+        <div className="lg:hidden divide-y divide-[#C4BCB3]/20">
+          {blogs.map((blog) => (
+            <div key={blog.id} className="p-4 hover:bg-[#C4BCB3]/5 transition-colors">
+              <div className="flex items-start gap-3 mb-3">
+                {blog.coverImage ? (
+                  <img src={blog.coverImage} alt="" className="w-14 h-14 rounded object-cover shrink-0" />
+                ) : (
+                  <div className="w-14 h-14 rounded bg-[#C4BCB3]/20 shrink-0" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="font-extrabold text-[#1A1A1A] text-sm truncate">{blog.title}</p>
+                  {blog.excerpt && (
+                    <p className="text-[10px] text-[#1A1A1A]/40 mt-0.5 line-clamp-2">{blog.excerpt}</p>
+                  )}
+                  <div className="flex items-center gap-2 mt-1.5 text-[10px] text-[#1A1A1A]/50">
+                    <span>{blog.author?.name || "-"}</span>
+                    <span>·</span>
+                    <span>{new Date(blog.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}</span>
+                  </div>
+                  {(blog as { categories?: { blogCategory: { name: string } }[] })?.categories?.length ? (
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {(blog as { categories?: { blogCategory: { name: string } }[] }).categories!.map((c, i) => (
+                        <span key={i} className="text-[9px] font-semibold px-1.5 py-0.5 bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/20">
+                          {c.blogCategory.name}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+                <span
+                  className={`shrink-0 text-[10px] font-extrabold tracking-[0.05em] uppercase px-2 py-0.5 rounded-full border ${
+                    blog.published
+                      ? "text-emerald-500 border-emerald-500/50 bg-emerald-500/10"
+                      : "text-orange-400 border-orange-500/50 bg-orange-500/10"
+                  }`}
+                >
+                  {blog.published ? "Published" : "Draft"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/adminGoldenYellowTattoo/blogs/${blog.slug}`}
+                  className="flex items-center gap-1 text-[11px] font-extrabold text-[#D4AF37] uppercase tracking-[0.05em]"
+                >
+                  <Pencil size={13} /> Edit
+                </Link>
+                <button
+                  onClick={() => setDeleteTarget(blog.slug)}
+                  className="flex items-center gap-1 text-[11px] font-extrabold text-red-500 uppercase tracking-[0.05em]"
+                >
+                  <Trash2 size={13} /> Delete
+                </button>
+                <Link
+                  href={`/blogs/${blog.slug}`}
+                  target="_blank"
+                  className="flex items-center gap-1 text-[11px] font-extrabold text-[#1A1A1A]/50 uppercase tracking-[0.05em]"
+                >
+                  <Eye size={13} /> Preview
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
         {blogs.length === 0 && !isLoading && (
           <div className="py-12 text-center text-[#C4BCB3] text-xs font-medium">
             No blogs found
@@ -203,14 +269,14 @@ export default function BlogsPage() {
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4"
           onClick={() => setDeleteTarget(null)}
         >
           <div
-            className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl p-6 w-full max-w-sm"
+            className="bg-white border border-[#C4BCB3]/40 rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 w-full max-w-xs sm:max-w-sm"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase mb-2">
+            <h3 className="text-base sm:text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase mb-2">
               Delete Blog
             </h3>
             <p className="text-sm text-[#1A1A1A]/60 mb-6">

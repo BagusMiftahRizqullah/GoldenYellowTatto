@@ -194,68 +194,94 @@ export default function BlogCategoriesPage() {
           </p>
         </div>
       ) : (
-        <div className="border border-[#C4BCB3]/20 overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-[#C4BCB3]/20 bg-[#f5f3f0]/50">
-                <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
-                  Nama
-                </th>
-                <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
-                  Slug
-                </th>
-                <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
-                  Blog
-                </th>
-                <th className="text-right p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
-                  Aksi
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {categories.map((cat) => (
-                <tr
-                  key={cat.id}
-                  className="border-b border-[#C4BCB3]/10 hover:bg-[#f5f3f0]/30 transition-colors"
-                >
-                  <td className="p-4 text-sm text-[#1A1A1A] font-semibold">
-                    {cat.name}
-                  </td>
-                  <td className="p-4 text-[11px] text-[#1A1A1A]/50 font-mono">
-                    {cat.slug}
-                  </td>
-                  <td className="p-4 text-[11px] text-[#1A1A1A]/40">
-                    {cat._count?.blogs ?? 0}
-                  </td>
-                  <td className="p-4 text-right">
-                    <div className="flex gap-1 justify-end">
-                      <button
-                        onClick={() => openEdit(cat)}
-                        className="p-2 text-[#1A1A1A]/40 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-lg transition-all"
-                        title="Edit"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        onClick={() => openDelete(cat)}
-                        className="p-2 text-[#1A1A1A]/40 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                        title="Hapus"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </td>
+        <div className="border border-[#C4BCB3]/20 overflow-hidden rounded-xl bg-white shadow-sm">
+          {/* Desktop Table */}
+          <div className="hidden lg:block overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-[#C4BCB3]/20 bg-[#f5f3f0]/50">
+                  <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
+                    Nama
+                  </th>
+                  <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
+                    Slug
+                  </th>
+                  <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
+                    Blog
+                  </th>
+                  <th className="text-right p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
+                    Aksi
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {categories.map((cat) => (
+                  <tr
+                    key={cat.id}
+                    className="border-b border-[#C4BCB3]/10 hover:bg-[#f5f3f0]/30 transition-colors"
+                  >
+                    <td className="p-4 text-sm text-[#1A1A1A] font-semibold">{cat.name}</td>
+                    <td className="p-4 text-[11px] text-[#1A1A1A]/50 font-mono">{cat.slug}</td>
+                    <td className="p-4 text-[11px] text-[#1A1A1A]/40">{cat._count?.blogs ?? 0}</td>
+                    <td className="p-4 text-right">
+                      <div className="flex gap-1 justify-end">
+                        <button
+                          onClick={() => openEdit(cat)}
+                          className="p-2 text-[#1A1A1A]/40 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-lg transition-all"
+                          title="Edit"
+                        >
+                          <Pencil size={14} />
+                        </button>
+                        <button
+                          onClick={() => openDelete(cat)}
+                          className="p-2 text-[#1A1A1A]/40 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                          title="Hapus"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile/Tablet Card View */}
+          <div className="lg:hidden divide-y divide-[#C4BCB3]/20">
+            {categories.map((cat) => (
+              <div key={cat.id} className="p-4 hover:bg-[#f5f3f0]/30 transition-colors">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-extrabold text-[#1A1A1A] text-sm">{cat.name}</p>
+                    <p className="text-[10px] text-[#1A1A1A]/50 font-mono mt-0.5">{cat.slug}</p>
+                    <p className="text-[10px] text-[#1A1A1A]/40 mt-1">{cat._count?.blogs ?? 0} blog</p>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      onClick={() => openEdit(cat)}
+                      className="flex items-center gap-1 text-[11px] font-extrabold text-[#D4AF37] uppercase tracking-[0.05em]"
+                    >
+                      <Pencil size={13} /> Edit
+                    </button>
+                    <button
+                      onClick={() => openDelete(cat)}
+                      className="flex items-center gap-1 text-[11px] font-extrabold text-red-500 uppercase tracking-[0.05em]"
+                    >
+                      <Trash2 size={13} /> Hapus
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
       {/* Create / Edit Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4"
           onClick={() => {
             setModalOpen(false);
             setEditing(null);
@@ -263,11 +289,11 @@ export default function BlogCategoriesPage() {
           }}
         >
           <div
-            className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl p-6 w-full max-w-sm"
+            className="bg-white border border-[#C4BCB3]/40 rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 w-full max-w-xs sm:max-w-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
+              <h3 className="text-base sm:text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
                 {editing ? "Edit Kategori" : "Tambah Kategori"}
               </h3>
               <button
@@ -371,22 +397,22 @@ export default function BlogCategoriesPage() {
       {/* Delete Confirmation Modal */}
       {deleteModalOpen && deleting && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4"
           onClick={() => {
             setDeleteModalOpen(false);
             setDeleting(null);
           }}
         >
           <div
-            className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl p-6 w-full max-w-sm"
+            className="bg-white border border-[#C4BCB3]/40 rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 w-full max-w-xs sm:max-w-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-9 h-9 rounded-full bg-red-50 flex items-center justify-center text-red-500">
+              <div className="w-9 h-9 rounded-full bg-red-50 flex items-center justify-center text-red-500 shrink-0">
                 <AlertTriangle size={18} />
               </div>
               <div>
-                <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
+                <h3 className="text-base sm:text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
                   Hapus Kategori
                 </h3>
                 <p className="text-[11px] text-[#1A1A1A]/50 mt-0.5">

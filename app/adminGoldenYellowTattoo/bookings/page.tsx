@@ -125,7 +125,8 @@ export default function BookingsPage() {
       </div>
 
       <div className="bg-white border border-[#C4BCB3]/40 rounded-xl shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Desktop Table */}
+        <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-[#1A1A1A]/50 border-b border-[#C4BCB3]/30">
@@ -209,6 +210,92 @@ export default function BookingsPage() {
             </tbody>
           </table>
         </div>
+
+        {/* Mobile/Tablet Card View */}
+        <div className="lg:hidden divide-y divide-[#C4BCB3]/20">
+          {bookings.map((b) => (
+            <div
+              key={b.id}
+              className="p-4 hover:bg-[#C4BCB3]/5 transition-colors cursor-pointer"
+              onClick={() => setSelectedBooking(b)}
+            >
+              <div className="flex items-start justify-between gap-3 mb-2">
+                <div className="min-w-0 flex-1">
+                  <p className="font-extrabold text-[#1A1A1A] text-sm truncate">
+                    {b.customerName}
+                  </p>
+                  <p className="text-[10px] text-[#1A1A1A]/50 truncate">
+                    {b.customerEmail}
+                  </p>
+                </div>
+                <span
+                  className={`shrink-0 text-[10px] font-extrabold tracking-[0.05em] uppercase px-2 py-0.5 rounded-full border ${
+                    statusColors[b.status] || ""
+                  }`}
+                >
+                  {statusLabels[b.status] || b.status}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-[#1A1A1A]/70 mb-3">
+                <div>
+                  <span className="text-[10px] text-[#C4BCB3] font-extrabold uppercase tracking-[0.05em]">
+                    Date
+                  </span>
+                  <p className="text-[11px]">
+                    {new Date(b.date).toLocaleDateString("en-US", {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-[10px] text-[#C4BCB3] font-extrabold uppercase tracking-[0.05em]">
+                    Time
+                  </span>
+                  <p className="text-[11px] font-bold">{b.slotTime}</p>
+                </div>
+                <div>
+                  <span className="text-[10px] text-[#C4BCB3] font-extrabold uppercase tracking-[0.05em]">
+                    Artist
+                  </span>
+                  <p className="text-[11px]">{b.artist?.name || "-"}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                <button
+                  onClick={() => openEditModal(b)}
+                  className="flex items-center justify-center gap-1 flex-1 h-8 text-[11px] font-extrabold text-[#D4AF37] border border-[#D4AF37] hover:bg-[#D4AF37] hover:text-white uppercase tracking-[0.05em] transition-colors"
+                >
+                  <Pencil size={13} />
+                  Edit
+                </button>
+                <button
+                  onClick={() => {
+                    sendWA(
+                      { id: b.id },
+                      {
+                        onSuccess: (data: { success?: boolean; waUrl?: string; message?: string; via?: string }) => {
+                          if (data.waUrl) {
+                            window.open(data.waUrl, "_blank");
+                          }
+                        },
+                      }
+                    );
+                  }}
+                  disabled={sendingWA}
+                  className="flex items-center justify-center gap-1 flex-1 h-8 text-[11px] font-extrabold text-[#25D366] border border-[#25D366] hover:bg-[#25D366] hover:text-white uppercase tracking-[0.05em] transition-colors"
+                  title="Send WA reminder"
+                >
+                  <MessageCircle size={13} />
+                  WA
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
         {bookings.length === 0 && !isLoading && (
           <div className="py-12 text-center text-[#C4BCB3] text-xs font-medium">
             No bookings found
@@ -248,17 +335,17 @@ export default function BookingsPage() {
       {/* Detail Modal */}
       {selectedBooking && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4"
           onClick={() => setSelectedBooking(null)}
         >
           <div
-            className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl p-6 w-full max-w-lg"
+            className="bg-white border border-[#C4BCB3]/40 rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 w-full max-w-sm sm:max-w-md lg:max-w-lg max-h-[92vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase mb-4">
+            <h3 className="text-base sm:text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase mb-3 sm:mb-4">
               Booking Details
             </h3>
-            <div className="space-y-2 text-sm text-[#1A1A1A]/80">
+            <div className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm text-[#1A1A1A]/80">
               <p>
                 <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase">Name:</span>{" "}
                 {selectedBooking.customerName}
@@ -355,18 +442,18 @@ export default function BookingsPage() {
       {/* Edit Modal */}
       {editingBooking && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 p-0 sm:p-4"
           onClick={() => setEditingBooking(null)}
         >
           <div
-            className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto"
+            className="bg-white border border-[#C4BCB3]/40 rounded-t-xl sm:rounded-xl lg:rounded-2xl shadow-2xl p-4 sm:p-6 w-full max-w-full sm:max-w-md lg:max-w-2xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase mb-4">
+            <h3 className="text-base sm:text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase mb-3 sm:mb-4">
               Edit Booking — {editingBooking.customerName}
             </h3>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
               {/* Customer Name */}
               <div className="col-span-2">
                 <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
@@ -407,7 +494,7 @@ export default function BookingsPage() {
               </div>
 
               {/* Date */}
-              <div>
+              <div className="col-span-1 sm:col-span-1">
                 <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
                   Date
                 </label>
@@ -420,7 +507,7 @@ export default function BookingsPage() {
               </div>
 
               {/* Slot Time */}
-              <div>
+              <div className="col-span-1 sm:col-span-1">
                 <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
                   Slot Time
                 </label>
@@ -433,7 +520,7 @@ export default function BookingsPage() {
               </div>
 
               {/* Artist */}
-              <div>
+              <div className="col-span-1 sm:col-span-1">
                 <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
                   Artist
                 </label>
@@ -450,7 +537,7 @@ export default function BookingsPage() {
               </div>
 
               {/* Status */}
-              <div>
+              <div className="col-span-1 sm:col-span-1">
                 <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
                   Status
                 </label>

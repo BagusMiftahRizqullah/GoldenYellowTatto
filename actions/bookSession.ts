@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { createCalendarEvent } from "@/lib/googleCalendar";
+import { createCalendarEvent, deleteCalendarEvent } from "@/lib/googleCalendar";
 import { revalidatePath } from "next/cache";
 import generateICS from "@/lib/generateICS";
 
@@ -114,13 +114,20 @@ export async function bookSession(input: BookingInput) {
     revalidatePath("/booking");
   } catch (dbError) {
     console.error("❌ Gagal menyimpan booking ke database:", dbError);
-    // TODO: Pertimbangkan untuk menghapus calendar event yang sudah dibuat
-    // karena booking gagal tersimpan di database (kompensasi / rollback).
-    // Saat ini event tetap ada di calendar meskipun DB gagal.
+
+    // Rollback: hapus event dari Google Calendar karena DB gagal
+    if (calendarResult.eventId) {
+      console.log("🔄 Rollback: menghapus calendar event", calendarResult.eventId);
+      const deleteResult = await deleteCalendarEvent(calendarResult.eventId);
+      if (!deleteResult.success) {
+        console.error("⚠️ Gagal rollback calendar event:", deleteResult.error);
+      }
+    }
+
     return {
       success: false,
-      error: "Booking gagal disimpan ke database meskipun jadwal sudah dibuat di Google Calendar. " +
-             "Silakan hubungi admin untuk menyelesaikan masalah ini.",
+      error: "Booking gagal disimpan ke database. " +
+             "Silakan coba lagi atau hubungi admin.",
     };
   }
 

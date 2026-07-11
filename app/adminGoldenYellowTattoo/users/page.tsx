@@ -136,25 +136,16 @@ export default function UsersPage() {
       </div>
 
       <div className="bg-white border border-[#C4BCB3]/40 rounded-xl shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Desktop Table */}
+        <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-[#1A1A1A]/50 border-b border-[#C4BCB3]/30">
-                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">
-                  Name
-                </th>
-                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">
-                  Email
-                </th>
-                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">
-                  Role
-                </th>
-                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">
-                  Registered
-                </th>
-                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase w-24">
-                  Actions
-                </th>
+                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Name</th>
+                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Email</th>
+                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Role</th>
+                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Registered</th>
+                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase w-24">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -205,6 +196,49 @@ export default function UsersPage() {
             </tbody>
           </table>
         </div>
+
+        {/* Mobile/Tablet Card View */}
+        <div className="lg:hidden divide-y divide-[#C4BCB3]/20">
+          {users.map((u) => (
+            <div key={u.id} className="p-4 hover:bg-[#C4BCB3]/5 transition-colors">
+              <div className="flex items-start justify-between gap-3 mb-2">
+                <div className="min-w-0 flex-1">
+                  <p className="font-extrabold text-[#1A1A1A] text-sm truncate">{u.name}</p>
+                  <p className="text-[10px] text-[#1A1A1A]/50 truncate">{u.email}</p>
+                </div>
+                <span
+                  className={`shrink-0 text-[10px] font-extrabold tracking-[0.05em] uppercase px-2 py-0.5 rounded-full border ${
+                    u.role === "superadmin"
+                      ? "bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/50"
+                      : "text-[#1A1A1A]/60 border-[#C4BCB3]/40"
+                  }`}
+                >
+                  {u.role}
+                </span>
+              </div>
+              <div className="text-xs text-[#1A1A1A]/50 mb-3">
+                Registered: {new Date(u.createdAt).toLocaleDateString("id-ID")}
+              </div>
+              <div className="flex items-center gap-3">
+                {u.role !== "superadmin" && (
+                  <button
+                    onClick={() => openEdit(u)}
+                    className="flex items-center gap-1 text-[11px] font-extrabold text-[#D4AF37] uppercase tracking-[0.05em]"
+                  >
+                    <Edit size={13} /> Edit
+                  </button>
+                )}
+                <button
+                  onClick={() => setConfirmDelete(u.id)}
+                  disabled={deleting}
+                  className="flex items-center gap-1 text-[11px] font-extrabold text-red-500 uppercase tracking-[0.05em] disabled:opacity-30"
+                >
+                  <Trash2 size={13} /> Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
         {users.length === 0 && !isLoading && (
           <div className="py-12 text-center text-[#C4BCB3] text-xs font-medium">
             No users found
@@ -244,15 +278,15 @@ export default function UsersPage() {
       {/* Create / Edit Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 p-0 sm:p-4"
           onClick={closeModal}
         >
           <div
-            className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
+            className="bg-white border border-[#C4BCB3]/40 rounded-t-xl sm:rounded-xl shadow-2xl p-4 sm:p-6 w-full max-w-full sm:max-w-md max-h-[92vh] sm:max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-extrabold text-[#D4AF37] tracking-[0.1em] uppercase">
+            <div className="flex items-center justify-between mb-4 sm:mb-6">
+              <h3 className="text-base sm:text-lg font-extrabold text-[#D4AF37] tracking-[0.1em] uppercase">
                 {editingUser ? "Edit User" : "Add User"}
               </h3>
               <button
@@ -354,14 +388,14 @@ export default function UsersPage() {
       {/* Confirm Delete Modal */}
       {confirmDelete && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4"
           onClick={() => setConfirmDelete(null)}
         >
           <div
-            className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl p-6 w-full max-w-sm"
+            className="bg-white border border-[#C4BCB3]/40 rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 w-full max-w-xs sm:max-w-sm"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-lg font-extrabold text-[#D4AF37] tracking-[0.1em] uppercase mb-4">
+            <h3 className="text-base sm:text-lg font-extrabold text-[#D4AF37] tracking-[0.1em] uppercase mb-3 sm:mb-4">
               Confirm Delete
             </h3>
             <p className="text-sm text-[#1A1A1A]/70 mb-6">

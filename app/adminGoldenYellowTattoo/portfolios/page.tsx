@@ -301,9 +301,10 @@ export default function PortfoliosPage() {
         </select>
       </div>
 
-      {/* Table */}
+      {/* Table & Card View */}
       <div className="bg-white rounded-xl border border-[#ba8426]/20 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Desktop Table */}
+        <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-[#ba8426]/10 bg-[#ba8426]/5">
@@ -434,6 +435,85 @@ export default function PortfoliosPage() {
           </table>
         </div>
 
+        {/* Mobile/Tablet Card View */}
+        <div className="lg:hidden divide-y divide-[#ba8426]/10">
+          {loading ? (
+            <div className="px-4 py-12 text-center">
+              <Loader2 size={20} className="animate-spin mx-auto text-[#ba8426]" />
+              <p className="text-[11px] text-[#0f0b0a]/40 mt-2">Memuat data...</p>
+            </div>
+          ) : portfolios.length === 0 ? (
+            <div className="px-4 py-12 text-center">
+              <ImageIcon size={32} className="mx-auto text-[#0f0b0a]/15" />
+              <p className="text-[11px] text-[#0f0b0a]/40 mt-2">Belum ada data portofolio</p>
+              <button
+                onClick={openCreateModal}
+                className="mt-3 text-[10px] font-bold uppercase tracking-[0.1em] text-[#ba8426] hover:text-[#c9952f] transition-all"
+              >
+                + Tambah Portofolio
+              </button>
+            </div>
+          ) : (
+            portfolios.map((item, idx) => (
+              <div key={item.id} className="p-3 sm:p-4 hover:bg-[#ba8426]/[0.02] transition-colors">
+                <div className="flex items-start gap-3">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg border border-[#ba8426]/15 overflow-hidden bg-[#ba8426]/5 relative shrink-0">
+                    {item.imageUrl ? (
+                      <Image
+                        src={item.imageUrl}
+                        alt={item.title}
+                        fill
+                        sizes="64px"
+                        className="object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <ImageIcon size={18} className="text-[#0f0b0a]/25" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-bold text-[#0f0b0a] text-sm truncate">{item.title}</p>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          onClick={() => openEditModal(item)}
+                          className="w-7 h-7 flex items-center justify-center rounded-lg text-[#0f0b0a]/40 hover:text-[#ba8426] hover:bg-[#ba8426]/10 transition-all"
+                        >
+                          <Pencil size={13} />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(item.id)}
+                          disabled={deletingId === item.id}
+                          className="w-7 h-7 flex items-center justify-center rounded-lg text-[#0f0b0a]/40 hover:text-red-500 hover:bg-red-50 transition-all disabled:opacity-50"
+                        >
+                          {deletingId === item.id ? (
+                            <Loader2 size={13} className="animate-spin" />
+                          ) : (
+                            <Trash2 size={13} />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                      <span className="inline-block px-2 py-0.5 text-[10px] font-semibold rounded-full bg-[#ba8426]/10 text-[#ba8426]">
+                        {item.category}
+                      </span>
+                      {item.artist?.name && (
+                        <span className="text-[10px] text-[#0f0b0a]/50">{item.artist.name}</span>
+                      )}
+                    </div>
+                    <p className="text-[9px] text-[#0f0b0a]/30 mt-1">{formatDate(item.updatedAt)}</p>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
         {/* Pagination */}
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t border-[#ba8426]/10 bg-[#ba8426]/[0.02]">
@@ -476,16 +556,16 @@ export default function PortfoliosPage() {
       {/* Modal Create/Edit */}
       {showModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4"
           onClick={() => setShowModal(false)}
         >
           <div
-            className="bg-white rounded-xl border border-[#ba8426]/20 shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
+            className="bg-white rounded-lg sm:rounded-xl border border-[#ba8426]/20 shadow-2xl w-full max-w-xs sm:max-w-md max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#ba8426]/10">
-              <h3 className="text-sm font-bold text-[#0f0b0a] tracking-[0.05em]">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-[#ba8426]/10">
+              <h3 className="text-xs sm:text-sm font-bold text-[#0f0b0a] tracking-[0.05em]">
                 {editMode ? "Edit Portofolio" : "Tambah Portofolio"}
               </h3>
               <button
@@ -497,7 +577,7 @@ export default function PortfoliosPage() {
             </div>
 
             {/* Modal Body */}
-            <div className="px-5 py-4 space-y-4">
+            <div className="px-4 sm:px-5 py-3 sm:py-4 space-y-3 sm:space-y-4">
               {formError && (
                 <div className="px-3 py-2 bg-red-50 border border-red-200 rounded-lg text-[11px] text-red-600">
                   {formError}
@@ -586,7 +666,7 @@ export default function PortfoliosPage() {
             </div>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-[#ba8426]/10">
+            <div className="flex items-center justify-end gap-2 px-4 sm:px-5 py-3 sm:py-4 border-t border-[#ba8426]/10">
               <button
                 onClick={() => setShowModal(false)}
                 className="px-4 py-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#0f0b0a]/50 hover:text-[#0f0b0a] hover:bg-[#ba8426]/5 rounded-lg transition-all"

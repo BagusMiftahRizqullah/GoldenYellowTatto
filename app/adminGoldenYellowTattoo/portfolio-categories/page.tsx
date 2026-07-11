@@ -182,7 +182,7 @@ export default function PortfolioCategoriesPage() {
         </button>
       </div>
 
-      {/* Table */}
+      {/* Table & Card View */}
       {loading ? (
         <div className="text-center py-16 text-[11px] text-[#1A1A1A]/30 tracking-[0.05em] uppercase">
           Memuat...
@@ -194,61 +194,97 @@ export default function PortfolioCategoriesPage() {
           </p>
         </div>
       ) : (
-        <div className="border border-[#C4BCB3]/20 overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-[#C4BCB3]/20 bg-[#f5f3f0]/50">
-                <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
-                  Nama
-                </th>
-                <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
-                  Slug
-                </th>
-                <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
-                  Portofolio
-                </th>
-                <th className="text-right p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
-                  Aksi
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {categories.map((cat) => (
-                <tr
-                  key={cat.id}
-                  className="border-b border-[#C4BCB3]/10 hover:bg-[#f5f3f0]/30 transition-colors"
-                >
-                  <td className="p-4 text-sm text-[#1A1A1A] font-semibold">
-                    {cat.name}
-                  </td>
-                  <td className="p-4 text-[11px] text-[#1A1A1A]/50 font-mono">
-                    {cat.slug}
-                  </td>
-                  <td className="p-4 text-[11px] text-[#1A1A1A]/40">
-                    {cat._count?.portfolioItems ?? 0}
-                  </td>
-                  <td className="p-4 text-right">
-                    <div className="flex gap-1 justify-end">
-                      <button
-                        onClick={() => openEdit(cat)}
-                        className="p-2 text-[#1A1A1A]/40 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-lg transition-all"
-                        title="Edit"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        onClick={() => openDelete(cat)}
-                        className="p-2 text-[#1A1A1A]/40 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                        title="Hapus"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </td>
+        <div className="border border-[#C4BCB3]/20 overflow-hidden rounded-xl bg-white shadow-sm">
+          {/* Desktop Table */}
+          <div className="hidden lg:block overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-[#C4BCB3]/20 bg-[#f5f3f0]/50">
+                  <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
+                    Nama
+                  </th>
+                  <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
+                    Slug
+                  </th>
+                  <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
+                    Portofolio
+                  </th>
+                  <th className="text-right p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
+                    Aksi
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {categories.map((cat) => (
+                  <tr
+                    key={cat.id}
+                    className="border-b border-[#C4BCB3]/10 hover:bg-[#f5f3f0]/30 transition-colors"
+                  >
+                    <td className="p-4 text-sm text-[#1A1A1A] font-semibold">
+                      {cat.name}
+                    </td>
+                    <td className="p-4 text-[11px] text-[#1A1A1A]/50 font-mono">
+                      {cat.slug}
+                    </td>
+                    <td className="p-4 text-[11px] text-[#1A1A1A]/40">
+                      {cat._count?.portfolioItems ?? 0}
+                    </td>
+                    <td className="p-4 text-right">
+                      <div className="flex gap-1 justify-end">
+                        <button
+                          onClick={() => openEdit(cat)}
+                          className="p-2 text-[#1A1A1A]/40 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-lg transition-all"
+                          title="Edit"
+                        >
+                          <Pencil size={14} />
+                        </button>
+                        <button
+                          onClick={() => openDelete(cat)}
+                          className="p-2 text-[#1A1A1A]/40 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                          title="Hapus"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile/Tablet Card View */}
+          <div className="lg:hidden divide-y divide-[#C4BCB3]/20">
+            {categories.map((cat) => (
+              <div key={cat.id} className="p-4 hover:bg-[#f5f3f0]/30 transition-colors">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-extrabold text-[#1A1A1A] text-sm">{cat.name}</p>
+                    <p className="text-[11px] text-[#1A1A1A]/50 font-mono mt-0.5">{cat.slug}</p>
+                    <span className="inline-block mt-1.5 text-[10px] font-extrabold text-[#1A1A1A]/30 tracking-[0.05em] uppercase bg-[#f5f3f0] px-2 py-0.5 rounded-full">
+                      {cat._count?.portfolioItems ?? 0} Portofolio
+                    </span>
+                  </div>
+                  <div className="flex gap-1 shrink-0">
+                    <button
+                      onClick={() => openEdit(cat)}
+                      className="p-2 text-[#1A1A1A]/40 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-lg transition-all"
+                      title="Edit"
+                    >
+                      <Pencil size={14} />
+                    </button>
+                    <button
+                      onClick={() => openDelete(cat)}
+                      className="p-2 text-[#1A1A1A]/40 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                      title="Hapus"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
