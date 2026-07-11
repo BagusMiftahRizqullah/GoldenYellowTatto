@@ -180,6 +180,40 @@ async function deleteUserApi(id: string) {
   return res.json();
 }
 
+async function createUserApi(data: {
+  name: string;
+  email: string;
+  password: string;
+  role: string;
+}) {
+  const res = await fetch("/api/admin/users", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || "Failed to create user");
+  }
+  return res.json();
+}
+
+async function updateUserApi(
+  id: string,
+  data: { name?: string; email?: string; password?: string; role?: string }
+) {
+  const res = await fetch(`/api/admin/users/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || "Failed to update user");
+  }
+  return res.json();
+}
+
 // Blogs
 async function fetchBlogs(params: {
   page: number;
@@ -296,6 +330,39 @@ export function useUsers(page: number, search: string) {
     queryKey: ["admin", "users", page, search],
     queryFn: () => fetchUsers({ page, search }),
     placeholderData: (prev) => prev,
+  });
+}
+
+export function useCreateUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: {
+      name: string;
+      email: string;
+      password: string;
+      role: string;
+    }) => createUserApi(data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "users"] });
+      qc.invalidateQueries({ queryKey: ["admin", "dashboard"] });
+    },
+  });
+}
+
+export function useUpdateUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: { name?: string; email?: string; password?: string; role?: string };
+    }) => updateUserApi(id, data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "users"] });
+      qc.invalidateQueries({ queryKey: ["admin", "dashboard"] });
+    },
   });
 }
 

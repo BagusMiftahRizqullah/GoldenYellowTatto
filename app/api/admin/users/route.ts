@@ -2,19 +2,44 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth";
 
-export async function GET() {
+const PAGE_SIZE = 10;
+
+export async function GET(req: NextRequest) {
   try {
-    const users = await prisma.user.findMany({
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        createdAt: true,
-      },
-      orderBy: { createdAt: "desc" },
+    const { searchParams } = new URL(req.url);
+    const page = parseInt(searchParams.get("page") || "1");
+    const search = searchParams.get("search") || "";
+
+    const where = search
+      ? {
+          OR: [
+            { name: { contains: search, mode: "insensitive" } },
+            { email: { contains: search, mode: "insensitive" } },
+          ],
+        }
+      : {};
+
+    const [users, total] = await Promise.all([
+      prisma.user.findMany({
+        where: where as any,
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
+      }),
+      prisma.user.count({ where: where as any }),
+    ]);
+
+    return NextResponse.json({
+      users,
+      totalPages: Math.ceil(total / PAGE_SIZE),
     });
-    return NextResponse.json({ users });
   } catch (error) {
     console.error("Get users error:", error);
     return NextResponse.json(
@@ -70,38 +95,3 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function DELETE(req: NextRequest) {
-  try {
-    const { id } = await req.json();
-    if (!id) {
-      return NextResponse.json(
-        { error: "ID user wajib diisi" },
-        { status: 400 }
-      );
-    }
-
-    const user = await prisma.user.findUnique({ where: { id } });
-    if (!user) {
-      return NextResponse.json(
-        { error: "User tidak ditemukan" },
-        { status: 404 }
-      );
-    }
-
-    if (user.role === "superadmin") {
-      return NextResponse.json(
-        { error: "Tidak dapat menghapus superadmin" },
-        { status: 403 }
-      );
-    }
-
-    await prisma.user.delete({ where: { id } });
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Delete user error:", error);
-    return NextResponse.json(
-      { error: "Gagal menghapus user" },
-      { status: 500 }
-    );
-  }
-}

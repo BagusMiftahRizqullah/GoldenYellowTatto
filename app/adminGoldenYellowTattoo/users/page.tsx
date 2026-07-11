@@ -1,26 +1,130 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
-import { useUsers, useDeleteUser } from "@/hooks/useAdminQueries";
+import {
+  Search,
+  Trash2,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Edit,
+  X,
+  Eye,
+  EyeOff,
+} from "lucide-react";
+import { useUsers, useDeleteUser, useCreateUser, useUpdateUser } from "@/hooks/useAdminQueries";
 import Loading from "@/components/Loading";
+
+interface UserFormData {
+  name: string;
+  email: string;
+  password: string;
+  role: string;
+}
+
+const emptyForm: UserFormData = { name: "", email: "", password: "", role: "admin" };
 
 export default function UsersPage() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
+  // Modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<{
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+  } | null>(null);
+  const [form, setForm] = useState<UserFormData>(emptyForm);
+  const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState("");
+
   const { data, isLoading, isError, error } = useUsers(page, search);
   const { mutate: deleteUser, isPending: deleting } = useDeleteUser();
+  const { mutate: createUser, isPending: creating } = useCreateUser();
+  const { mutate: updateUser, isPending: updating } = useUpdateUser();
 
   const users = data?.users ?? [];
   const totalPages = data?.totalPages ?? 1;
 
+  const openCreate = () => {
+    setEditingUser(null);
+    setForm(emptyForm);
+    setFormError("");
+    setModalOpen(true);
+  };
+
+  const openEdit = (u: { id: string; name: string; email: string; role: string }) => {
+    setEditingUser(u);
+    setForm({ name: u.name, email: u.email, password: "", role: u.role });
+    setFormError("");
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setEditingUser(null);
+  };
+
+  const handleSubmit = () => {
+    setFormError("");
+
+    if (!form.name.trim() || !form.email.trim()) {
+      setFormError("Nama dan email wajib diisi.");
+      return;
+    }
+
+    if (!editingUser && !form.password.trim()) {
+      setFormError("Password wajib diisi untuk user baru.");
+      return;
+    }
+
+    if (editingUser) {
+      const data: { name: string; email: string; password?: string; role: string } = {
+        name: form.name,
+        email: form.email,
+        role: form.role,
+      };
+      if (form.password.trim()) data.password = form.password;
+
+      updateUser(
+        { id: editingUser.id, data },
+        {
+          onSuccess: () => closeModal(),
+          onError: (err) => setFormError(err.message),
+        }
+      );
+    } else {
+      createUser(
+        {
+          name: form.name,
+          email: form.email,
+          password: form.password,
+          role: form.role,
+        },
+        {
+          onSuccess: () => closeModal(),
+          onError: (err) => setFormError(err.message),
+        }
+      );
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-        User Management
-      </h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
+          User Management
+        </h2>
+        <button
+          onClick={openCreate}
+          className="flex items-center gap-2 bg-[#D4AF37] hover:bg-[#C4A02E] text-white px-4 py-2 text-[11px] font-extrabold tracking-[0.1em] uppercase transition-colors"
+        >
+          <Plus size={14} /> Add User
+        </button>
+      </div>
 
       <div className="flex flex-wrap gap-3 items-center">
         <div className="relative w-full sm:w-64">
@@ -29,7 +133,10 @@ export default function UsersPage() {
             type="text"
             placeholder="Search users..."
             value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             className="bg-white border border-[#C4BCB3]/60 rounded-none pl-9 pr-4 py-2 text-sm text-[#1A1A1A] w-full focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 placeholder:text-[#C4BCB3] transition-colors"
           />
         </div>
@@ -40,16 +147,29 @@ export default function UsersPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-[#1A1A1A]/50 border-b border-[#C4BCB3]/30">
-                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Name</th>
-                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Email</th>
-                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Role</th>
-                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Registered</th>
-                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase w-20">Actions</th>
+                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">
+                  Name
+                </th>
+                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">
+                  Email
+                </th>
+                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">
+                  Role
+                </th>
+                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">
+                  Registered
+                </th>
+                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase w-24">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody>
               {users.map((u) => (
-                <tr key={u.id} className="border-b border-[#C4BCB3]/20 text-[#1A1A1A]/80 hover:bg-[#C4BCB3]/10 transition-colors">
+                <tr
+                  key={u.id}
+                  className="border-b border-[#C4BCB3]/20 text-[#1A1A1A]/80 hover:bg-[#C4BCB3]/10 transition-colors"
+                >
                   <td className="p-3 font-extrabold text-[#1A1A1A]">{u.name}</td>
                   <td className="p-3 text-[11px] text-[#1A1A1A]/50">{u.email}</td>
                   <td className="p-3">
@@ -64,17 +184,28 @@ export default function UsersPage() {
                     </span>
                   </td>
                   <td className="p-3 text-[11px] text-[#1A1A1A]/50">
-                    {new Date(u.createdAt).toLocaleDateString("en-US")}
+                    {new Date(u.createdAt).toLocaleDateString("id-ID")}
                   </td>
                   <td className="p-3">
-                    <button
-                      onClick={() => setConfirmDelete(u.id)}
-                      disabled={deleting}
-                      className="text-[#C4BCB3] hover:text-red-500 transition-colors disabled:opacity-30"
-                      title="Delete user"
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    <div className="flex gap-2">
+                      {u.role !== "superadmin" && (
+                        <button
+                          onClick={() => openEdit(u)}
+                          className="text-[#C4BCB3] hover:text-[#D4AF37] transition-colors"
+                          title="Edit user"
+                        >
+                          <Edit size={14} />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => setConfirmDelete(u.id)}
+                        disabled={deleting}
+                        className="text-[#C4BCB3] hover:text-red-500 transition-colors disabled:opacity-30"
+                        title="Delete user"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -117,6 +248,116 @@ export default function UsersPage() {
         </div>
       )}
 
+      {/* Create / Edit Modal */}
+      {modalOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+          onClick={closeModal}
+        >
+          <div
+            className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-lg font-extrabold text-[#D4AF37] tracking-[0.1em] uppercase">
+                {editingUser ? "Edit User" : "Add User"}
+              </h3>
+              <button
+                onClick={closeModal}
+                className="text-[#C4BCB3] hover:text-[#1A1A1A] transition-colors"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {formError && (
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded text-sm text-red-600">
+                {formError}
+              </div>
+            )}
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase mb-1">
+                  Name *
+                </label>
+                <input
+                  type="text"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="w-full border border-[#C4BCB3]/60 rounded-none px-3 py-2 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase mb-1">
+                  Email *
+                </label>
+                <input
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  className="w-full border border-[#C4BCB3]/60 rounded-none px-3 py-2 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase mb-1">
+                  Password {!editingUser && "*"} {editingUser && "(biarkan kosong jika tidak diubah)"}
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    className="w-full border border-[#C4BCB3]/60 rounded-none px-3 py-2 pr-9 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[#C4BCB3] hover:text-[#1A1A1A] transition-colors"
+                    tabIndex={-1}
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label className="block text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase mb-1">
+                  Role
+                </label>
+                <select
+                  value={form.role}
+                  onChange={(e) => setForm({ ...form, role: e.target.value })}
+                  className="w-full border border-[#C4BCB3]/60 rounded-none px-3 py-2 text-sm text-[#1A1A1A] bg-white focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30"
+                >
+                  <option value="admin">Admin</option>
+                  <option value="superadmin">Superadmin</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={closeModal}
+                className="flex-1 bg-[#C4BCB3]/20 hover:bg-[#C4BCB3]/30 text-[#1A1A1A] py-2 text-[11px] font-extrabold tracking-[0.1em] uppercase transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSubmit}
+                disabled={creating || updating}
+                className="flex-1 bg-[#D4AF37] hover:bg-[#C4A02E] text-white py-2 text-[11px] font-extrabold tracking-[0.1em] uppercase transition-colors disabled:opacity-50"
+              >
+                {creating || updating
+                  ? "Saving..."
+                  : editingUser
+                  ? "Update"
+                  : "Create"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Confirm Delete Modal */}
       {confirmDelete && (
         <div
@@ -131,7 +372,8 @@ export default function UsersPage() {
               Confirm Delete
             </h3>
             <p className="text-sm text-[#1A1A1A]/70 mb-6">
-              Are you sure you want to delete this user? This action cannot be undone.
+              Are you sure you want to delete this user? This action cannot be
+              undone.
             </p>
             <div className="flex gap-3">
               <button
