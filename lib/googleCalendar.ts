@@ -223,6 +223,7 @@ Time: ${startTime.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digi
 Please arrive 10 minutes early.
   `.trim();
 
+  // Event paling minimal — hindari field yang bisa menyebabkan error
   const event = {
     summary: `Tattoo: ${customerName}`,
     description,
@@ -234,58 +235,49 @@ Please arrive 10 minutes early.
       dateTime: endTime.toISOString(),
       timeZone: "Asia/Makassar",
     },
-    // Attendees diundang via service account.
-    // Customer akan otomatis mendapat undangan Google Calendar.
-    attendees: [
-      { email: customerEmail, responseStatus: "accepted" },
-      { email: STUDIO_CALENDAR_ID, responseStatus: "accepted" },
-    ],
-    reminders: {
-      useDefault: false,
-      overrides: [
-        { method: "email", minutes: 24 * 60 }, // 1 day before
-        { method: "popup", minutes: 60 }, // 1 hour before
-      ],
-    },
   };
 
   try {
+    console.log("🔵 Attempting to insert calendar event...");
+    console.log("  Calendar ID:", STUDIO_CALENDAR_ID);
+    console.log("  Service Account:", process.env.GOOGLE_CLIENT_EMAIL || "(not set)");
+
     const response = await calendar.events.insert({
       calendarId: STUDIO_CALENDAR_ID,
       requestBody: event,
-      sendUpdates: "none",
     });
 
+    console.log("🟢 Calendar event created:", response.data.id);
     return {
       success: true,
       eventId: response.data.id || "",
       eventLink: response.data.htmlLink || "",
     };
   } catch (error: any) {
-    // Log detail error dari Google API
-    const googleApiError = error?.response?.data || error?.errors;
-    console.error("❌ Error creating Google Calendar event:");
-    console.error("  Message:", error?.message || error);
-    if (googleApiError) {
-      console.error("  Google API Error:", JSON.stringify(googleApiError, null, 2));
-    }
-    console.error("  Status:", error?.code || error?.status);
+    // Kumpulkan SEMUA detail error dari Google API
+    const errorDetails: string[] = [];
     
-    // Cek error spesifik
-    if (error?.code === 403 || error?.status === 403) {
-      return {
-        success: false,
-        error: "Service account tidak memiliki izin menulis ke Google Calendar. " +
-               "Pastikan service account (" + (process.env.GOOGLE_CLIENT_EMAIL || "") + ") " +
-               "telah diberi akses 'Make changes to events' di kalender " + STUDIO_CALENDAR_ID + ". " +
-               "Saat ini mungkin hanya memiliki akses 'See all event details'.",
-      };
+    if (error?.message) errorDetails.push("Message: " + error.message);
+    if (error?.code) errorDetails.push("Code: " + error.code);
+    if (error?.status) errorDetails.push("Status: " + error.status);
+    if (error?.errors?.length) {
+      errorDetails.push("Errors: " + JSON.stringify(error.errors));
     }
     
+    // Google API biasanya mengembalikan detail di response.data
+    const responseData = error?.response?.data;
+    if (responseData) {
+      errorDetails.push("API Response: " + JSON.stringify(responseData));
+    }
+    
+    const fullErrorDetail = errorDetails.join(" | ") || String(error);
+    
+    console.error("❌ Google Calendar insert error:", fullErrorDetail);
+    if (error?.stack) console.error("  Stack:", error.stack);
+
     return {
       success: false,
-      error:
-        error instanceof Error ? error.message : "Unknown error occurred",
+      error: fullErrorDetail,
     };
   }
 }

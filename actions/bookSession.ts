@@ -48,7 +48,47 @@ export async function bookSession(input: BookingInput) {
   const endTime = new Date(startTime);
   endTime.setHours(hour + 2, minute, 0, 0); // Default durasi 2 jam
 
-  // 1. Simpan ke database (WAJIB — gagal = error)
+  // FLOW WAJIB: Google Calendar dulu, jika berhasil baru insert ke database.
+  // Jika calendar gagal, seluruh transaksi gagal — tidak ada yang tersimpan.
+
+  // 1. Buat calendar event di Google Calendar dulu (WAJIB — gagal = batalkan semua)
+  let calendarResult;
+  try {
+    calendarResult = await createCalendarEvent({
+      customerEmail,
+      customerName,
+      phone,
+      startTime,
+      endTime,
+      details: { style, placement, notes: details },
+    });
+  } catch (calendarError) {
+    console.error("❌ Gagal membuat event di Google Calendar (exception):", calendarError);
+    return {
+      success: false,
+      error:
+        "Gagal membuat jadwal di Google Calendar. " +
+        "Silakan coba lagi atau hubungi admin. " +
+        (calendarError instanceof Error ? calendarError.message : String(calendarError)),
+    };
+  }
+
+  if (!calendarResult.success) {
+    // Calendar API gagal — jangan lanjut ke database
+    console.error(
+      "❌ Google Calendar API menolak pembuatan event:",
+      calendarResult.error
+    );
+    return {
+      success: false,
+      error:
+        "Gagal membuat jadwal di Google Calendar (" +
+        (calendarResult.error || "unknown error") +
+        "). Silakan coba lagi atau hubungi admin.",
+    };
+  }
+
+  // 2. Calendar berhasil, baru simpan ke database
   let booking;
   try {
     booking = await prisma.booking.create({
@@ -66,107 +106,43 @@ export async function bookSession(input: BookingInput) {
         referenceImage: referenceImageUrl || null,
         dpProofUrl: dpProofUrl || null,
         dpAmount: 100000,
-        status: dpProofUrl ? "DP_CONFIRMED" : "PENDING_DP",
+        status: "CONFIRMED",
+        eventId: calendarResult.eventId,
       },
     });
 
     revalidatePath("/booking");
   } catch (dbError) {
-    console.error("Gagal menyimpan booking ke database:", dbError);
+    console.error("❌ Gagal menyimpan booking ke database:", dbError);
+    // TODO: Pertimbangkan untuk menghapus calendar event yang sudah dibuat
+    // karena booking gagal tersimpan di database (kompensasi / rollback).
+    // Saat ini event tetap ada di calendar meskipun DB gagal.
     return {
       success: false,
-      error: "Gagal menyimpan booking. Silakan coba lagi atau hubungi admin.",
+      error: "Booking gagal disimpan ke database meskipun jadwal sudah dibuat di Google Calendar. " +
+             "Silakan hubungi admin untuk menyelesaikan masalah ini.",
     };
   }
 
-  // 2. Buat calendar event DI Google Calendar (WAJIB — gagal = info ke user)
-  //    DP proof selalu ada karena step 3 mewajibkan upload sebelum submit
-  if (dpProofUrl) {
-    let calendarResult;
-    try {
-      calendarResult = await createCalendarEvent({
-        customerEmail,
-        customerName,
-        phone,
-        startTime,
-        endTime,
-        details: { style, placement, notes: details },
-      });
-    } catch (calendarError) {
-      console.error("❌ Calendar event exception:", calendarError);
-      // Tetap lanjut — booking sudah tersimpan di DB
-      return {
-        success: true,
-        bookingId: booking.id,
-        status: "DP_CONFIRMED",
-        message:
-          "Booking tersimpan! Namun gagal membuat event di Google Calendar. " +
-          "Tim kami akan menghubungi Anda untuk konfirmasi jadwal.",
-        calendarError:
-          calendarError instanceof Error
-            ? calendarError.message
-            : String(calendarError),
-      };
-    }
+  // Generate .ics file content untuk auto-download customer
+  const icsContent = generateICS({
+    customerName,
+    customerEmail,
+    phone,
+    startTime,
+    endTime,
+    style,
+    placement,
+    notes: details,
+    eventId: calendarResult.eventId,
+  });
 
-    if (calendarResult.success) {
-      await prisma.booking.update({
-        where: { id: booking.id },
-        data: {
-          status: "CONFIRMED",
-          eventId: calendarResult.eventId,
-        },
-      });
-
-      revalidatePath("/booking");
-
-      // Generate .ics file content untuk auto-download customer
-      const icsContent = generateICS({
-        customerName,
-        customerEmail,
-        phone,
-        startTime,
-        endTime,
-        style,
-        placement,
-        notes: details,
-        eventId: calendarResult.eventId,
-      });
-
-      return {
-        success: true,
-        bookingId: booking.id,
-        status: "CONFIRMED",
-        message: "Booking berhasil! Silakan cek email untuk konfirmasi.",
-        eventLink: calendarResult.eventLink,
-        icsContent,
-      };
-    } else {
-      // Calendar API return success: false (misal: permission, quota, dll)
-      console.error(
-        "❌ Calendar API gagal membuat event:",
-        calendarResult.error
-      );
-
-      return {
-        success: true,
-        bookingId: booking.id,
-        status: "DP_CONFIRMED",
-        message:
-          "Booking tersimpan! Namun gagal membuat event di Google Calendar (" +
-          (calendarResult.error || "unknown error") +
-          "). Tim kami akan menghubungi Anda untuk konfirmasi jadwal.",
-        calendarError: calendarResult.error,
-      };
-    }
-  }
-
-  // Tanpa DP proof (fallback — seharusnya tidak terjadi di flow normal)
   return {
     success: true,
     bookingId: booking.id,
-    status: "PENDING_DP",
-    message:
-      "Booking menunggu verifikasi DP. Kami akan mengkonfirmasi setelah pembayaran diverifikasi.",
+    status: "CONFIRMED",
+    message: "Booking berhasil! Silakan cek email untuk konfirmasi.",
+    eventLink: calendarResult.eventLink,
+    icsContent,
   };
 }
