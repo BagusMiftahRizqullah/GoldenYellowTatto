@@ -37,6 +37,8 @@ export interface Booking {
   placement?: string;
   size?: string;
   eventId?: string;
+  dpProofUrl?: string;
+  referenceImage?: string;
 }
 
 export interface User {

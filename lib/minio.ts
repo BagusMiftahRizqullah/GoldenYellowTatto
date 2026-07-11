@@ -1,4 +1,5 @@
 import { Client } from "minio";
+export { extractObjectName, toProxyUrl } from "./media-utils";
 
 const minioClient = new Client({
   endPoint: process.env.MINIO_ENDPOINT || "localhost",

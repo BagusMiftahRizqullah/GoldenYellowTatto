@@ -41,10 +41,10 @@ export default function UsersPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState("");
 
-  const { data, isLoading, isError, error } = useUsers(page, search);
+  const { data, isLoading, isError, error, refetch } = useUsers(page, search);
   const { mutate: deleteUser, isPending: deleting } = useDeleteUser();
-  const { mutate: createUser, isPending: creating } = useCreateUser();
-  const { mutate: updateUser, isPending: updating } = useUpdateUser();
+  const { mutateAsync: createUserAsync, isPending: creating } = useCreateUser();
+  const { mutateAsync: updateUserAsync, isPending: updating } = useUpdateUser();
 
   const users = data?.users ?? [];
   const totalPages = data?.totalPages ?? 1;
@@ -68,7 +68,7 @@ export default function UsersPage() {
     setEditingUser(null);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     setFormError("");
 
     if (!form.name.trim() || !form.email.trim()) {
@@ -81,34 +81,27 @@ export default function UsersPage() {
       return;
     }
 
-    if (editingUser) {
-      const data: { name: string; email: string; password?: string; role: string } = {
-        name: form.name,
-        email: form.email,
-        role: form.role,
-      };
-      if (form.password.trim()) data.password = form.password;
-
-      updateUser(
-        { id: editingUser.id, data },
-        {
-          onSuccess: () => closeModal(),
-          onError: (err) => setFormError(err.message),
-        }
-      );
-    } else {
-      createUser(
-        {
+    try {
+      if (editingUser) {
+        const data: { name: string; email: string; password?: string; role: string } = {
+          name: form.name,
+          email: form.email,
+          role: form.role,
+        };
+        if (form.password.trim()) data.password = form.password;
+        await updateUserAsync({ id: editingUser.id, data });
+      } else {
+        await createUserAsync({
           name: form.name,
           email: form.email,
           password: form.password,
           role: form.role,
-        },
-        {
-          onSuccess: () => closeModal(),
-          onError: (err) => setFormError(err.message),
-        }
-      );
+        });
+      }
+      await refetch();
+      closeModal();
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Terjadi kesalahan");
     }
   };
 

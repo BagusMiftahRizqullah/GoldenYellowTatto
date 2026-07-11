@@ -12,6 +12,7 @@ import {
   type Artist,
 } from "@/hooks/useAdminQueries";
 import Loading from "@/components/Loading";
+import { toProxyUrl } from "@/lib/media-utils";
 
 const allStatuses = ["ALL", "PENDING_DP", "DP_CONFIRMED", "CONFIRMED", "COMPLETED", "CANCELLED"];
 const editStatuses = allStatuses.filter((s) => s !== "ALL");
@@ -308,6 +309,38 @@ export default function BookingsPage() {
                 <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase">Google Event ID:</span>{" "}
                 {selectedBooking.eventId || "-"}
               </p>
+              {selectedBooking.referenceImage && (
+                <div>
+                  <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase block mb-1">
+                    Reference Image:
+                  </span>
+                  <img
+                    src={toProxyUrl(selectedBooking.referenceImage) || selectedBooking.referenceImage}
+                    alt="Reference"
+                    className="w-full max-h-48 object-cover rounded border border-[#C4BCB3]/30 cursor-pointer"
+                    onClick={() => window.open(toProxyUrl(selectedBooking.referenceImage) || selectedBooking.referenceImage!, "_blank")}
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = "none";
+                    }}
+                  />
+                </div>
+              )}
+              {selectedBooking.dpProofUrl && (
+                <div>
+                  <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase block mb-1">
+                    Bukti Pembayaran DP:
+                  </span>
+                  <img
+                    src={toProxyUrl(selectedBooking.dpProofUrl) || selectedBooking.dpProofUrl}
+                    alt="DP Proof"
+                    className="w-full max-h-48 object-cover rounded border border-[#C4BCB3]/30 cursor-pointer"
+                    onClick={() => window.open(toProxyUrl(selectedBooking.dpProofUrl) || selectedBooking.dpProofUrl!, "_blank")}
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = "none";
+                    }}
+                  />
+                </div>
+              )}
             </div>
             <button
               onClick={() => setSelectedBooking(null)}

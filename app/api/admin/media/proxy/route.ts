@@ -1,0 +1,89 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getSession } from "@/lib/auth";
+import * as Minio from "minio";
+
+const minioClient = new Minio.Client({
+  endPoint: process.env.MINIO_ENDPOINT || "localhost",
+  port: parseInt(process.env.MINIO_PORT || "9000"),
+  useSSL: process.env.MINIO_USE_SSL === "true",
+  accessKey: process.env.MINIO_ACCESS_KEY || "minioadmin",
+  secretKey: process.env.MINIO_SECRET_KEY || "minioadmin",
+});
+
+const BUCKET_NAME = process.env.MINIO_BUCKET || "goldenyellowtattoo";
+
+/**
+ * GET /api/admin/media/proxy?key=objectName
+ *
+ * Proxy endpoint untuk mengambil file dari MinIO dan meneruskannya ke browser.
+ * Diperlukan karena URL MinIO langsung tidak bisa diakses publik.
+ *
+ * Path yang didukung:
+ * - ?key={objectName} — nama object langsung (contoh: "ref-uuid.jpg")
+ *
+ * Endpoint ini memerlukan autentikasi admin.
+ * Return: binary file dengan Content-Type yang sesuai.
+ */
+export async function GET(req: NextRequest) {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(req.url);
+    const key = searchParams.get("key");
+
+    if (!key) {
+      return NextResponse.json(
+        { error: "Parameter 'key' wajib diisi" },
+        { status: 400 }
+      );
+    }
+
+    // Validasi key untuk mencegah traversal
+    if (key.includes("..") || key.startsWith("/") || key.startsWith("\\")) {
+      return NextResponse.json(
+        { error: "Invalid key" },
+        { status: 400 }
+      );
+    }
+
+    // Tentukan content type berdasarkan ekstensi
+    const ext = key.split(".").pop()?.toLowerCase() || "jpg";
+    const contentTypeMap: Record<string, string> = {
+      png: "image/png",
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      gif: "image/gif",
+      webp: "image/webp",
+      svg: "image/svg+xml",
+      pdf: "application/pdf",
+    };
+    const contentType = contentTypeMap[ext] || "application/octet-stream";
+
+    // Ambil object dari MinIO sebagai stream
+    const stream = await minioClient.getObject(BUCKET_NAME, key);
+
+    // Baca stream ke buffer
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) {
+      chunks.push(Buffer.from(chunk));
+    }
+    const buffer = Buffer.concat(chunks);
+
+    return new NextResponse(buffer, {
+      headers: {
+        "Content-Type": contentType,
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "Content-Length": String(buffer.length),
+      },
+    });
+  } catch (error) {
+    console.error("Media proxy error:", error);
+    return NextResponse.json(
+      { error: "Gagal mengambil media" },
+      { status: 500 }
+    );
+  }
+}

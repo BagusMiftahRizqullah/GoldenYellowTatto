@@ -106,7 +106,7 @@ export async function bookSession(input: BookingInput) {
         referenceImage: referenceImageUrl || null,
         dpProofUrl: dpProofUrl || null,
         dpAmount: 100000,
-        status: "CONFIRMED",
+        status: "PENDING_DP",
         eventId: calendarResult.eventId,
       },
     });
@@ -140,7 +140,7 @@ export async function bookSession(input: BookingInput) {
   return {
     success: true,
     bookingId: booking.id,
-    status: "CONFIRMED",
+    status: "PENDING_DP",
     message: "Booking berhasil! Silakan cek email untuk konfirmasi.",
     eventLink: calendarResult.eventLink,
     icsContent,
