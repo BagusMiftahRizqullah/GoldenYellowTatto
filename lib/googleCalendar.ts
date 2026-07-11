@@ -1,4 +1,5 @@
 import { google } from "googleapis";
+import { prisma } from "@/lib/prisma";
 
 /**
  * ============================================================
@@ -35,9 +36,53 @@ import { google } from "googleapis";
 // Calendar ID studio — ini email Gmail yang kalendernya diakses
 const STUDIO_CALENDAR_ID = "hellogoldenyellowtattoo@gmail.com";
 
-// Slot jam yang tersedia per hari
-export const SLOT_TIMES = ["10:00", "13:00", "15:00", "17:00"];
-export const MAX_BOOKINGS_PER_SLOT = 3;
+// Default slot jam yang tersedia per hari (fallback jika belum di-set di admin)
+const DEFAULT_SLOT_TIMES = ["10:00", "13:00", "15:00", "17:00"];
+const DEFAULT_MAX_BOOKINGS = 3;
+
+/**
+ * Membaca konfigurasi slot dari SiteSetting (tabel setting global).
+ * Fallback ke default jika belum ada di database.
+ */
+export async function getSlotConfig(): Promise<{
+  slotTimes: string[];
+  maxBookings: number;
+}> {
+  try {
+    const settings = await prisma.siteSetting.findMany({
+      where: {
+        key: { in: ["booking_time_slots", "booking_max_bookings"] },
+      },
+    });
+
+    const timeSlotsSetting = settings.find((s) => s.key === "booking_time_slots");
+    const maxBookingsSetting = settings.find((s) => s.key === "booking_max_bookings");
+
+    let slotTimes: string[] = DEFAULT_SLOT_TIMES;
+    if (timeSlotsSetting?.value) {
+      slotTimes = timeSlotsSetting.value
+        .split(",")
+        .map((t) => t.trim())
+        .filter((t) => /^\d{2}:\d{2}$/.test(t));
+    }
+
+    let maxBookings = DEFAULT_MAX_BOOKINGS;
+    if (maxBookingsSetting?.value) {
+      const parsed = parseInt(maxBookingsSetting.value, 10);
+      if (!isNaN(parsed) && parsed > 0) {
+        maxBookings = parsed;
+      }
+    }
+
+    return { slotTimes, maxBookings };
+  } catch {
+    return { slotTimes: DEFAULT_SLOT_TIMES, maxBookings: DEFAULT_MAX_BOOKINGS };
+  }
+}
+
+// Deprecated — gunakan getSlotConfig() untuk baca dari DB
+export const SLOT_TIMES = DEFAULT_SLOT_TIMES;
+export const MAX_BOOKINGS_PER_SLOT = DEFAULT_MAX_BOOKINGS;
 
 /**
  * Membuat Google Calendar API client menggunakan Service Account JWT.
@@ -72,7 +117,10 @@ const getCalendarClient = () => {
  * Fetch slot yang sudah di-booking di tanggal tertentu.
  * Mengembalikan jumlah booking per slot jam.
  */
-export async function fetchBusySlots(date: string): Promise<
+export async function fetchBusySlots(
+  date: string,
+  slotTimes: string[]
+): Promise<
   Record<
     string,
     { booked: number; events: Array<{ summary: string; start: string }> }
@@ -90,7 +138,7 @@ export async function fetchBusySlots(date: string): Promise<
     string,
     { booked: number; events: Array<{ summary: string; start: string }> }
   > = {};
-  for (const slot of SLOT_TIMES) {
+  for (const slot of slotTimes) {
     result[slot] = { booked: 0, events: [] };
   }
 

@@ -27,11 +27,23 @@ model Artist {
   updatedAt        DateTime        @updatedAt
 }
 
+model PortfolioCategory {
+  id              String           @id @default(cuid())
+  name            String           @unique
+  slug            String           @unique
+  portfolioItems  PortfolioItem[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
 model PortfolioItem {
   id          String   @id @default(cuid())
   title       String
   imageUrl    String
-  category    String   // e.g., Traditional, Realism, Fineline
+  category    String             // e.g., Traditional, Realism, Fineline (deprecated, tetap ada untuk backward compat)
+  
+  categoryId  String?
+  portfolioCategory PortfolioCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   
   artistId    String
   artist      Artist   @relation(fields: [artistId], references: [id])
@@ -40,6 +52,7 @@ model PortfolioItem {
   updatedAt   DateTime @updatedAt
 
   @@index([category])
+  @@index([categoryId])
 }
 
 model Booking {

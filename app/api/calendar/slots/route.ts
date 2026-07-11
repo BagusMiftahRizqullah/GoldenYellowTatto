@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchBusySlots, SLOT_TIMES, MAX_BOOKINGS_PER_SLOT } from "@/lib/googleCalendar";
+import { fetchBusySlots, getSlotConfig } from "@/lib/googleCalendar";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: NextRequest) {
@@ -17,10 +17,13 @@ export async function GET(request: NextRequest) {
   let dbError: string | null = null;
 
   try {
+    // 0. Ambil konfigurasi slot dari DB
+    const { slotTimes, maxBookings } = await getSlotConfig();
+
     // 1. Fetch event dari Google Calendar
     let googleSlots: Record<string, { booked: number }> = {};
     try {
-      googleSlots = await fetchBusySlots(date);
+      googleSlots = await fetchBusySlots(date, slotTimes);
     } catch (error) {
       googleError = error instanceof Error ? error.message : String(error);
       console.error("Google Calendar error:", googleError);
@@ -48,7 +51,7 @@ export async function GET(request: NextRequest) {
 
     // 3. Gabungkan data
     const combinedSlotCounts: Record<string, number> = {};
-    for (const slot of SLOT_TIMES) {
+    for (const slot of slotTimes) {
       combinedSlotCounts[slot] = googleSlots[slot]?.booked || 0;
     }
 
@@ -65,11 +68,11 @@ export async function GET(request: NextRequest) {
     }
 
     // 4. Kembalikan daftar slot
-    const slots = SLOT_TIMES.map((time) => ({
+    const slots = slotTimes.map((time) => ({
       time,
-      booked: combinedSlotCounts[time],
-      max: MAX_BOOKINGS_PER_SLOT,
-      available: combinedSlotCounts[time] < MAX_BOOKINGS_PER_SLOT,
+      booked: combinedSlotCounts[time] || 0,
+      max: maxBookings,
+      available: (combinedSlotCounts[time] || 0) < maxBookings,
     }));
 
     return NextResponse.json({

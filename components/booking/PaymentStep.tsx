@@ -1,6 +1,13 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
+
+interface PaymentMethod {
+  id: string;
+  bank: string;
+  accountNumber: string;
+  accountName: string;
+}
 
 interface PaymentStepProps {
   dpProofFile: File | null;
@@ -13,6 +20,36 @@ export default function PaymentStep({
 }: PaymentStepProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string>("");
+  const [depositAmount, setDepositAmount] = useState(100000);
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
+
+  useEffect(() => {
+    fetch("/api/admin/booking-settings")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.booking_deposit_amount) {
+          setDepositAmount(Number(data.booking_deposit_amount) || 100000);
+        }
+        if (data.booking_payment_methods) {
+          try {
+            const methods = JSON.parse(data.booking_payment_methods);
+            if (Array.isArray(methods) && methods.length > 0) {
+              setPaymentMethods(methods);
+            } else {
+              // Fallback default jika tidak ada metode yang diset
+              setPaymentMethods(defaultMethods);
+            }
+          } catch {
+            setPaymentMethods(defaultMethods);
+          }
+        } else {
+          setPaymentMethods(defaultMethods);
+        }
+      })
+      .catch(() => {
+        setPaymentMethods(defaultMethods);
+      });
+  }, []);
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -24,16 +61,29 @@ export default function PaymentStep({
     }
   };
 
+  const formatRupiah = (amount: number) => {
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(amount);
+  };
+
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-bold text-gray-800 uppercase tracking-wide">
-        Deposit Payment
-      </h3>
+      <div className="flex items-center gap-3 mb-4">
+        <div className="h-px flex-1 bg-[#ba8426]/15" />
+        <h3 className="text-xs font-extrabold text-[#1a1512] uppercase tracking-[0.2em] font-sans whitespace-nowrap">
+          Deposit Payment
+        </h3>
+        <div className="h-px flex-1 bg-[#ba8426]/15" />
+      </div>
 
       {/* Deposit Info */}
-      <div className="bg-yellow-50 border border-[#D4AF37] p-6 space-y-4">
+      <div className="bg-[#ba8426]/5 border border-[#ba8426]/20 p-6 space-y-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 bg-[#D4AF37] rounded-full flex items-center justify-center text-white flex-shrink-0">
+          <div className="w-10 h-10 bg-[#ba8426] rounded-full flex items-center justify-center text-white flex-shrink-0">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               className="w-5 h-5"
@@ -49,25 +99,42 @@ export default function PaymentStep({
               />
             </svg>
           </div>
-          <div className="text-sm text-gray-700 space-y-2">
-            <p className="font-bold">Deposit Rp 100.000</p>
-            <p>
-              Please transfer a deposit of <strong>Rp 100.000</strong> to:
+          <div className="text-sm text-[#1a1512]/70 space-y-2">
+            <p className="font-bold text-[#1a1512]">
+              Deposit {formatRupiah(depositAmount)}
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="bg-white p-3 border border-gray-200">
+            <p>
+              Silakan transfer deposit sebesar{" "}
+              <strong>{formatRupiah(depositAmount)}</strong> ke:
+            </p>
+
+            {paymentMethods.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {paymentMethods.map((pm) => (
+                  <div
+                    key={pm.id}
+                    className="bg-white p-3 border border-[#ba8426]/10"
+                  >
+                    <p className="font-medium text-[#ba8426]">{pm.bank}</p>
+                    <p className="text-base font-bold text-[#1a1512]">
+                      {pm.accountNumber}
+                    </p>
+                    <p className="text-xs text-[#1a1512]/50">
+                      a.n. {pm.accountName}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="bg-white p-3 border border-[#ba8426]/10">
                 <p className="font-medium">Bank BCA</p>
-                <p className="text-lg font-bold text-gray-800">123 456 7890</p>
-                <p className="text-xs text-gray-500">a.n. Golden Yellow Tattoo</p>
+                <p className="text-lg font-bold text-[#1a1512]">123 456 7890</p>
+                <p className="text-xs text-[#1a1512]/50">a.n. Golden Yellow Tattoo</p>
               </div>
-              <div className="bg-white p-3 border border-gray-200">
-                <p className="font-medium">Wise (IDR)</p>
-                <p className="text-base font-bold text-gray-800 break-all">goldenyellowtattoo@gmail.com</p>
-                <p className="text-xs text-gray-500">a.n. Golden Yellow Tattoo</p>
-              </div>
-            </div>
-            <p className="text-xs text-gray-500 italic mt-2">
-              * Deposit will be refunded if the studio cancels.
+            )}
+
+            <p className="text-[10px] text-[#1a1512]/40 italic mt-2">
+              * Deposit akan dikembalikan jika pihak studio yang membatalkan.
             </p>
           </div>
         </div>
@@ -75,13 +142,15 @@ export default function PaymentStep({
 
       {/* Upload Bukti Transfer */}
       <div>
-        <label className="block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wide">
-          Upload Deposit Transfer Proof *
+        <label className="block text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A89F91] mb-2 font-sans">
+          Upload Bukti Transfer Deposit *
         </label>
         <div
           onClick={() => fileRef.current?.click()}
-          className={`relative border-2 border-dashed p-6 text-center cursor-pointer hover:border-[#D4AF37] transition-colors ${
-            preview ? "border-[#D4AF37]" : "border-gray-300"
+          className={`relative border-2 border-dashed p-6 text-center cursor-pointer transition-colors ${
+            preview
+              ? "border-[#ba8426] bg-[#ba8426]/[0.02]"
+              : "border-[#ba8426]/20 bg-[#ba8426]/[0.02] hover:border-[#ba8426]/50"
           }`}
         >
           <input
@@ -96,28 +165,34 @@ export default function PaymentStep({
               <img
                 src={preview}
                 alt="Transfer Proof"
-                className="max-h-40 mx-auto object-contain"
+                className="max-h-40 mx-auto object-contain rounded"
               />
-              <p className="text-xs text-gray-500">Click to change image</p>
+              <p className="text-[10px] text-[#A89F91] font-sans">
+                Klik untuk mengganti gambar
+              </p>
             </div>
           ) : (
-            <div className="text-gray-400">
+            <div className="flex flex-col items-center gap-2">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                className="w-10 h-10 mx-auto mb-2"
+                className="w-8 h-8 text-[#ba8426]/40"
                 fill="none"
-                stroke="currentColor"
                 viewBox="0 0 24 24"
+                stroke="currentColor"
               >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  strokeWidth={2}
+                  strokeWidth={1.5}
                   d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
                 />
               </svg>
-              <p className="text-sm">Upload transfer proof</p>
-              <p className="text-[10px] text-gray-300 mt-1">JPG, PNG (max 5MB)</p>
+              <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#A89F91] font-sans">
+                Upload bukti transfer
+              </span>
+              <span className="text-[9px] text-[#A89F91]/50 font-sans">
+                JPG, PNG, WebP (Max 10MB)
+              </span>
             </div>
           )}
         </div>
@@ -125,3 +200,18 @@ export default function PaymentStep({
     </div>
   );
 }
+
+const defaultMethods: PaymentMethod[] = [
+  {
+    id: "default-1",
+    bank: "Bank BCA",
+    accountNumber: "123 456 7890",
+    accountName: "Golden Yellow Tattoo",
+  },
+  {
+    id: "default-2",
+    bank: "Wise (IDR)",
+    accountNumber: "goldenyellowtattoo@gmail.com",
+    accountName: "Golden Yellow Tattoo",
+  },
+];

@@ -49,32 +49,68 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const { id, status, eventId } = await req.json();
-    if (!id || !status) {
+    const body = await req.json();
+    const {
+      id,
+      customerName,
+      customerEmail,
+      phone,
+      artistId,
+      date,
+      slotTime,
+      style,
+      placement,
+      referenceImage,
+      details,
+      dpAmount,
+      status,
+      eventId,
+    } = body;
+
+    if (!id) {
       return NextResponse.json(
-        { error: "ID dan status wajib diisi" },
+        { error: "ID wajib diisi" },
         { status: 400 }
       );
     }
 
-    const validStatuses = [
-      "PENDING_DP",
-      "DP_CONFIRMED",
-      "CONFIRMED",
-      "CANCELLED",
-      "COMPLETED",
-    ];
-    if (!validStatuses.includes(status)) {
-      return NextResponse.json(
-        { error: "Status tidak valid" },
-        { status: 400 }
-      );
+    const data: Record<string, unknown> = {};
+
+    if (customerName) data.customerName = customerName;
+    if (customerEmail) data.customerEmail = customerEmail;
+    if (phone) data.phone = phone;
+    if (artistId !== undefined) data.artistId = artistId || null;
+    if (date) data.date = new Date(date);
+    if (slotTime) data.slotTime = slotTime;
+    if (style !== undefined) data.style = style || null;
+    if (placement !== undefined) data.placement = placement || null;
+    if (referenceImage !== undefined) data.referenceImage = referenceImage || null;
+    if (details !== undefined) data.details = details || null;
+    if (dpAmount !== undefined) data.dpAmount = Number(dpAmount);
+
+    if (status) {
+      const validStatuses = [
+        "PENDING_DP",
+        "DP_CONFIRMED",
+        "CONFIRMED",
+        "CANCELLED",
+        "COMPLETED",
+      ];
+      if (!validStatuses.includes(status)) {
+        return NextResponse.json(
+          { error: "Status tidak valid" },
+          { status: 400 }
+        );
+      }
+      data.status = status;
     }
+
+    if (eventId) data.eventId = eventId;
 
     const booking = await prisma.booking.update({
       where: { id },
-      data: { status, ...(eventId ? { eventId } : {}) },
-      include: { artist: { select: { name: true } } },
+      data,
+      include: { artist: { select: { name: true, id: true } } },
     });
 
     return NextResponse.json({ booking });

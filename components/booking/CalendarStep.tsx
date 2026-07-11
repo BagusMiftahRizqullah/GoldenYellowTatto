@@ -6,14 +6,6 @@ import { format } from "date-fns";
 import { id } from "date-fns/locale";
 import "react-day-picker/dist/style.css";
 
-const SLOT_TIMES = [
-  "09:00", "10:00", "11:00", "12:00",
-  "13:00", "14:00", "15:00", "16:00",
-  "17:00", "18:00", "19:00", "20:00",
-];
-
-const MAX_BOOKINGS_PER_SLOT = 2;
-
 interface SlotInfo {
   time: string;
   booked: number;
@@ -118,9 +110,9 @@ export default function CalendarStep({
 
           {loadingSlots && (
             <div className="space-y-2">
-              {SLOT_TIMES.map((t) => (
+              {[0, 1, 2, 3].map((i) => (
                 <div
-                  key={t}
+                  key={i}
                   className="w-full border border-[#ba8426]/10 p-3 animate-pulse bg-[#ba8426]/5 h-12"
                 />
               ))}
@@ -172,6 +164,68 @@ export default function CalendarStep({
                   </button>
                 );
               })}
+
+              {/* Divider */}
+              <div className="flex items-center gap-2 py-1">
+                <div className="h-px flex-1 bg-[#ba8426]/10" />
+                <span className="text-[9px] text-[#A89F91] uppercase tracking-[0.1em] font-semibold">or</span>
+                <div className="h-px flex-1 bg-[#ba8426]/10" />
+              </div>
+
+              {/* Custom Time Input */}
+              <div>
+                <label className="block text-[9px] font-extrabold text-[#A89F91] mb-1.5 uppercase tracking-[0.15em]">
+                  Custom Time
+                </label>
+                <input
+                  type="time"
+                  value={selectedTime && !slots.some((s) => s.time === selectedTime) ? selectedTime : ""}
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      onTimeSelect(e.target.value);
+                    }
+                  }}
+                  className="w-full px-3 py-3 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm font-sans focus:outline-none focus:border-[#ba8426]/50 transition-colors"
+                />
+                <p className="text-[8px] text-[#A89F91]/60 mt-1">
+                  Enter your own time if not available above
+                </p>
+              </div>
+            </div>
+          )}
+
+          {!loadingSlots && slots.length === 0 && selectedDate && (
+            <div className="space-y-3">
+              <p className="text-[#A89F91]/60 text-xs italic font-sans">
+                No slots available for this date
+              </p>
+
+              {/* Divider */}
+              <div className="flex items-center gap-2 py-1">
+                <div className="h-px flex-1 bg-[#ba8426]/10" />
+                <span className="text-[9px] text-[#A89F91] uppercase tracking-[0.1em] font-semibold">or</span>
+                <div className="h-px flex-1 bg-[#ba8426]/10" />
+              </div>
+
+              {/* Custom Time Input — fallback when no slots */}
+              <div>
+                <label className="block text-[9px] font-extrabold text-[#A89F91] mb-1.5 uppercase tracking-[0.15em]">
+                  Custom Time
+                </label>
+                <input
+                  type="time"
+                  value={selectedTime}
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      onTimeSelect(e.target.value);
+                    }
+                  }}
+                  className="w-full px-3 py-3 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm font-sans focus:outline-none focus:border-[#ba8426]/50 transition-colors"
+                />
+                <p className="text-[8px] text-[#A89F91]/60 mt-1">
+                  Enter your own time (HH:MM format)
+                </p>
+              </div>
             </div>
           )}
         </div>

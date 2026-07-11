@@ -30,7 +30,7 @@ export interface Booking {
   customerEmail: string;
   phone: string;
   date: string;
-  timeSlot: string;
+  slotTime: string;
   status: BookingStatus;
   artist?: Artist;
   designDescription?: string;
@@ -118,14 +118,40 @@ async function fetchBookings(params: {
 }
 
 async function updateBookingStatusApi(id: string, status: string) {
-  const res = await fetch(`/api/admin/bookings/${id}`, {
+  const res = await fetch("/api/admin/bookings", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ status }),
+    body: JSON.stringify({ id, status }),
   });
   if (!res.ok) {
     const err = await res.json();
     throw new Error(err.error || "Failed to update status");
+  }
+  return res.json();
+}
+
+async function updateBookingApi(id: string, data: Record<string, unknown>) {
+  const res = await fetch("/api/admin/bookings", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, ...data }),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || "Failed to update booking");
+  }
+  return res.json();
+}
+
+async function sendWAReminderApi(id: string, message?: string) {
+  const res = await fetch("/api/admin/bookings/send-wa", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, message }),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || "Failed to send WA");
   }
   return res.json();
 }
@@ -242,6 +268,25 @@ export function useUpdateBookingStatus() {
       qc.invalidateQueries({ queryKey: ["admin", "bookings"] });
       qc.invalidateQueries({ queryKey: ["admin", "dashboard"] });
     },
+  });
+}
+
+export function useUpdateBooking() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) =>
+      updateBookingApi(id, data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "bookings"] });
+      qc.invalidateQueries({ queryKey: ["admin", "dashboard"] });
+    },
+  });
+}
+
+export function useSendWAReminder() {
+  return useMutation({
+    mutationFn: ({ id, message }: { id: string; message?: string }) =>
+      sendWAReminderApi(id, message),
   });
 }
 

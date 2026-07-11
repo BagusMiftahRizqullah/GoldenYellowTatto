@@ -1,29 +1,93 @@
 "use client";
 
-import { useState } from "react";
-import { Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Search, ChevronLeft, ChevronRight, Pencil, MessageCircle } from "lucide-react";
 import {
   useBookings,
-  useUpdateBookingStatus,
+  useUpdateBooking,
+  useSendWAReminder,
   statusColors,
   statusLabels,
   type Booking,
+  type Artist,
 } from "@/hooks/useAdminQueries";
 import Loading from "@/components/Loading";
 
 const allStatuses = ["ALL", "PENDING_DP", "DP_CONFIRMED", "CONFIRMED", "COMPLETED", "CANCELLED"];
+const editStatuses = allStatuses.filter((s) => s !== "ALL");
 
 export default function BookingsPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [page, setPage] = useState(1);
+
+  // Detail modal
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
 
+  // Edit modal
+  const [editingBooking, setEditingBooking] = useState<Booking | null>(null);
+  const [editForm, setEditForm] = useState<Record<string, string>>({});
+  const [artists, setArtists] = useState<Artist[]>([]);
+
   const { data, isLoading, isError, error } = useBookings(page, statusFilter, search);
-  const { mutate: updateStatus, isPending: updating } = useUpdateBookingStatus();
+  const { mutate: updateBooking, isPending: savingEdit } = useUpdateBooking();
+  const { mutate: sendWA, isPending: sendingWA } = useSendWAReminder();
 
   const bookings = data?.bookings ?? [];
   const totalPages = data?.totalPages ?? 1;
+
+  // Fetch artists when edit modal opens
+  useEffect(() => {
+    if (editingBooking) {
+      fetch("/api/admin/artists")
+        .then((r) => r.json())
+        .then((d) => setArtists(d.artists || []))
+        .catch(() => setArtists([]));
+    }
+  }, [editingBooking]);
+
+  const openEditModal = (b: Booking) => {
+    setEditingBooking(b);
+    const bAny = b as unknown as Record<string, unknown>;
+    setEditForm({
+      customerName: b.customerName || "",
+      customerEmail: b.customerEmail || "",
+      phone: b.phone || "",
+      artistId: b.artist?.id || "",
+      date: b.date ? new Date(b.date).toISOString().split("T")[0] : "",
+      slotTime: b.slotTime || "",
+      style: (bAny.style as string) || "",
+      placement: (bAny.placement as string) || "",
+      details: (bAny.details as string) || "",
+      dpAmount: String(bAny.dpAmount ?? ""),
+      status: b.status || "",
+    });
+  };
+
+  const handleEditChange = (field: string, value: string) => {
+    setEditForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleSaveEdit = () => {
+    if (!editingBooking) return;
+
+    const data: Record<string, unknown> = {};
+
+    Object.entries(editForm).forEach(([key, value]) => {
+      if (value !== undefined && value !== "") {
+        data[key] = value;
+      }
+    });
+
+    updateBooking(
+      { id: editingBooking.id, data },
+      {
+        onSuccess: () => {
+          setEditingBooking(null);
+        },
+      }
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -65,7 +129,8 @@ export default function BookingsPage() {
             <thead>
               <tr className="text-left text-[#1A1A1A]/50 border-b border-[#C4BCB3]/30">
                 <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Customer</th>
-                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Booking</th>
+                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Date</th>
+                <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Time</th>
                 <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Artist</th>
                 <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Status</th>
                 <th className="p-3 font-extrabold text-[10px] tracking-[0.1em] uppercase">Actions</th>
@@ -75,23 +140,27 @@ export default function BookingsPage() {
               {bookings.map((b) => (
                 <tr
                   key={b.id}
-                  className="border-b border-[#C4BCB3]/20 text-[#1A1A1A]/80 hover:bg-[#C4BCB3]/10 cursor-pointer transition-colors"
-                  onClick={() => setSelectedBooking(b)}
+                  className="border-b border-[#C4BCB3]/20 text-[#1A1A1A]/80 hover:bg-[#C4BCB3]/10 transition-colors"
                 >
-                  <td className="p-3">
+                  <td
+                    className="p-3 cursor-pointer"
+                    onClick={() => setSelectedBooking(b)}
+                  >
                     <p className="font-extrabold text-[#1A1A1A]">{b.customerName}</p>
                     <p className="text-[10px] text-[#1A1A1A]/50">{b.customerEmail}</p>
                   </td>
                   <td className="p-3">
                     <p className="text-[11px]">
-                      {new Date(b.date).toLocaleDateString("id-ID", {
-                        weekday: "long",
+                      {new Date(b.date).toLocaleDateString("en-US", {
+                        weekday: "short",
                         day: "numeric",
-                        month: "long",
+                        month: "short",
                         year: "numeric",
                       })}
                     </p>
-                    <p className="text-[10px] text-[#1A1A1A]/50">{b.timeSlot}</p>
+                  </td>
+                  <td className="p-3">
+                    <p className="text-[11px] font-bold">{b.slotTime}</p>
                   </td>
                   <td className="p-3 text-[11px]">{b.artist?.name || "-"}</td>
                   <td className="p-3">
@@ -104,24 +173,35 @@ export default function BookingsPage() {
                     </span>
                   </td>
                   <td className="p-3">
-                    <select
-                      value={b.status}
-                      onChange={(e) => {
-                        e.stopPropagation();
-                        updateStatus({ id: b.id, status: e.target.value });
-                      }}
-                      onClick={(e) => e.stopPropagation()}
-                      disabled={updating}
-                      className="bg-white border border-[#C4BCB3]/60 rounded-none px-2 py-1 text-[11px] font-extrabold text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] transition-colors"
-                    >
-                      {allStatuses
-                        .filter((s) => s !== "ALL")
-                        .map((s) => (
-                          <option key={s} value={s}>
-                            {statusLabels[s]}
-                          </option>
-                        ))}
-                    </select>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => openEditModal(b)}
+                        className="flex items-center justify-center gap-1 w-[66px] h-8 text-[11px] font-extrabold text-[#D4AF37] border border-[#D4AF37] hover:bg-[#D4AF37] hover:text-white uppercase tracking-[0.05em] transition-colors"
+                      >
+                        <Pencil size={13} />
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => {
+                          sendWA(
+                            { id: b.id },
+                            {
+                              onSuccess: (data: { success?: boolean; waUrl?: string; message?: string; via?: string }) => {
+                                if (data.waUrl) {
+                                  window.open(data.waUrl, "_blank");
+                                }
+                              },
+                            }
+                          );
+                        }}
+                        disabled={sendingWA}
+                        className="flex items-center justify-center gap-1 w-[66px] h-8 text-[11px] font-extrabold text-[#25D366] border border-[#25D366] hover:bg-[#25D366] hover:text-white uppercase tracking-[0.05em] transition-colors"
+                        title="Send WA reminder"
+                      >
+                        <MessageCircle size={13} />
+                        WA
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -196,28 +276,28 @@ export default function BookingsPage() {
               </p>
               <p>
                 <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase">Time:</span>{" "}
-                {selectedBooking.timeSlot}
+                {selectedBooking.slotTime}
               </p>
               <p>
                 <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase">Artist:</span>{" "}
                 {selectedBooking.artist?.name || "-"}
               </p>
-              {selectedBooking.designDescription && (
+              {(selectedBooking as unknown as Record<string, unknown>).style && (
                 <p>
-                  <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase">Description:</span>{" "}
-                  {selectedBooking.designDescription}
+                  <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase">Style:</span>{" "}
+                  {(selectedBooking as unknown as Record<string, unknown>).style as string}
                 </p>
               )}
-              {selectedBooking.placement && (
+              {(selectedBooking as unknown as Record<string, unknown>).placement && (
                 <p>
                   <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase">Placement:</span>{" "}
-                  {selectedBooking.placement}
+                  {(selectedBooking as unknown as Record<string, unknown>).placement as string}
                 </p>
               )}
-              {selectedBooking.size && (
+              {(selectedBooking as unknown as Record<string, unknown>).details && (
                 <p>
-                  <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase">Size:</span>{" "}
-                  {selectedBooking.size}
+                  <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase">Details:</span>{" "}
+                  {(selectedBooking as unknown as Record<string, unknown>).details as string}
                 </p>
               )}
               <p>
@@ -235,6 +315,196 @@ export default function BookingsPage() {
             >
               Close
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingBooking && (
+        <div
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+          onClick={() => setEditingBooking(null)}
+        >
+          <div
+            className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase mb-4">
+              Edit Booking — {editingBooking.customerName}
+            </h3>
+
+            <div className="grid grid-cols-2 gap-3">
+              {/* Customer Name */}
+              <div className="col-span-2">
+                <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
+                  Customer Name
+                </label>
+                <input
+                  type="text"
+                  value={editForm.customerName || ""}
+                  onChange={(e) => handleEditChange("customerName", e.target.value)}
+                  className="w-full bg-white border border-[#C4BCB3]/60 rounded-none px-3 py-2 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
+                />
+              </div>
+
+              {/* Customer Email */}
+              <div className="col-span-2">
+                <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  value={editForm.customerEmail || ""}
+                  onChange={(e) => handleEditChange("customerEmail", e.target.value)}
+                  className="w-full bg-white border border-[#C4BCB3]/60 rounded-none px-3 py-2 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
+                />
+              </div>
+
+              {/* Phone */}
+              <div className="col-span-2">
+                <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
+                  Phone
+                </label>
+                <input
+                  type="text"
+                  value={editForm.phone || ""}
+                  onChange={(e) => handleEditChange("phone", e.target.value)}
+                  className="w-full bg-white border border-[#C4BCB3]/60 rounded-none px-3 py-2 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
+                />
+              </div>
+
+              {/* Date */}
+              <div>
+                <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
+                  Date
+                </label>
+                <input
+                  type="date"
+                  value={editForm.date || ""}
+                  onChange={(e) => handleEditChange("date", e.target.value)}
+                  className="w-full bg-white border border-[#C4BCB3]/60 rounded-none px-3 py-2 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
+                />
+              </div>
+
+              {/* Slot Time */}
+              <div>
+                <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
+                  Slot Time
+                </label>
+                <input
+                  type="time"
+                  value={editForm.slotTime || ""}
+                  onChange={(e) => handleEditChange("slotTime", e.target.value)}
+                  className="w-full bg-white border border-[#C4BCB3]/60 rounded-none px-3 py-2 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
+                />
+              </div>
+
+              {/* Artist */}
+              <div>
+                <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
+                  Artist
+                </label>
+                <select
+                  value={editForm.artistId || ""}
+                  onChange={(e) => handleEditChange("artistId", e.target.value)}
+                  className="w-full bg-white border border-[#C4BCB3]/60 rounded-none px-3 py-2 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
+                >
+                  <option value="">-- Select Artist --</option>
+                  {artists.map((a) => (
+                    <option key={a.id} value={a.id}>{a.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Status */}
+              <div>
+                <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
+                  Status
+                </label>
+                <select
+                  value={editForm.status || ""}
+                  onChange={(e) => handleEditChange("status", e.target.value)}
+                  className="w-full bg-white border border-[#C4BCB3]/60 rounded-none px-3 py-2 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
+                >
+                  {editStatuses.map((s) => (
+                    <option key={s} value={s}>{statusLabels[s]}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Style */}
+              <div>
+                <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
+                  Style
+                </label>
+                <input
+                  type="text"
+                  value={editForm.style || ""}
+                  onChange={(e) => handleEditChange("style", e.target.value)}
+                  placeholder="e.g. Realism, Traditional"
+                  className="w-full bg-white border border-[#C4BCB3]/60 rounded-none px-3 py-2 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 placeholder:text-[#C4BCB3] transition-colors"
+                />
+              </div>
+
+              {/* Placement */}
+              <div>
+                <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
+                  Placement
+                </label>
+                <input
+                  type="text"
+                  value={editForm.placement || ""}
+                  onChange={(e) => handleEditChange("placement", e.target.value)}
+                  placeholder="e.g. Arm, Back"
+                  className="w-full bg-white border border-[#C4BCB3]/60 rounded-none px-3 py-2 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 placeholder:text-[#C4BCB3] transition-colors"
+                />
+              </div>
+
+              {/* DP Amount */}
+              <div>
+                <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
+                  DP Amount (IDR)
+                </label>
+                <input
+                  type="number"
+                  value={editForm.dpAmount || ""}
+                  onChange={(e) => handleEditChange("dpAmount", e.target.value)}
+                  placeholder="100000"
+                  className="w-full bg-white border border-[#C4BCB3]/60 rounded-none px-3 py-2 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 placeholder:text-[#C4BCB3] transition-colors"
+                />
+              </div>
+
+              {/* Details */}
+              <div className="col-span-2">
+                <label className="block text-[10px] font-extrabold text-[#C4BCB3] uppercase tracking-[0.1em] mb-1">
+                  Details / Notes
+                </label>
+                <textarea
+                  value={editForm.details || ""}
+                  onChange={(e) => handleEditChange("details", e.target.value)}
+                  placeholder="Design details, notes, etc."
+                  rows={2}
+                  className="w-full bg-white border border-[#C4BCB3]/60 rounded-none px-3 py-2 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 placeholder:text-[#C4BCB3] transition-colors resize-none"
+                />
+              </div>
+            </div>
+
+            {/* Action buttons */}
+            <div className="flex gap-3 mt-4">
+              <button
+                onClick={handleSaveEdit}
+                disabled={savingEdit}
+                className="flex-1 bg-[#D4AF37] hover:bg-[#b8960f] text-white text-[11px] font-extrabold uppercase tracking-[0.15em] py-3 transition-colors disabled:opacity-50"
+              >
+                {savingEdit ? "Saving..." : "Save Changes"}
+              </button>
+              <button
+                onClick={() => setEditingBooking(null)}
+                className="flex-1 bg-[#1A1A1A] hover:bg-black text-white text-[11px] font-extrabold uppercase tracking-[0.15em] py-3 transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         </div>
       )}

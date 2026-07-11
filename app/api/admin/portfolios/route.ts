@@ -1,0 +1,143 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
+
+export async function GET(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const page = parseInt(searchParams.get("page") || "1");
+    const limit = parseInt(searchParams.get("limit") || "20");
+    const search = searchParams.get("search");
+    const category = searchParams.get("category");
+
+    const where: Record<string, unknown> = {};
+    if (search) {
+      where.OR = [
+        { title: { contains: search, mode: "insensitive" } },
+        { category: { contains: search, mode: "insensitive" } },
+      ];
+    }
+    if (category) {
+      where.category = category;
+    }
+
+    const [portfolios, total] = await Promise.all([
+      prisma.portfolioItem.findMany({
+        where,
+        include: {
+          artist: { select: { id: true, name: true } },
+        },
+        orderBy: { updatedAt: "desc" },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.portfolioItem.count({ where }),
+    ]);
+
+    return NextResponse.json({
+      portfolios,
+      total,
+      page,
+      totalPages: Math.ceil(total / limit),
+    });
+  } catch (error) {
+    console.error("Get portfolios error:", error);
+    return NextResponse.json({ error: "Gagal mengambil data portofolio" }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { title, imageUrl, category, artistId } = await req.json();
+    if (!title || !imageUrl || !category) {
+      return NextResponse.json({ error: "Title, imageUrl, dan category wajib diisi" }, { status: 400 });
+    }
+
+    // Jika artistId tidak dikirim, cari artist pertama
+    let finalArtistId = artistId;
+    if (!finalArtistId) {
+      const artist = await prisma.artist.findFirst({ orderBy: { createdAt: "asc" } });
+      if (!artist) {
+        return NextResponse.json({ error: "Tidak ada artist tersedia" }, { status: 400 });
+      }
+      finalArtistId = artist.id;
+    }
+
+    const portfolio = await prisma.portfolioItem.create({
+      data: {
+        title,
+        imageUrl,
+        category,
+        artistId: finalArtistId,
+      },
+      include: {
+        artist: { select: { id: true, name: true } },
+      },
+    });
+
+    return NextResponse.json({ portfolio }, { status: 201 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error("Create portfolio error:", message);
+    return NextResponse.json({ error: "Gagal membuat portofolio", detail: message }, { status: 500 });
+  }
+}
+
+export async function PUT(req: NextRequest) {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id, title, imageUrl, category, artistId } = await req.json();
+    if (!id) {
+      return NextResponse.json({ error: "ID portofolio wajib diisi" }, { status: 400 });
+    }
+
+    const updateData: Record<string, unknown> = {};
+    if (title !== undefined) updateData.title = title;
+    if (imageUrl !== undefined) updateData.imageUrl = imageUrl;
+    if (category !== undefined) updateData.category = category;
+    if (artistId !== undefined) updateData.artistId = artistId;
+
+    const portfolio = await prisma.portfolioItem.update({
+      where: { id },
+      data: updateData,
+      include: {
+        artist: { select: { id: true, name: true } },
+      },
+    });
+
+    return NextResponse.json({ portfolio });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error("Update portfolio error:", message);
+    return NextResponse.json({ error: "Gagal update portofolio", detail: message }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id } = await req.json();
+    if (!id) {
+      return NextResponse.json({ error: "ID portofolio wajib diisi" }, { status: 400 });
+    }
+
+    await prisma.portfolioItem.delete({ where: { id } });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Delete portfolio error:", error);
+    return NextResponse.json({ error: "Gagal menghapus portofolio" }, { status: 500 });
+  }
+}

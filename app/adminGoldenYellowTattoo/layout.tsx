@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -18,43 +18,217 @@ import {
   Menu,
   X,
   Palette,
+  Image as ImageIcon,
+  Tags,
+  ClipboardList,
 } from "lucide-react";
 import Image from "next/image";
 
-const navItems = [
+interface NavItem {
+  href?: string;
+  icon: React.ElementType;
+  label: string;
+  children?: NavItem[];
+}
+
+const navItems: NavItem[] = [
   { href: "/adminGoldenYellowTattoo", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/adminGoldenYellowTattoo/bookings", icon: CalendarCheck, label: "Bookings" },
+  {
+    icon: CalendarCheck,
+    label: "Bookings",
+    children: [
+      { href: "/adminGoldenYellowTattoo/bookings", icon: CalendarCheck, label: "Bookings" },
+      { href: "/adminGoldenYellowTattoo/booking-form", icon: ClipboardList, label: "Booking Settings" },
+    ],
+  },
+  {
+    icon: ImageIcon,
+    label: "Portofolio",
+    children: [
+      { href: "/adminGoldenYellowTattoo/portfolios", icon: ImageIcon, label: "Portofolio" },
+      { href: "/adminGoldenYellowTattoo/portfolio-categories", icon: Tags, label: "Kategori Portofolio" },
+    ],
+  },
   { href: "/adminGoldenYellowTattoo/blogs", icon: FileText, label: "Blogs" },
   { href: "/adminGoldenYellowTattoo/appearance", icon: Palette, label: "Appearance" },
   { href: "/adminGoldenYellowTattoo/users", icon: Users, label: "Users" },
   { href: "/adminGoldenYellowTattoo/settings", icon: Settings, label: "Settings" },
 ];
 
+// Flatten for activeNav detection (breadcrumb header)
+const flatNavItems = navItems.flatMap((item) =>
+  item.children ? [item, ...item.children] : [item]
+);
+
+function isLinkActive(pathname: string, href?: string) {
+  if (!href) return false;
+  // Dashboard: exact match only
+  if (href === "/adminGoldenYellowTattoo") return pathname === href;
+  // Others: prefix match
+  return pathname === href || pathname.startsWith(href + "/");
+}
+
+// ---------- Render navigation items (reused by desktop & mobile) ----------
+function NavItems({
+  pathname,
+  expandedGroups,
+  toggleGroup,
+  collapsed,
+}: {
+  pathname: string;
+  expandedGroups: Set<string>;
+  toggleGroup: (label: string) => void;
+  collapsed: boolean;
+}) {
+  return (
+    <>
+      {navItems.map((item) => {
+        // ---- Group with children ----
+        if (item.children) {
+          const isExpanded = expandedGroups.has(item.label);
+          const isGroupActive = item.children.some(
+            (child) => isLinkActive(pathname, child.href)
+          );
+
+          return (
+            <div key={item.label}>
+              <button
+                onClick={() => toggleGroup(item.label)}
+                disabled={collapsed}
+                title={collapsed ? item.label : undefined}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${
+                  isGroupActive
+                    ? "bg-[#ba8426]/10 text-[#ba8426] border-l-2 border-[#ba8426] font-extrabold"
+                    : "text-[#f4efed]/70 hover:text-[#f4efed] hover:bg-[#ba8426]/5 border-l-2 border-transparent"
+                }`}
+              >
+                <item.icon size={20} className="shrink-0" />
+                {!collapsed && (
+                  <>
+                    <span className="flex-1 text-left text-[11px] font-bold tracking-[0.1em] uppercase">
+                      {item.label}
+                    </span>
+                    <ChevronDown
+                      size={14}
+                      className={`shrink-0 transition-transform duration-200 ${
+                        isExpanded ? "rotate-0" : "-rotate-90"
+                      }`}
+                    />
+                  </>
+                )}
+              </button>
+              <div
+                className={`grid transition-all duration-300 ease-in-out ${
+                  !collapsed && isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="ml-3 mt-1 space-y-1 border-l border-[#ba8426]/10 pl-3">
+                    {item.children.map((child) => {
+                      const active = isLinkActive(pathname, child.href);
+                      return (
+                        <Link
+                          key={child.href || child.label}
+                          href={child.href || "#"}
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all duration-200 ${
+                            active
+                              ? "bg-[#ba8426]/10 text-[#ba8426] font-extrabold"
+                              : "text-[#f4efed]/60 hover:text-[#f4efed] hover:bg-[#ba8426]/5"
+                          }`}
+                        >
+                          <child.icon size={16} className="shrink-0" />
+                          <span className="text-[10px] font-semibold tracking-[0.05em]">
+                            {child.label}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        // ---- Regular link ----
+        const active = isLinkActive(pathname, item.href);
+        return (
+          <Link
+            key={item.href || item.label}
+            href={item.href || "#"}
+            title={collapsed ? item.label : undefined}
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${
+              active
+                ? "bg-[#ba8426]/10 text-[#ba8426] border-l-2 border-[#ba8426] font-extrabold"
+                : "text-[#f4efed]/70 hover:text-[#f4efed] hover:bg-[#ba8426]/5 border-l-2 border-transparent"
+            }`}
+          >
+            <item.icon size={20} className="shrink-0" />
+            {!collapsed && (
+              <span className="text-[11px] font-bold tracking-[0.1em] uppercase">
+                {item.label}
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
+// ====================== LAYOUT COMPONENT ======================
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [user, setUser] = useState<{ name: string; role: string } | null>(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set(["Portofolio"]));
   const pathname = usePathname();
   const router = useRouter();
 
-  const activeNav = navItems.find((item) => item.href === pathname);
+  const activeNav = flatNavItems.find((item) => isLinkActive(pathname, item.href));
+
+  const toggleGroup = useCallback((label: string) => {
+    setExpandedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(label)) {
+        next.delete(label);
+      } else {
+        next.add(label);
+      }
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     setUser({ name: "Admin", role: "superadmin" });
   }, []);
 
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
+    const handleClickOutside = () => {
       if (showUserMenu) setShowUserMenu(false);
     };
     document.addEventListener("click", handleClickOutside);
     return () => document.removeEventListener("click", handleClickOutside);
   }, [showUserMenu]);
 
-  // Tutup mobile sidebar saat navigasi
+  // Close mobile sidebar on navigation
   useEffect(() => {
     setMobileOpen(false);
+  }, [pathname]);
+
+  // Auto-expand group that contains the active child
+  useEffect(() => {
+    const activeGroup = navItems.find((item) =>
+      item.children?.some((child) => isLinkActive(pathname, child.href))
+    );
+    if (activeGroup) {
+      setExpandedGroups((prev) => {
+        const next = new Set(prev);
+        next.add(activeGroup.label);
+        return next;
+      });
+    }
   }, [pathname]);
 
   const handleLogout = async () => {
@@ -65,47 +239,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (pathname === "/adminGoldenYellowTattoo/login") {
     return <>{children}</>;
   }
-
-  const sidebarContent = (
-    <>
-      {/* Logo */}
-      <div className="flex items-center h-[64px] px-4 border-b border-[#ba8426]/20 shrink-0">
-        {!collapsed ? (
-          <div className="flex items-center gap-3">
-            <Image src="/icon.webp" alt="GYT" width={72} height={32} className="object-contain shrink-0" style={{ filter: 'invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)' }} />
-          </div>
-        ) : (
-          <Image src="/icon.webp" alt="GYT" width={42} height={32} className="object-contain mx-auto shrink-0" style={{ filter: 'invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)' }} />
-        )}
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {navItems.map((item) => {
-          const isActive = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              title={collapsed ? item.label : undefined}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${
-                isActive
-                  ? "bg-[#ba8426]/10 text-[#ba8426] border-l-2 border-[#ba8426] font-extrabold"
-                  : "text-[#f4efed]/70 hover:text-[#f4efed] hover:bg-[#ba8426]/5 border-l-2 border-transparent"
-              }`}
-            >
-              <item.icon size={20} className="shrink-0" />
-              {!collapsed && (
-                <span className="text-[11px] font-bold tracking-[0.1em] uppercase">
-                  {item.label}
-                </span>
-              )}
-            </Link>
-          );
-        })}
-      </nav>
-    </>
-  );
 
   return (
     <div className="flex h-screen bg-[#f4efed] relative">
@@ -123,7 +256,44 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           collapsed ? "w-[64px]" : "w-[260px]"
         }`}
       >
-        {sidebarContent}
+        {/* Logo */}
+        <div className="flex items-center h-[64px] px-4 border-b border-[#ba8426]/20 shrink-0">
+          {!collapsed ? (
+            <Image
+              src="/icon.webp"
+              alt="GYT"
+              width={72}
+              height={32}
+              className="object-contain shrink-0"
+              style={{
+                filter:
+                  "invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)",
+              }}
+            />
+          ) : (
+            <Image
+              src="/icon.webp"
+              alt="GYT"
+              width={42}
+              height={32}
+              className="object-contain mx-auto shrink-0"
+              style={{
+                filter:
+                  "invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)",
+              }}
+            />
+          )}
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+          <NavItems
+            pathname={pathname}
+            expandedGroups={expandedGroups}
+            toggleGroup={toggleGroup}
+            collapsed={collapsed}
+          />
+        </nav>
       </aside>
 
       {/* ============ SIDEBAR — MOBILE/TABLET (slide-in drawer) ============ */}
@@ -134,7 +304,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       >
         {/* Close button */}
         <div className="flex items-center justify-between h-[64px] px-4 border-b border-[#ba8426]/20 shrink-0">
-          <Image src="/icon.webp" alt="GYT" width={72} height={32} className="object-contain shrink-0" style={{ filter: 'invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)' }} />
+          <Image
+            src="/icon.webp"
+            alt="GYT"
+            width={72}
+            height={32}
+            className="object-contain shrink-0"
+            style={{
+              filter:
+                "invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)",
+            }}
+          />
           <button
             onClick={() => setMobileOpen(false)}
             className="w-8 h-8 flex items-center justify-center rounded-lg text-[#f4efed]/60 hover:text-[#f4efed] hover:bg-[#ba8426]/10 transition-all"
@@ -145,25 +325,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Navigation */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${
-                  isActive
-                    ? "bg-[#ba8426]/10 text-[#ba8426] border-l-2 border-[#ba8426] font-extrabold"
-                    : "text-[#f4efed]/70 hover:text-[#f4efed] hover:bg-[#ba8426]/5 border-l-2 border-transparent"
-                }`}
-              >
-                <item.icon size={20} className="shrink-0" />
-                <span className="text-[11px] font-bold tracking-[0.1em] uppercase">
-                  {item.label}
-                </span>
-              </Link>
-            );
-          })}
+          <NavItems
+            pathname={pathname}
+            expandedGroups={expandedGroups}
+            toggleGroup={toggleGroup}
+            collapsed={false}
+          />
         </nav>
       </aside>
 
@@ -194,7 +361,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <header className="h-[64px] bg-white border-b border-[#ba8426]/20 flex items-center justify-between px-4 md:px-6 shrink-0 shadow-sm sticky top-0 z-30">
           {/* Left: Hamburger + Page title */}
           <div className="flex items-center gap-3">
-            {/* Hamburger untuk mobile/tablet */}
             <button
               onClick={() => setMobileOpen(true)}
               className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg text-[#0f0b0a]/60 hover:text-[#0f0b0a] hover:bg-[#ba8426]/10 transition-all"
@@ -214,7 +380,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
           {/* Right: Actions */}
           <div className="flex items-center gap-2 md:gap-3">
-            {/* Notification bell */}
             <button className="relative w-9 h-9 flex items-center justify-center rounded-lg text-[#0f0b0a]/40 hover:text-[#0f0b0a] hover:bg-[#ba8426]/10 transition-all">
               <Bell size={18} />
               <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-red-500" />
@@ -243,7 +408,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <ChevronDown size={14} className="text-[#0f0b0a]/30 hidden md:block" />
               </button>
 
-              {/* Dropdown menu */}
               {showUserMenu && (
                 <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl border border-[#ba8426]/20 shadow-xl py-1.5 z-50 animate-in fade-in slide-in-from-top-2">
                   <div className="px-4 py-2 border-b border-[#ba8426]/10 md:hidden">
