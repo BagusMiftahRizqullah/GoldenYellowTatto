@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { format } from "date-fns";
 import { bookSession } from "@/actions/bookSession";
-import { uploadFile } from "@/actions/uploadFile";
 
 /**
  * Kompres gambar client-side menjadi max 2 MB.
@@ -118,6 +117,9 @@ interface BookingState {
   setResultMessage: (msg: string) => void;
   reset: () => void;
 
+  // Upload
+  uploadViaPresigned: (file: File, prefix: string) => Promise<string>;
+
   // Submit
   submitBooking: () => Promise<void>;
 }
@@ -195,8 +197,47 @@ export const useBookingStore = create<BookingState>((set, get) => ({
 
   reset: () => set(initialState),
 
+  /**
+   * Upload file ke Minio via presigned URL.
+   * Hindari limit 1 MB Next.js Server Action body.
+   */
+  uploadViaPresigned: async (file: File, prefix: string): Promise<string> => {
+    // 1. Minta presigned URL dari server
+    const res = await fetch("/api/upload/presigned", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fileName: file.name,
+        contentType: file.type || "image/jpeg",
+        prefix,
+      }),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: "Gagal request presigned URL" }));
+      throw new Error(err.error || "Gagal request presigned URL");
+    }
+
+    const { presignedUrl, publicUrl } = await res.json();
+
+    // 2. Upload langsung ke Minio via presigned URL
+    const uploadRes = await fetch(presignedUrl, {
+      method: "PUT",
+      body: file,
+      headers: {
+        "Content-Type": file.type || "image/jpeg",
+      },
+    });
+
+    if (!uploadRes.ok) {
+      throw new Error(`Upload gagal (HTTP ${uploadRes.status})`);
+    }
+
+    return publicUrl;
+  },
+
   submitBooking: async () => {
-    const { selectedDate, selectedTime, customerInfo, tattooDetail, dpProofFile } = get();
+    const { selectedDate, selectedTime, customerInfo, tattooDetail, dpProofFile, uploadViaPresigned } = get();
     if (!selectedDate || !selectedTime) return;
 
     set({ loading: true, error: "", resultMessage: "" });
@@ -205,13 +246,11 @@ export const useBookingStore = create<BookingState>((set, get) => ({
       let referenceImageUrl = "";
       if (tattooDetail.referenceFile) {
         const compressedRef = await compressImage(tattooDetail.referenceFile, 2);
-        const refBytes = await compressedRef.arrayBuffer();
-        referenceImageUrl = await uploadFile(refBytes, compressedRef.name, "ref");
+        referenceImageUrl = await uploadViaPresigned(compressedRef, "ref/");
       }
 
       const compressedDp = await compressImage(dpProofFile!, 2);
-      const dpBytes = await compressedDp.arrayBuffer();
-      const dpProofUrl = await uploadFile(dpBytes, compressedDp.name, "dp");
+      const dpProofUrl = await uploadViaPresigned(compressedDp, "dp/");
 
       const result = await bookSession({
         customerName: customerInfo.customerName,
@@ -245,8 +284,8 @@ export const useBookingStore = create<BookingState>((set, get) => ({
       } else {
         set({ error: result.error || "Booking failed. Please try again." });
       }
-    } catch {
-      set({ error: "Server error occurred. Please try again." });
+    } catch (err: any) {
+      set({ error: err?.message || "Server error occurred. Please try again." });
     } finally {
       set({ loading: false });
     }

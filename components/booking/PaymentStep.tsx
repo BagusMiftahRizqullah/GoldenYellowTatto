@@ -71,23 +71,23 @@ export default function PaymentStep({
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6 w-full max-w-2xl mx-auto">
+    <div className="space-y-4 sm:space-y-6 md:space-y-8 w-full max-w-2xl mx-auto px-0 sm:px-0 md:px-4">
       {/* Header */}
-      <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
+      <div className="flex items-center gap-2 sm:gap-3 md:gap-4 mb-2 sm:mb-4 md:mb-6">
         <div className="h-px flex-1 bg-[#ba8426]/15" />
-        <h3 className="text-[10px] sm:text-xs font-extrabold text-[#1a1512] uppercase tracking-[0.15em] sm:tracking-[0.2em] font-sans whitespace-nowrap">
+        <h3 className="text-[10px] sm:text-xs md:text-sm lg:text-base font-extrabold text-[#1a1512] uppercase tracking-[0.15em] sm:tracking-[0.2em] md:tracking-[0.25em] font-sans whitespace-nowrap">
           Deposit Payment
         </h3>
         <div className="h-px flex-1 bg-[#ba8426]/15" />
       </div>
 
       {/* Deposit Info */}
-      <div className="bg-[#ba8426]/5 border border-[#ba8426]/20 p-4 sm:p-6 space-y-3 sm:space-y-4">
-        <div className="flex items-start gap-2 sm:gap-3">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#ba8426] rounded-full flex items-center justify-center text-white flex-shrink-0">
+      <div className="bg-[#ba8426]/5 border border-[#ba8426]/20 p-3 sm:p-5 md:p-6 lg:p-8 space-y-3 sm:space-y-4 md:space-y-5">
+        <div className="flex items-start gap-2 sm:gap-3 md:gap-4">
+          <div className="w-7 h-7 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-[#ba8426] rounded-full flex items-center justify-center text-white flex-shrink-0">
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="w-4 h-4 sm:w-5 sm:h-5"
+              className="w-3.5 h-3.5 sm:w-5 sm:h-5 md:w-6 md:h-6"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -100,8 +100,8 @@ export default function PaymentStep({
               />
             </svg>
           </div>
-          <div className="text-xs sm:text-sm text-[#1a1512]/70 space-y-1.5 sm:space-y-2 min-w-0 flex-1">
-            <p className="font-bold text-[#1a1512] text-sm sm:text-base">
+          <div className="text-[11px] sm:text-sm md:text-base text-[#1a1512]/70 space-y-1.5 sm:space-y-2 md:space-y-3 min-w-0 flex-1">
+            <p className="font-bold text-[#1a1512] text-sm sm:text-base md:text-lg lg:text-xl">
               Deposit {formatRupiah(depositAmount)}
             </p>
             <p className="leading-relaxed">
@@ -110,31 +110,33 @@ export default function PaymentStep({
             </p>
 
             {paymentMethods.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 md:gap-4">
                 {paymentMethods.map((pm) => (
                   <div
                     key={pm.id}
-                    className="bg-white p-2.5 sm:p-3 border border-[#ba8426]/10"
+                    className="bg-white p-2 sm:p-3 md:p-4 border border-[#ba8426]/10 rounded-sm hover:border-[#ba8426]/30 transition-colors"
                   >
-                    <p className="font-medium text-[#ba8426] text-xs sm:text-sm">{pm.bank}</p>
-                    <p className="text-sm sm:text-base font-bold text-[#1a1512] break-all">
+                    <p className="font-semibold text-[#ba8426] text-[11px] sm:text-sm md:text-base">
+                      {pm.bank}
+                    </p>
+                    <p className="text-sm sm:text-base md:text-lg font-bold text-[#1a1512] break-all mt-0.5">
                       {pm.accountNumber}
                     </p>
-                    <p className="text-[10px] sm:text-xs text-[#1a1512]/50">
+                    <p className="text-[10px] sm:text-xs md:text-sm text-[#1a1512]/50 mt-0.5">
                       a.n. {pm.accountName}
                     </p>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="bg-white p-2.5 sm:p-3 border border-[#ba8426]/10">
-                <p className="font-medium text-xs sm:text-sm">Bank BCA</p>
-                <p className="text-base sm:text-lg font-bold text-[#1a1512]">123 456 7890</p>
-                <p className="text-[10px] sm:text-xs text-[#1a1512]/50">a.n. Golden Yellow Tattoo</p>
+              <div className="bg-white p-2 sm:p-3 md:p-4 border border-[#ba8426]/10 rounded-sm">
+                <p className="font-semibold text-[11px] sm:text-sm md:text-base">Bank BCA</p>
+                <p className="text-sm sm:text-lg md:text-xl font-bold text-[#1a1512]">123 456 7890</p>
+                <p className="text-[10px] sm:text-xs md:text-sm text-[#1a1512]/50">a.n. Golden Yellow Tattoo</p>
               </div>
             )}
 
-            <p className="text-[9px] sm:text-[10px] text-[#1a1512]/40 italic mt-1 sm:mt-2 leading-relaxed">
+            <p className="text-[8px] sm:text-[10px] md:text-xs text-[#1a1512]/40 italic mt-1 sm:mt-2 md:mt-3 leading-relaxed">
               * Deposit akan dikembalikan jika pihak studio yang membatalkan.
             </p>
           </div>
@@ -143,15 +145,15 @@ export default function PaymentStep({
 
       {/* Upload Bukti Transfer */}
       <div>
-        <label className="block text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.12em] sm:tracking-[0.15em] text-[#A89F91] mb-1.5 sm:mb-2 font-sans">
+        <label className="block text-[10px] sm:text-[11px] md:text-xs font-extrabold uppercase tracking-[0.12em] sm:tracking-[0.15em] md:tracking-[0.18em] text-[#A89F91] mb-1.5 sm:mb-2 md:mb-3 font-sans">
           Upload Bukti Transfer Deposit *
         </label>
         <div
           onClick={() => fileRef.current?.click()}
-          className={`relative border-2 border-dashed p-4 sm:p-6 text-center cursor-pointer transition-colors ${
+          className={`relative border-2 border-dashed rounded-sm p-4 sm:p-6 md:p-8 lg:p-10 text-center cursor-pointer transition-all duration-200 ${
             preview
-              ? "border-[#ba8426] bg-[#ba8426]/[0.02]"
-              : "border-[#ba8426]/20 bg-[#ba8426]/[0.02] hover:border-[#ba8426]/50"
+              ? "border-[#ba8426] bg-[#ba8426]/[0.03]"
+              : "border-[#ba8426]/20 bg-[#ba8426]/[0.02] hover:border-[#ba8426]/50 hover:bg-[#ba8426]/[0.04]"
           }`}
         >
           <input
@@ -162,21 +164,21 @@ export default function PaymentStep({
             className="hidden"
           />
           {preview ? (
-            <div className="space-y-2">
+            <div className="space-y-2 md:space-y-3">
               <img
                 src={preview}
                 alt="Transfer Proof"
-                className="max-h-32 sm:max-h-40 mx-auto object-contain rounded w-full"
+                className="max-h-28 sm:max-h-40 md:max-h-52 lg:max-h-64 mx-auto object-contain rounded w-full"
               />
-              <p className="text-[10px] text-[#A89F91] font-sans">
+              <p className="text-[10px] sm:text-xs md:text-sm text-[#A89F91] font-sans">
                 Klik untuk mengganti gambar
               </p>
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-1.5 sm:gap-2">
+            <div className="flex flex-col items-center gap-1.5 sm:gap-2 md:gap-3">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                className="w-6 h-6 sm:w-8 sm:h-8 text-[#ba8426]/40"
+                className="w-5 h-5 sm:w-8 sm:h-8 md:w-10 md:h-10 text-[#ba8426]/40"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -188,10 +190,10 @@ export default function PaymentStep({
                   d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
                 />
               </svg>
-              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] sm:tracking-[0.15em] text-[#A89F91] font-sans">
+              <span className="text-[10px] sm:text-[11px] md:text-sm font-bold uppercase tracking-[0.12em] sm:tracking-[0.15em] md:tracking-[0.18em] text-[#A89F91] font-sans">
                 Upload bukti transfer
               </span>
-              <span className="text-[9px] sm:text-[10px] text-[#A89F91]/50 font-sans">
+              <span className="text-[9px] sm:text-[10px] md:text-xs text-[#A89F91]/50 font-sans">
                 JPG, PNG, WebP (Max 10MB)
               </span>
             </div>
