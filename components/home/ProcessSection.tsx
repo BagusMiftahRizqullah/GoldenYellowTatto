@@ -1,36 +1,58 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 
+interface Step { num: string; title: string; desc: string; }
+
 export default function ProcessSection() {
   const [progress, setProgress] = useState(0);
+  const [steps, setSteps] = useState<Step[]>([
+    { num: "01", title: "Consultation", desc: "We listen, sketch,\nand understand\nyour ideas." },
+    { num: "02", title: "Design", desc: "We create a custom\ndesign, tailored\nexclusively for you." },
+    { num: "03", title: "Appointment", desc: "We prepare everything\nfor your best\nexperience." },
+    { num: "04", title: "Tattoo Session", desc: "Detailed craftsmanship,\nhygiene standard,\nand focus." },
+    { num: "05", title: "Aftercare", desc: "We guide you through\nthe healing process\nand beyond." }
+  ]);
+  const [titleLine1, setTitleLine1] = useState("The");
+  const [titleLine2, setTitleLine2] = useState("PROCESS");
+  const [titleColor, setTitleColor] = useState("#1A1A1A");
+  const [titleFont, setTitleFont] = useState("font-serif");
 
   useEffect(() => {
-    // Animate the progress bar continuously
-    const duration = 12000; // 12 seconds for full bar
-    const intervalTime = 50; // Update every 50ms
-    const step = (100 / (duration / intervalTime));
+    fetch("/api/admin/landing-page/process")
+      .then((r) => r.json())
+      .then((j) => {
+        if (j.steps && j.steps.length) setSteps(j.steps);
+        if (j.titleLine1) setTitleLine1(j.titleLine1);
+        if (j.titleLine2) setTitleLine2(j.titleLine2);
+        if (j.titleColor) setTitleColor(j.titleColor);
+        if (j.titleFont) setTitleFont(j.titleFont);
+      })
+      .catch(() => {});
+  }, []);
 
+  useEffect(() => {
+    const duration = 12000;
+    const intervalTime = 50;
+    const step = (100 / (duration / intervalTime));
     const interval = setInterval(() => {
       setProgress((prev) => {
-        // Hold at 100% for a brief moment before resetting
         if (prev >= 110) return 0;
         return prev + step;
       });
     }, intervalTime);
-    
     return () => clearInterval(interval);
   }, []);
 
   const getIcon = (index: number) => {
     switch(index) {
-      case 0: // Consultation (Chat bubbles)
+      case 0:
         return (
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4c0-1.1.9-2 2-2h8a2 2 0 0 1 2 2v5Z" />
             <path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1" />
           </svg>
         );
-      case 1: // Design (Pen tool)
+      case 1:
         return (
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 19l7-7 3 3-7 7-3-3z" />
@@ -39,7 +61,7 @@ export default function ProcessSection() {
             <circle cx="11" cy="11" r="2" />
           </svg>
         );
-      case 2: // Appointment (Calendar)
+      case 2:
         return (
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
@@ -54,7 +76,7 @@ export default function ProcessSection() {
             <path d="M16 18h.01" />
           </svg>
         );
-      case 3: // Tattoo Session (Tattoo Machine)
+      case 3:
         return (
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
@@ -63,7 +85,7 @@ export default function ProcessSection() {
             <path d="M8 15h8" />
           </svg>
         );
-      case 4: // Aftercare (Heart/Shield)
+      case 4:
         return (
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -79,14 +101,12 @@ export default function ProcessSection() {
   return (
     <section id="process" className="py-12 bg-[#ede8e1]">
       <div className="container mx-auto px-4 lg:px-12">
-        <h2 className="text-[2rem] font-serif text-[#1A1A1A] leading-none mb-16">
-          <span className="italic block mb-1">The</span>
-          <span className="tracking-wide">PROCESS</span>
+        <h2 className="text-[2rem] font-serif leading-none mb-16" style={{ color: titleColor, fontFamily: titleFont === 'font-serif' ? 'serif' : 'sans-serif' }}>
+          <span className="italic block mb-1">{titleLine1}</span>
+          <span className="tracking-wide">{titleLine2}</span>
         </h2>
         
-        {/* Progress Bar Container */}
         <div className="relative mb-16">
-          {/* Horizontal Line (Desktop) */}
           <div className="hidden md:block absolute top-[30px] left-[10%] right-[10%] h-[1px] bg-gray-300"></div>
           <div 
             className="hidden md:block absolute top-[30px] left-[10%] h-[1px] bg-[#1A1A1A] transition-all duration-75 ease-linear"
@@ -94,21 +114,12 @@ export default function ProcessSection() {
           ></div>
 
           <div className="flex flex-col md:flex-row justify-between items-start gap-8 md:gap-4 relative">
-            {[
-              { num: "01", title: "Consultation", desc: "We listen, sketch,\nand understand\nyour ideas." },
-              { num: "02", title: "Design", desc: "We create a custom\ndesign, tailored\nexclusively for you." },
-              { num: "03", title: "Appointment", desc: "We prepare everything\nfor your best\nexperience." },
-              { num: "04", title: "Tattoo Session", desc: "Detailed craftsmanship,\nhygiene standard,\nand focus." },
-              { num: "05", title: "Aftercare", desc: "We guide you through\nthe healing process\nand beyond." }
-            ].map((step, i) => {
-              // Calculate exact trigger points for each step (0, 25, 50, 75, 100)
+            {steps.map((step, i) => {
               const triggerPoint = i * 25;
               
               return (
                 <div key={i} className="flex flex-row md:flex-col items-start md:items-center text-left md:text-center relative z-10 w-full md:w-1/5 group">
-                  
-                  {/* Vertical Line Segment (Mobile) */}
-                  {i < 4 && (
+                  {i < steps.length - 1 && (
                     <div className="md:hidden absolute top-[30px] bottom-[-62px] left-[29.5px] w-[1px] -z-10">
                       <div className="absolute inset-0 bg-gray-300"></div>
                       <div 
@@ -118,13 +129,8 @@ export default function ProcessSection() {
                     </div>
                   )}
 
-                  {/* Custom SVG Icon per step */}
                   <div className="shrink-0 mb-0 md:mb-6 bg-[#ede8e1] relative flex items-center justify-center w-[60px] h-[60px] z-10">
-                    
-                    {/* Default static gray circle */}
                     <div className="absolute inset-0 rounded-full border border-gray-300"></div>
-                    
-                    {/* Animated SVG Circle Draw */}
                     <svg 
                       className="absolute inset-0 w-full h-full -rotate-90" 
                       viewBox="0 0 60 60"
@@ -136,13 +142,12 @@ export default function ProcessSection() {
                         fill="none" 
                         stroke="#1A1A1A" 
                         strokeWidth="1.5"
-                        strokeDasharray="186" // circumference = 2 * PI * 29.5 ≈ 186
+                        strokeDasharray="186"
                         strokeDashoffset={progress >= triggerPoint ? "0" : "186"}
                         className="transition-all duration-[1000ms] ease-out bg-[#ede8e1]"
                       />
                     </svg>
 
-                    {/* Icon */}
                     <div className={`transition-colors duration-500 relative z-10 ${progress >= triggerPoint ? 'text-[#1A1A1A]' : 'text-gray-400'}`}>
                       {getIcon(i)}
                     </div>

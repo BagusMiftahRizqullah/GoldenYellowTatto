@@ -38,7 +38,7 @@ export default function PortfolioSectionEditor() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/landing-page/page_portfolio");
+      const res = await fetch("/api/admin/landing-page/portfolio");
       const json = await res.json();
       setData(json);
     } catch {
@@ -52,7 +52,7 @@ export default function PortfolioSectionEditor() {
     setSaving(true);
     setMessage(null);
     try {
-      const res = await fetch("/api/admin/landing-page/page_portfolio", {
+      const res = await fetch("/api/admin/landing-page/portfolio", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),

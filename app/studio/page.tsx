@@ -1,181 +1,173 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { toPublicProxyUrl } from '@/lib/media-utils';
+
+// ────────────────────────────────────────────────────────────────
+// Helper — resolve URL gambar untuk MinIO proxy publik
+// ────────────────────────────────────────────────────────────────
+function resolveImageSrc(url: string): string {
+  const proxyUrl = toPublicProxyUrl(url);
+  return proxyUrl ?? url;
+}
 
 // ────────────────────────────────────────────────────────────────
 // Types
 // ────────────────────────────────────────────────────────────────
 interface GalleryImage {
+  id: string;
   src: string;
   alt: string;
-  width: number;
-  height: number;
   aspectClass: string;
 }
 
-interface FeatureCard {
-  icon: React.ReactNode;
+interface FeatureItem {
+  icon: string;
   title: string;
   description: string;
 }
 
-// ────────────────────────────────────────────────────────────────
-// Data
-// ────────────────────────────────────────────────────────────────
-const galleryImages: GalleryImage[] = [
-  {
-    src: '/about-us.webp',
-    alt: 'Reception area — warm welcome at Golden Yellow Tattoo',
-    width: 800,
-    height: 600,
-    aspectClass: 'aspect-[4/3]',
-  },
-  {
-    src: '/about-us.webp',
-    alt: 'Private tattoo room with premium equipment',
-    width: 600,
-    height: 800,
-    aspectClass: 'aspect-[3/4]',
-  },
-  {
-    src: '/about-us.webp',
-    alt: 'Comfortable waiting lounge with curated art books',
-    width: 800,
-    height: 500,
-    aspectClass: 'aspect-[8/5]',
-  },
-  {
-    src: '/about-us.webp',
-    alt: 'Artwork wall showcasing custom designs',
-    width: 600,
-    height: 600,
-    aspectClass: 'aspect-square',
-  },
-  {
-    src: '/about-us.webp',
-    alt: 'Clean, organized tattoo workspace',
-    width: 800,
-    height: 600,
-    aspectClass: 'aspect-[4/3]',
-  },
-  {
-    src: '/about-us.webp',
-    alt: 'Sterilization station with Class S autoclave',
-    width: 600,
-    height: 800,
-    aspectClass: 'aspect-[3/4]',
-  },
-  {
-    src: '/about-us.webp',
-    alt: 'Professional consultation area',
-    width: 800,
-    height: 500,
-    aspectClass: 'aspect-[8/5]',
-  },
-  {
-    src: '/about-us.webp',
-    alt: 'Ambient studio lighting and atmosphere',
-    width: 600,
-    height: 600,
-    aspectClass: 'aspect-square',
-  },
-];
+interface EnvironmentItem {
+  label: string;
+  description: string;
+}
 
-const featureCards: FeatureCard[] = [
-  {
-    icon: (
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1"
-        />
-      </svg>
-    ),
-    title: 'Private Tattoo Rooms',
-    description:
-      'Individual, sound-insulated suites designed for absolute privacy so you can relax completely during your session.',
-  },
-  {
-    icon: (
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-        />
-      </svg>
-    ),
-    title: 'Certified Hygiene Standards',
-    description:
-      'Hospital-grade autoclave sterilization, single-use sealed needle cartridges, and strict sanitization between every client.',
-  },
-  {
-    icon: (
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M13 10V3L4 14h7v7l9-11h-7z"
-        />
-      </svg>
-    ),
-    title: 'Premium Equipment',
-    description:
-      'Top-tier rotary and coil machines, organic vegan ink selections, and ergonomic chairs engineered for long sessions.',
-  },
-  {
-    icon: (
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-        />
-      </svg>
-    ),
-    title: 'Comfortable Lounge',
-    description:
-      'A curated lounge with art books, premium refreshments, and a calming ambiance so your guests feel right at home.',
-  },
-  {
-    icon: (
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-        />
-      </svg>
-    ),
-    title: 'Professional Consultation',
-    description:
-      'In-depth design consultation where we discuss your vision, placement, sizing, and reference imagery in detail.',
-  },
-  {
-    icon: (
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-        />
-      </svg>
-    ),
-    title: 'Custom Tattoo Design',
-    description:
-      'Every piece is drawn from scratch by your artist. No templates, no repeats — only original artwork made for you.',
-  },
-];
+interface StudioPageData {
+  // Hero
+  heroLabel: string;
+  heroLabelColor: string;
+  heroLabelFont: string;
+  heroHeadingLine1: string;
+  heroHeadingLine2: string;
+  heroHeadingColor: string;
+  heroHeadingFont: string;
+  heroDescription: string;
+  heroDescriptionColor: string;
+  heroDescriptionFont: string;
+  heroImageUrl: string;
+  // Story
+  storyLabel: string;
+  storyTitle: string;
+  storyTitleColor: string;
+  storyTitleFont: string;
+  storyParagraph1: string;
+  storyParagraph2: string;
+  storyParagraph3: string;
+  storyTextColor: string;
+  storyTextFont: string;
+  storyImageUrl: string;
+  // Gallery
+  galleryLabel: string;
+  galleryTitle: string;
+  galleryTitleColor: string;
+  galleryTitleFont: string;
+  galleryDescription: string;
+  galleryDescriptionColor: string;
+  galleryDescriptionFont: string;
+  galleryImages: GalleryImage[];
+  // Experience
+  experienceLabel: string;
+  experienceTitle: string;
+  experienceTitleColor: string;
+  experienceTitleFont: string;
+  features: FeatureItem[];
+  // Environment
+  environmentLabel: string;
+  environmentTitle: string;
+  environmentTitleColor: string;
+  environmentTitleFont: string;
+  environmentImageUrl: string;
+  environmentItems: EnvironmentItem[];
+  // Visit
+  visitLabel: string;
+  visitTitle: string;
+  visitTitleColor: string;
+  visitTitleFont: string;
+  addressLine1: string;
+  addressLine2: string;
+  addressLine3: string;
+  addressLine4: string;
+  hoursDays: string;
+  hoursTime: string;
+  phone: string;
+  email: string;
+  googleMapsEmbedUrl: string;
+  ctaButtonText: string;
+  ctaButtonLink: string;
+}
+
+// ────────────────────────────────────────────────────────────────
+// Icon mapping
+// ────────────────────────────────────────────────────────────────
+const ICON_SVG_MAP: Record<string, React.ReactNode> = {
+  home: (
+    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.5}
+        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1"
+      />
+    </svg>
+  ),
+  shield: (
+    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.5}
+        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+      />
+    </svg>
+  ),
+  zap: (
+    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.5}
+        d="M13 10V3L4 14h7v7l9-11h-7z"
+      />
+    </svg>
+  ),
+  moon: (
+    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.5}
+        d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+      />
+    </svg>
+  ),
+  'message-circle': (
+    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.5}
+        d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+      />
+    </svg>
+  ),
+  edit: (
+    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.5}
+        d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+      />
+    </svg>
+  ),
+};
+
+function getFeatureIcon(iconName: string): React.ReactNode {
+  return ICON_SVG_MAP[iconName] || ICON_SVG_MAP['home'];
+}
 
 // ────────────────────────────────────────────────────────────────
 // Sub-components
@@ -246,7 +238,7 @@ function Lightbox({
         onClick={(e) => e.stopPropagation()}
       >
         <Image
-          src={image.src}
+          src={resolveImageSrc(image.src)}
           alt={image.alt}
           width={1200}
           height={900}
@@ -261,39 +253,67 @@ function Lightbox({
   );
 }
 
+function LoadingSkeleton() {
+  return (
+    <main className="min-h-screen bg-[#f4efed] overflow-x-hidden">
+      <section className="relative h-screen min-h-[600px] max-h-[900px] flex items-center justify-center bg-[#0f0b0a]">
+        <div className="text-[#F5EFE6]/40 text-lg font-serif animate-pulse">Loading...</div>
+      </section>
+    </main>
+  );
+}
+
 // ────────────────────────────────────────────────────────────────
 // Animation Variants
 // ────────────────────────────────────────────────────────────────
 const fadeUpVariant = {
-    hidden: { opacity: 0, y: 32 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] as const },
-    },
-  };
-  
-  const staggerContainer = {
-    hidden: {},
-    visible: {
-      transition: { staggerChildren: 0.12 },
-    },
-  };
-  
-  const cardVariant = {
-    hidden: { opacity: 0, y: 24 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5, ease: 'easeOut' as const },
-    },
-  };
+  hidden: { opacity: 0, y: 32 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] as const },
+  },
+};
+
+const staggerContainer = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.12 },
+  },
+};
+
+const cardVariant = {
+  hidden: { opacity: 0, y: 24 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: 'easeOut' as const },
+  },
+};
 
 // ────────────────────────────────────────────────────────────────
 // Main Page Component
 // ────────────────────────────────────────────────────────────────
 export default function StudioPage() {
+  const [data, setData] = useState<StudioPageData | null>(null);
+  const [loading, setLoading] = useState(true);
   const [lightboxImage, setLightboxImage] = useState<GalleryImage | null>(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await fetch('/api/admin/landing-page/page_studio');
+        if (!res.ok) throw new Error('Failed to fetch');
+        const json = await res.json();
+        setData(json);
+      } catch (err) {
+        console.error('Failed to load studio page data:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   const openLightbox = useCallback((image: GalleryImage) => {
     setLightboxImage(image);
@@ -305,15 +325,48 @@ export default function StudioPage() {
     document.body.style.overflow = '';
   }, []);
 
+  // Derive hero heading parts from storyTitle (e.g., "Crafted for Artistry, Built for Comfort")
+  const heroHeadingParts = useMemo(() => {
+    const title = data?.storyTitle || '';
+    const commaIdx = title.indexOf(',');
+    if (commaIdx > 0) {
+      return {
+        part1: title.slice(0, commaIdx).trim(),
+        part2: title.slice(commaIdx + 1).trim(),
+      };
+    }
+    return { part1: title, part2: '' };
+  }, [data?.storyTitle]);
+
+  // Derive experience title parts from experienceTitle (e.g., "What Makes Us Different")
+  const experienceTitleParts = useMemo(() => {
+    const title = data?.experienceTitle || '';
+    const lastSpaceIdx = title.lastIndexOf(' ');
+    if (lastSpaceIdx > 0) {
+      return {
+        prefix: title.slice(0, lastSpaceIdx + 1),
+        italic: title.slice(lastSpaceIdx + 1),
+      };
+    }
+    return { prefix: '', italic: title };
+  }, [data?.experienceTitle]);
+
+  if (loading) {
+    return <LoadingSkeleton />;
+  }
+
+  if (!data) {
+    return <LoadingSkeleton />;
+  }
+
   return (
     <main className="min-h-screen bg-[#f4efed] overflow-x-hidden">
       {/* ================================================================ */}
       {/* 1. HERO                                                          */}
       {/* ================================================================ */}
       <section className="relative h-screen min-h-[600px] max-h-[900px] flex items-center justify-center bg-[#0f0b0a] overflow-hidden">
-        {/* Background Image */}
         <Image
-          src="/hero-bg.webp"
+          src={resolveImageSrc(data.heroImageUrl)}
           alt="Golden Yellow Tattoo Studio interior"
           fill
           className="object-cover opacity-50 scale-105"
@@ -321,14 +374,10 @@ export default function StudioPage() {
           sizes="100vw"
         />
 
-        {/* Warm overlay gradients */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#0f0b0a]/70 via-[#0f0b0a]/40 to-[#0f0b0a]/80" />
         <div className="absolute inset-0 bg-gradient-to-tr from-[#ba8426]/10 via-transparent to-transparent" />
-
-        {/* Subtle gold radial glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#ba8426]/[0.06] rounded-full blur-3xl pointer-events-none" />
 
-        {/* Content */}
         <motion.div
           initial="hidden"
           animate="visible"
@@ -338,31 +387,31 @@ export default function StudioPage() {
           <motion.p
             variants={fadeUpVariant}
             className="text-[10px] md:text-[11px] font-extrabold tracking-[0.3em] uppercase text-[#ba8426]/80 mb-6 font-sans"
+            style={{ color: data.heroLabelColor }}
           >
-            Welcome to Our Sanctuary
+            {data.heroLabel}
           </motion.p>
 
           <motion.h1
             variants={fadeUpVariant}
-            className="text-[3.2rem] sm:text-[4rem] md:text-[5.5rem] lg:text-[6.5rem] font-serif font-bold text-[#F5EFE6] leading-[0.9] tracking-tight"
+            className="text-[3.2rem] sm:text-[4rem] md:text-[5.5rem] lg:text-[6.5rem] font-serif font-bold leading-[0.9] tracking-tight"
+            style={{ color: data.heroHeadingColor }}
           >
-            Our{' '}
+            {data.heroHeadingLine1}{' '}
             <span className="italic font-normal text-[#ba8426]">
-              Studio
+              {data.heroHeadingLine2}
             </span>
           </motion.h1>
 
           <motion.p
             variants={fadeUpVariant}
-            className="text-sm md:text-base font-serif italic text-[#F5EFE6]/60 mt-8 max-w-xl mx-auto leading-relaxed"
+            className="text-sm md:text-base font-serif italic mt-8 max-w-xl mx-auto leading-relaxed"
+            style={{ color: `${data.heroDescriptionColor}99` }}
           >
-            A private atelier where craftsmanship meets comfort — designed for
-            those who seek more than just a tattoo, but an experience worthy of
-            the art they carry.
+            {data.heroDescription}
           </motion.p>
         </motion.div>
 
-        {/* Gradient transition to next section */}
         <div className="absolute bottom-0 inset-x-0 h-40 bg-gradient-to-t from-[#f4efed] to-transparent pointer-events-none" />
       </section>
 
@@ -370,7 +419,6 @@ export default function StudioPage() {
       {/* 2. STUDIO STORY                                                   */}
       {/* ================================================================ */}
       <section className="relative py-20 md:py-32 bg-[#f4efed] overflow-hidden">
-        {/* Paper texture simulation (CSS grain) */}
         <div
           className="absolute inset-0 opacity-[0.03] pointer-events-none"
           style={{
@@ -383,7 +431,6 @@ export default function StudioPage() {
 
         <div className="container mx-auto px-4 lg:px-12 relative z-10">
           <div className="flex flex-col lg:flex-row items-center gap-16 lg:gap-24">
-            {/* Left — Image */}
             <motion.div
               initial={{ opacity: 0, x: -40 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -393,18 +440,16 @@ export default function StudioPage() {
             >
               <div className="relative aspect-[4/5] overflow-hidden rounded-sm border border-[#C4BCB3]/20 shadow-2xl shadow-[#1a1512]/10">
                 <Image
-                  src="/about-us.webp"
+                  src={resolveImageSrc(data.storyImageUrl)}
                   alt="Golden Yellow Tattoo studio interior — warm, premium atmosphere"
                   fill
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 50vw"
                 />
-                {/* Warm overlay */}
                 <div className="absolute inset-0 bg-gradient-to-tr from-[#1a1512]/30 to-transparent" />
               </div>
             </motion.div>
 
-            {/* Right — Story */}
             <motion.div
               initial={{ opacity: 0, x: 40 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -412,40 +457,43 @@ export default function StudioPage() {
               transition={{ duration: 0.8, ease: 'easeOut', delay: 0.15 }}
               className="w-full lg:w-1/2"
             >
-              <SectionLabel>The Story</SectionLabel>
+              <SectionLabel>{data.storyLabel}</SectionLabel>
 
-              <h2 className="text-[1.8rem] md:text-[2.4rem] lg:text-[2.8rem] font-serif font-bold text-[#1a1512] leading-tight mb-6">
-                Crafted for{' '}
-                <span className="italic font-normal text-[#ba8426]">
-                  Artistry
-                </span>
-                , Built for{' '}
-                <span className="italic font-normal">Comfort</span>
+              <h2
+                className="text-[1.8rem] md:text-[2.4rem] lg:text-[2.8rem] font-serif font-bold leading-tight mb-6"
+                style={{ color: data.storyTitleColor }}
+              >
+                {heroHeadingParts.part1}{' '}
+                {heroHeadingParts.part2 && (
+                  <>
+                    <span className="italic font-normal text-[#ba8426]">
+                      {heroHeadingParts.part2}
+                    </span>
+                  </>
+                )}
               </h2>
 
               <GoldDivider />
 
-              <p className="text-sm md:text-base font-sans text-[#1a1512]/60 leading-relaxed mb-6">
-                Golden Yellow was born from a simple conviction: that getting a
-                tattoo should be as refined as the art itself. Founded in the
-                heart of Canggu, Bali, our studio was meticulously designed to
-                elevate every aspect of the tattoo experience — from the moment
-                you first reach out to the final look in the mirror.
+              <p
+                className="text-sm md:text-base font-sans leading-relaxed mb-6"
+                style={{ color: `${data.storyTextColor}99` }}
+              >
+                {data.storyParagraph1}
               </p>
 
-              <p className="text-sm md:text-base font-sans text-[#1a1512]/60 leading-relaxed mb-6">
-                Every surface, every light fixture, every piece of furniture was
-                chosen with intention. Our private rooms are bathed in natural
-                daylight, equipped with premium ergonomic chairs, and
-                soundproofed so you can disappear into your own world — or chat
-                freely with your artist.
+              <p
+                className="text-sm md:text-base font-sans leading-relaxed mb-6"
+                style={{ color: `${data.storyTextColor}99` }}
+              >
+                {data.storyParagraph2}
               </p>
 
-              <p className="text-sm md:text-base font-sans text-[#1a1512]/60 leading-relaxed">
-                Hygiene is not an afterthought; it's the foundation.
-                Hospital-grade sterilization, single-use consumables, HEPA air
-                filtration — we meet standards that exceed international
-                regulations. Because your safety is the baseline, not a luxury.
+              <p
+                className="text-sm md:text-base font-sans leading-relaxed"
+                style={{ color: `${data.storyTextColor}99` }}
+              >
+                {data.storyParagraph3}
               </p>
             </motion.div>
           </div>
@@ -465,25 +513,24 @@ export default function StudioPage() {
             className="text-center mb-16 md:mb-20"
           >
             <motion.div variants={fadeUpVariant}>
-              <SectionLabel>Gallery</SectionLabel>
+              <SectionLabel>{data.galleryLabel}</SectionLabel>
             </motion.div>
             <motion.h2
               variants={fadeUpVariant}
-              className="text-[1.6rem] md:text-[2.2rem] lg:text-[2.6rem] font-serif font-bold text-[#F5EFE6]"
+              className="text-[1.6rem] md:text-[2.2rem] lg:text-[2.6rem] font-serif font-bold"
+              style={{ color: data.galleryTitleColor }}
             >
-              Inside the{' '}
-              <span className="italic font-normal text-[#ba8426]">Space</span>
+              {data.galleryTitle}
             </motion.h2>
             <motion.p
               variants={fadeUpVariant}
-              className="text-sm font-sans text-[#F5EFE6]/40 mt-4 max-w-lg mx-auto"
+              className="text-sm font-sans mt-4 max-w-lg mx-auto"
+              style={{ color: `${data.galleryDescriptionColor}66` }}
             >
-              Take a virtual walk through our studio — every corner was designed
-              with intention.
+              {data.galleryDescription}
             </motion.p>
           </motion.div>
 
-          {/* Masonry-style grid */}
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -491,37 +538,32 @@ export default function StudioPage() {
             variants={staggerContainer}
             className="columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4"
           >
-            {galleryImages.map((image, i) => (
+            {(data.galleryImages || []).map((image) => (
               <motion.div
-                key={i}
+                key={image.id}
                 variants={cardVariant}
                 className={`${image.aspectClass} relative overflow-hidden rounded-sm cursor-pointer group break-inside-avoid`}
                 onClick={() => openLightbox(image)}
               >
                 <Image
-                  src={image.src}
+                  src={resolveImageSrc(image.src)}
                   alt={image.alt}
-                  width={image.width}
-                  height={image.height}
+                  width={800}
+                  height={600}
                   className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 />
-
-                {/* Hover overlay */}
                 <div className="absolute inset-0 bg-[#0f0b0a]/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
                   <p className="text-white/90 text-[11px] font-sans font-medium leading-snug">
                     {image.alt}
                   </p>
                 </div>
-
-                {/* Gold border on hover */}
                 <div className="absolute inset-2 border border-[#ba8426]/0 group-hover:border-[#ba8426]/40 transition-colors duration-500 pointer-events-none" />
               </motion.div>
             ))}
           </motion.div>
         </div>
 
-        {/* Lightbox */}
         {lightboxImage && (
           <Lightbox image={lightboxImage} onClose={closeLightbox} />
         )}
@@ -531,7 +573,6 @@ export default function StudioPage() {
       {/* 4. EXPERIENCE — Feature Cards                                     */}
       {/* ================================================================ */}
       <section className="py-20 md:py-28 bg-[#f4efed] relative overflow-hidden">
-        {/* Subtle decorative background */}
         <div className="absolute top-0 left-0 w-[400px] h-[400px] bg-[#ba8426]/[0.03] rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
         <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-[#1a1512]/[0.02] rounded-full blur-3xl translate-x-1/2 translate-y-1/2 pointer-events-none" />
 
@@ -544,18 +585,22 @@ export default function StudioPage() {
             className="text-center mb-16 md:mb-20"
           >
             <motion.div variants={fadeUpVariant}>
-              <SectionLabel>Experience</SectionLabel>
+              <SectionLabel>{data.experienceLabel}</SectionLabel>
             </motion.div>
             <motion.h2
               variants={fadeUpVariant}
-              className="text-[1.6rem] md:text-[2.2rem] lg:text-[2.6rem] font-serif font-bold text-[#1a1512]"
+              className="text-[1.6rem] md:text-[2.2rem] lg:text-[2.6rem] font-serif font-bold"
+              style={{ color: data.experienceTitleColor }}
             >
-              What Makes Us{' '}
-              <span className="italic font-normal text-[#ba8426]">Different</span>
+              {experienceTitleParts.prefix}
+              {experienceTitleParts.italic && (
+                <span className="italic font-normal text-[#ba8426]">
+                  {experienceTitleParts.italic}
+                </span>
+              )}
             </motion.h2>
           </motion.div>
 
-          {/* Feature Grid */}
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -563,14 +608,14 @@ export default function StudioPage() {
             variants={staggerContainer}
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[#C4BCB3]/20"
           >
-            {featureCards.map((card, i) => (
+            {(data.features || []).map((card, i) => (
               <motion.div
                 key={i}
                 variants={cardVariant}
                 className="group bg-[#f4efed] p-8 md:p-10 transition-colors duration-500 hover:bg-[#faf7f3]"
               >
                 <div className="inline-flex items-center justify-center w-12 h-12 border border-[#ba8426]/30 text-[#ba8426]/50 group-hover:text-[#ba8426] group-hover:border-[#ba8426]/60 group-hover:bg-[#ba8426]/5 transition-all duration-500 mb-5">
-                  {card.icon}
+                  {getFeatureIcon(card.icon)}
                 </div>
                 <h3 className="text-[11px] md:text-[12px] font-extrabold tracking-[0.15em] uppercase text-[#1a1512] mb-3 font-sans">
                   {card.title}
@@ -590,7 +635,6 @@ export default function StudioPage() {
       <section className="py-20 md:py-28 bg-[#0f0b0a] overflow-hidden">
         <div className="container mx-auto px-4 lg:px-12">
           <div className="flex flex-col lg:flex-row items-center gap-16 lg:gap-24">
-            {/* Left — Text */}
             <motion.div
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -598,44 +642,17 @@ export default function StudioPage() {
               transition={{ duration: 0.7, ease: 'easeOut' }}
               className="w-full lg:w-1/2"
             >
-              <SectionLabel>Environment</SectionLabel>
+              <SectionLabel>{data.environmentLabel}</SectionLabel>
 
-              <h2 className="text-[1.6rem] md:text-[2rem] lg:text-[2.4rem] font-serif font-bold text-[#F5EFE6] leading-tight mb-8">
-                An atmosphere{' '}
-                <span className="italic font-normal text-[#ba8426]">
-                  designed
-                </span>{' '}
-                to calm the senses
+              <h2
+                className="text-[1.6rem] md:text-[2rem] lg:text-[2.4rem] font-serif font-bold leading-tight mb-8"
+                style={{ color: data.environmentTitleColor }}
+              >
+                {data.environmentTitle}
               </h2>
 
               <div className="space-y-6">
-                {[
-                  {
-                    label: 'Atmosphere',
-                    description:
-                      'Warm, dimmable lighting paired with curated ambient playlists creates a gallery-like serenity. The scent of sandalwood and bergamot drifts through each room.',
-                  },
-                  {
-                    label: 'Music',
-                    description:
-                      'Each private suite has its own speaker system. Choose your own playlist or let our curated selection set the mood — from lo-fi beats to classical.',
-                  },
-                  {
-                    label: 'Cleanliness',
-                    description:
-                      'We maintain a surgical-level clean environment. Every station is fully sanitized between sessions, with HEPA air purifiers running continuously.',
-                  },
-                  {
-                    label: 'Lighting',
-                    description:
-                        'Floor-to-ceiling windows bring in Bali\u2019s natural daylight. Adjustable task lighting ensures your artist has perfect visibility for every detail.',
-                  },
-                  {
-                    label: 'Comfort',
-                    description:
-                      'Ergonomic memory-foam beds, temperature-controlled rooms, and complimentary refreshments ensure you stay comfortable even during long sessions.',
-                  },
-                ].map((item, i) => (
+                {(data.environmentItems || []).map((item, i) => (
                   <div key={i} className="flex gap-4">
                     <span className="mt-0.5 flex-shrink-0 w-6 h-px bg-[#ba8426]/60 translate-y-2" />
                     <div>
@@ -651,7 +668,6 @@ export default function StudioPage() {
               </div>
             </motion.div>
 
-            {/* Right — Large Image */}
             <motion.div
               initial={{ opacity: 0, x: 60 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -661,7 +677,7 @@ export default function StudioPage() {
             >
               <div className="relative aspect-[4/5] overflow-hidden rounded-sm border border-[#F5EFE6]/10 shadow-2xl">
                 <Image
-                  src="/about-us.webp"
+                  src={resolveImageSrc(data.environmentImageUrl)}
                   alt="Soothing studio environment with warm ambient lighting"
                   fill
                   className="object-cover"
@@ -678,7 +694,6 @@ export default function StudioPage() {
       {/* 6. VISIT OUR STUDIO                                               */}
       {/* ================================================================ */}
       <section className="py-20 md:py-28 bg-[#f4efed] relative overflow-hidden">
-        {/* Decorative corner ornament */}
         <div className="absolute top-0 left-0 w-64 h-64 border-l border-t border-[#ba8426]/10 pointer-events-none" />
         <div className="absolute bottom-0 right-0 w-64 h-64 border-r border-b border-[#ba8426]/10 pointer-events-none" />
 
@@ -691,20 +706,18 @@ export default function StudioPage() {
             className="text-center mb-16 md:mb-20"
           >
             <motion.div variants={fadeUpVariant}>
-              <SectionLabel>Visit Us</SectionLabel>
+              <SectionLabel>{data.visitLabel}</SectionLabel>
             </motion.div>
             <motion.h2
               variants={fadeUpVariant}
-              className="text-[1.6rem] md:text-[2.2rem] lg:text-[2.6rem] font-serif font-bold text-[#1a1512]"
+              className="text-[1.6rem] md:text-[2.2rem] lg:text-[2.6rem] font-serif font-bold"
+              style={{ color: data.visitTitleColor }}
             >
-              Come{' '}
-              <span className="italic font-normal text-[#ba8426]">See</span> The
-              Difference
+              {data.visitTitle}
             </motion.h2>
           </motion.div>
 
           <div className="flex flex-col lg:flex-row gap-16 lg:gap-20">
-            {/* Left — Contact Info */}
             <motion.div
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -740,13 +753,13 @@ export default function StudioPage() {
                     Address
                   </h4>
                   <p className="text-[13px] font-sans text-[#1a1512]/60 leading-relaxed">
-                    Jl. Pantai Batu Bolong No. 88
+                    {data.addressLine1}
                     <br />
-                    Canggu, Kuta Utara
+                    {data.addressLine2}
                     <br />
-                    Badung, Bali 80361
+                    {data.addressLine3}
                     <br />
-                    Indonesia
+                    {data.addressLine4}
                   </p>
                 </div>
               </div>
@@ -773,10 +786,10 @@ export default function StudioPage() {
                     Opening Hours
                   </h4>
                   <p className="text-[13px] font-sans text-[#1a1512]/60 leading-relaxed">
-                    Monday — Sunday
+                    {data.hoursDays}
                     <br />
                     <span className="text-[#ba8426] font-semibold">
-                      10:00 AM — 08:00 PM
+                      {data.hoursTime}
                     </span>
                   </p>
                 </div>
@@ -805,17 +818,17 @@ export default function StudioPage() {
                   </h4>
                   <p className="text-[13px] font-sans text-[#1a1512]/60 leading-relaxed">
                     <a
-                      href="tel:+6282111445704"
+                      href={`tel:${data.phone}`}
                       className="hover:text-[#ba8426] transition-colors"
                     >
-                      +62 821-1144-5704
+                      {data.phone}
                     </a>
                     <br />
                     <a
-                      href="mailto:hello@goldenyellowtattoo.com"
+                      href={`mailto:${data.email}`}
                       className="hover:text-[#ba8426] transition-colors"
                     >
-                      hello@goldenyellowtattoo.com
+                      {data.email}
                     </a>
                   </p>
                 </div>
@@ -823,12 +836,11 @@ export default function StudioPage() {
 
               <GoldDivider />
 
-              {/* CTA Button */}
               <Link
-                href="/booking"
+                href={data.ctaButtonLink}
                 className="inline-flex items-center gap-3 bg-[#ba8426] hover:bg-[#D4AF37] text-white text-[11px] md:text-[12px] font-extrabold uppercase tracking-[0.2em] py-4 px-10 transition-colors font-sans"
               >
-                Book an Appointment
+                {data.ctaButtonText}
                 <svg
                   className="w-4 h-4"
                   fill="none"
@@ -845,7 +857,6 @@ export default function StudioPage() {
               </Link>
             </motion.div>
 
-            {/* Right — Google Maps Placeholder */}
             <motion.div
               initial={{ opacity: 0, x: 40 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -855,7 +866,7 @@ export default function StudioPage() {
             >
               <div className="relative aspect-[16/10] lg:aspect-[16/9] rounded-sm overflow-hidden border border-[#C4BCB3]/30 shadow-xl">
                 <iframe
-                  src="https://www.google.com/maps?q=Golden+Yellow+Tattoo+Seminyak+Bali&output=embed"
+                  src={data.googleMapsEmbedUrl}
                   width="100%"
                   height="100%"
                   className="w-full aspect-[16/10] lg:aspect-[4/3] min-h-[320px] border-0"

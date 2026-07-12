@@ -75,7 +75,7 @@ const pages: PageDef[] = [
     label: "Landing Page",
     path: "/",
     description: "Halaman utama website",
-    sections: ["hero", "about", "achievements", "process", "studio", "cta"],
+    sections: ["hero", "about", "achievements", "studio", "cta"],
   },
   {
     key: "about",
@@ -89,7 +89,7 @@ const pages: PageDef[] = [
     label: "Process Page",
     path: "/process",
     description: "Halaman proses tattoo",
-    sections: ["process", "cta"],
+      sections: ["process"],
   },
   {
     key: "studio",

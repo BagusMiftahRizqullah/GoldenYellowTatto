@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -23,6 +23,17 @@ interface BlogPost {
 interface CategoryItem {
   label: string;
   value: string;
+}
+
+interface BlogPageData {
+  title: string;
+  titleColor: string;
+  titleFont: string;
+  description: string;
+  descriptionColor: string;
+  descriptionFont: string;
+  primaryButtonText: string;
+  primaryButtonLink: string;
 }
 
 // ────────────────────────────────────────────────────────────────
@@ -237,6 +248,23 @@ function BlogCard({ post }: { post: BlogPost }) {
 // ────────────────────────────────────────────────────────────────
 export default function BlogsPage() {
   const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [blogPageData, setBlogPageData] = useState<BlogPageData | null>(null);
+
+  useEffect(() => {
+    fetch('/api/admin/landing-page/page_blog')
+      .then((res) => res.json())
+      .then((data) => setBlogPageData(data))
+      .catch(() => {
+        // fallback: biarkan null, akan gunakan default di render
+      });
+  }, []);
+
+  const pageTitle = blogPageData?.title || 'OUR BLOG';
+  const pageDescription =
+    blogPageData?.description ||
+    'Stories, inspiration, tattoo care, and artistic insights from the Golden Yellow studio.';
+  const ctaText = blogPageData?.primaryButtonText || 'Book Consultation';
+  const ctaLink = blogPageData?.primaryButtonLink || '/booking';
 
   const featuredPost = useMemo(
     () => blogPosts.find((p) => p.featured) || blogPosts[0],
@@ -257,7 +285,7 @@ export default function BlogsPage() {
         {/* Background Image */}
         <Image
           src="/hero-bg.webp"
-          alt="Golden Yellow Tattoo — Tattoo Journal"
+          alt={pageTitle}
           fill
           className="object-cover opacity-40 scale-105"
           priority
@@ -287,18 +315,28 @@ export default function BlogsPage() {
 
           <motion.h1
             variants={fadeUpVariant}
-            className="text-[2.8rem] sm:text-[3.5rem] md:text-[5rem] lg:text-[6rem] font-serif font-bold text-[#F5EFE6] leading-[0.9] tracking-tight"
+            style={{ color: blogPageData?.titleColor || '#F5EFE6' }}
+            className={`text-[2.8rem] sm:text-[3.5rem] md:text-[5rem] lg:text-[6rem] font-bold leading-[0.9] tracking-tight ${
+              blogPageData?.titleFont === 'font-sans' ? 'font-sans' : 'font-serif'
+            }`}
           >
-            Tattoo{' '}
-            <span className="italic font-normal text-[#ba8426]">Journal</span>
+            {pageTitle}
           </motion.h1>
 
           <motion.p
             variants={fadeUpVariant}
-            className="text-sm md:text-base font-serif italic text-[#F5EFE6]/55 mt-6 max-w-xl mx-auto leading-relaxed"
+            style={{ color: blogPageData?.descriptionColor || undefined }}
+            className={`text-sm md:text-base italic mt-6 max-w-xl mx-auto leading-relaxed ${
+              blogPageData?.descriptionFont === 'font-serif'
+                ? 'font-serif'
+                : 'font-sans'
+            } ${
+              blogPageData?.descriptionColor
+                ? ''
+                : 'text-[#F5EFE6]/55'
+            }`}
           >
-            Stories, inspiration, tattoo care, and artistic insights from the
-            Golden Yellow studio.
+            {pageDescription}
           </motion.p>
         </motion.div>
 

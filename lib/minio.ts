@@ -42,7 +42,9 @@ export async function uploadToMinio(
     "Content-Type": contentType,
   });
 
-  return buildPublicUrl(bucket, objectName);
+  // Gunakan presigned URL agar konsisten dengan listMediaObjects
+  // dan menghindari masalah akses public URL setelah upload
+  return getPresignedUrl(bucket, objectName, 86400);
 }
 
 export function buildPublicUrl(bucket: string, objectName: string): string {

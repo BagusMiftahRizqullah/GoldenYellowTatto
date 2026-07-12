@@ -102,7 +102,7 @@ export default function ArtistsPage() {
   const handleSubmit = async () => {
     setError("");
     if (!form.name.trim() || !form.email.trim()) {
-      setError("Nama dan email wajib diisi");
+      setError("Name and email are required");
       return;
     }
 
@@ -140,14 +140,14 @@ export default function ArtistsPage() {
       closeModal();
       fetchArtists();
     } catch {
-      setError("Gagal menyimpan data");
+      setError("Failed to save data");
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (artist: Artist) => {
-    if (!confirm(`Yakin hapus artist "${artist.name}"? Data booking & portfolio terkait akan terpengaruh.`)) return;
+    if (!confirm(`Are you sure you want to delete "${artist.name}"? Related booking & portfolio data will be affected.`)) return;
     try {
       await fetch("/api/admin/artists", {
         method: "DELETE",
@@ -156,7 +156,7 @@ export default function ArtistsPage() {
       });
       fetchArtists();
     } catch {
-      alert("Gagal menghapus artist");
+      alert("Failed to delete artist");
     }
   };
 
@@ -196,16 +196,16 @@ export default function ArtistsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-bold text-[#0f0b0a]">Artists</h1>
-          <p className="text-xs text-[#0f0b0a]/50 mt-0.5">
-            Kelola data artist / tattoo artist
-          </p>
+            <p className="text-xs text-[#0f0b0a]/50 mt-0.5">
+              Manage artist / tattoo artist data
+            </p>
         </div>
         <button
           onClick={openCreate}
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#ba8426] text-white text-xs font-semibold rounded-lg hover:bg-[#c9952f] transition-all shadow-sm"
         >
           <Plus size={16} />
-          Tambah Artist
+          Add Artist
         </button>
       </div>
 
@@ -227,12 +227,12 @@ export default function ArtistsPage() {
       ) : artists.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-xl border border-dashed border-[#ba8426]/20">
           <Users size={40} className="mx-auto text-[#ba8426]/30" />
-          <p className="mt-3 text-sm text-[#0f0b0a]/40">Belum ada data artist</p>
+          <p className="mt-3 text-sm text-[#0f0b0a]/40">No artist data yet</p>
           <button
             onClick={openCreate}
             className="mt-3 text-xs text-[#ba8426] hover:underline font-medium"
           >
-            Tambah artist pertama →
+            Add first artist →
           </button>
         </div>
       ) : (
@@ -254,6 +254,7 @@ export default function ArtistsPage() {
                         width={56}
                         height={56}
                         className="object-cover w-full h-full"
+                        unoptimized
                       />
                     ) : (
                       <Users size={22} className="text-[#ba8426]/50" />
@@ -320,7 +321,7 @@ export default function ArtistsPage() {
                     <button
                       onClick={() => handleDelete(artist)}
                       className="w-7 h-7 flex items-center justify-center rounded-lg text-[#0f0b0a]/40 hover:text-red-500 hover:bg-red-50 transition-all"
-                      title="Hapus"
+                      title="Delete"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -340,7 +341,7 @@ export default function ArtistsPage() {
           setField("image", url);
           setMediaLibraryOpen(false);
         }}
-        title="Pilih Foto Artist"
+        title="Select Artist Photo"
         prefix="artists/"
       />
 
@@ -352,7 +353,7 @@ export default function ArtistsPage() {
             {/* Modal header */}
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-base font-bold text-[#0f0b0a]">
-                {modal.artist ? "Edit Artist" : "Tambah Artist"}
+                {modal.artist ? "Edit Artist" : "Add Artist"}
               </h2>
               <button
                 onClick={closeModal}
@@ -372,13 +373,13 @@ export default function ArtistsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">
-                    Nama *
+                    Name *
                   </label>
                   <input
                     type="text"
                     value={form.name}
                     onChange={(e) => setField("name", e.target.value)}
-                    placeholder="Nama artist"
+                    placeholder="Artist name"
                     className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all"
                   />
                 </div>
@@ -398,13 +399,13 @@ export default function ArtistsPage() {
 
               <div>
                 <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">
-                  Keahlian (Specialty)
+                  Specialty
                 </label>
                 <input
                   type="text"
                   value={form.specialty}
                   onChange={(e) => setField("specialty", e.target.value)}
-                  placeholder="Contoh: Realism, Traditional, Fineline"
+                  placeholder="e.g. Realism, Traditional, Fineline"
                   className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all"
                 />
               </div>
@@ -416,7 +417,7 @@ export default function ArtistsPage() {
                 <textarea
                   value={form.bio}
                   onChange={(e) => setField("bio", e.target.value)}
-                  placeholder="Deskripsi singkat tentang artist..."
+                  placeholder="Brief description about the artist..."
                   rows={3}
                   className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all resize-none"
                 />
@@ -424,7 +425,7 @@ export default function ArtistsPage() {
 
               <div>
                 <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">
-                  URL Foto
+                  Photo URL
                 </label>
                 <div className="flex items-stretch gap-2">
                   <input
@@ -440,7 +441,7 @@ export default function ArtistsPage() {
                     className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-[#ba8426]/10 text-[#ba8426] text-xs font-semibold rounded-lg hover:bg-[#ba8426]/20 transition-all border border-[#ba8426]/20 shrink-0"
                   >
                     <ImageIcon size={14} />
-                    Pilih
+                    Select
                   </button>
                 </div>
                 {form.image && (
@@ -451,6 +452,7 @@ export default function ArtistsPage() {
                       width={64}
                       height={64}
                       className="object-cover w-full h-full"
+                      unoptimized
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = "none";
                       }}
@@ -513,7 +515,7 @@ export default function ArtistsPage() {
                   type="text"
                   value={form.googleCalendarId}
                   onChange={(e) => setField("googleCalendarId", e.target.value)}
-                  placeholder="Calendar ID untuk sync booking..."
+                  placeholder="Calendar ID for booking sync..."
                   className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all"
                 />
               </div>
@@ -525,14 +527,14 @@ export default function ArtistsPage() {
                 onClick={closeModal}
                 className="px-4 py-2.5 text-xs font-semibold text-[#0f0b0a]/50 hover:text-[#0f0b0a] hover:bg-[#ba8426]/5 rounded-lg transition-all"
               >
-                Batal
+                Cancel
               </button>
               <button
                 onClick={handleSubmit}
                 disabled={submitting}
                 className="px-5 py-2.5 bg-[#ba8426] text-white text-xs font-semibold rounded-lg hover:bg-[#c9952f] transition-all disabled:opacity-50 shadow-sm"
               >
-                {submitting ? "Menyimpan..." : modal.artist ? "Simpan Perubahan" : "Tambah Artist"}
+                {submitting ? "Saving..." : modal.artist ? "Save Changes" : "Add Artist"}
               </button>
             </div>
           </div>

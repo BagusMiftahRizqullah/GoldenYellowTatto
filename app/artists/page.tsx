@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 
-// ─── Data ───────────────────────────────────────────────────────────────────
+// ─── Types ───────────────────────────────────────────────────────────────────
 
 interface Artist {
   name: string;
@@ -12,62 +12,17 @@ interface Artist {
   photo: string;
   instagram: string;
   bio: string;
-  specialty: string;
-  experience: string;
-  style: string[];
 }
 
-const ARTISTS: Artist[] = [
-  {
-    name: "YUDA",
-    role: "Founder / Realism",
-    photo: "/1persone.png",
-    instagram: "https://instagram.com/goldenyellow_bali",
-    bio: "With over 10 years of experience, Yuda founded Golden Yellow Tattoo with a vision to create a space where art meets intention. His work is defined by meticulous attention to detail and a deep understanding of human anatomy.",
-    specialty: "Hyper-realism, Portraits",
-    experience: "10+ years",
-    style: ["Realism", "Portrait", "Large Scale"],
-  },
-  {
-    name: "DUKE",
-    role: "Japanese / Black & Grey",
-    photo: "/2persone.png",
-    instagram: "https://instagram.com/goldenyellow_bali",
-    bio: "Duke blends traditional Japanese motifs with modern black & grey techniques, crafting tattoos that honor heritage while pushing creative boundaries. His work is recognized for its bold lines and intricate shading.",
-    specialty: "Japanese Traditional, Dragons",
-    experience: "8+ years",
-    style: ["Japanese", "Black & Grey", "Traditional"],
-  },
-  {
-    name: "DEVA",
-    role: "Realism / Blackwork",
-    photo: "/3persone.png",
-    instagram: "https://instagram.com/goldenyellow_bali",
-    bio: "Deva specializes in hyper-realistic portraits and bold blackwork, turning skin into a canvas for lifelike masterpieces. His passion for contrast and texture gives every piece a distinct, powerful presence.",
-    specialty: "Blackwork, Geometric",
-    experience: "7+ years",
-    style: ["Blackwork", "Realism", "Geometric"],
-  },
-  {
-    name: "ADIT",
-    role: "Fine Line / Minimalist",
-    photo: "/4persone.png",
-    instagram: "https://instagram.com/goldenyellow_bali",
-    bio: "Adit brings a delicate touch to fine line and minimalist designs, creating elegant, understated tattoos with lasting impact. His precision and eye for negative space result in clean, timeless work.",
-    specialty: "Fine Line, Micro-realism",
-    experience: "6+ years",
-    style: ["Fine Line", "Minimalist", "Micro"],
-  },
-] as const;
-
-const GALLERY = [
-  { src: "/1tatoexample.png", artist: "YUDA", style: "Realism" },
-  { src: "/2tatoexample.png", artist: "DUKE", style: "Japanese" },
-  { src: "/3tatoexample.png", artist: "DEVA", style: "Blackwork" },
-  { src: "/4tatoexample.png", artist: "ADIT", style: "Fine Line" },
-  { src: "/5tatoexample.png", artist: "YUDA", style: "Portrait" },
-  { src: "/6tatoexample.png", artist: "DUKE", style: "Black & Grey" },
-] as const;
+interface ArtistsPageData {
+  title: string;
+  titleColor: string;
+  titleFont: string;
+  description: string;
+  descriptionColor: string;
+  descriptionFont: string;
+  artists: Artist[];
+}
 
 // ─── Animation Variants ─────────────────────────────────────────────────────
 
@@ -102,7 +57,9 @@ function GoldDivider() {
 
 // ─── Hero Section ───────────────────────────────────────────────────────────
 
-function HeroSection() {
+function HeroSection({ data }: { data: ArtistsPageData }) {
+  const artistCount = data.artists?.length || 0;
+
   return (
     <section className="relative w-full h-screen min-h-[700px] max-h-[1080px] overflow-hidden">
       {/* Background Image — blurred tattoo studio */}
@@ -192,7 +149,7 @@ function HeroSection() {
           animate="visible"
           className="font-serif text-[3.5rem] sm:text-[5rem] md:text-[7rem] lg:text-[9rem] xl:text-[11rem] font-normal uppercase leading-none tracking-[0.02em] text-[#F5EFE6] drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)]"
         >
-          OUR ARTISTS
+          {data.title || "OUR ARTISTS"}
         </motion.h1>
 
         {/* Decorative gold line under title */}
@@ -207,16 +164,17 @@ function HeroSection() {
           <div className="h-[1px] w-16 bg-[#C9A74B]/30" />
         </motion.div>
 
-        {/* Subtitle */}
-        <motion.p
-          variants={fadeInUp}
-          initial="hidden"
-          animate="visible"
-          className="mt-6 max-w-xl font-sans text-sm md:text-base leading-relaxed text-[#A89F91]"
-        >
-          Four artists. Four distinct styles. One shared obsession with creating
-          tattoos that last a lifetime.
-        </motion.p>
+        {/* Subtitle / Description */}
+        {data.description && (
+          <motion.p
+            variants={fadeInUp}
+            initial="hidden"
+            animate="visible"
+            className="mt-6 max-w-xl font-sans text-sm md:text-base leading-relaxed text-[#A89F91]"
+          >
+            {data.description}
+          </motion.p>
+        )}
 
         {/* Quick nav dots */}
         <motion.div
@@ -225,22 +183,26 @@ function HeroSection() {
           animate="visible"
           className="mt-10 flex items-center gap-6"
         >
-          {ARTISTS.map((artist, i) => (
-            <button
-              key={i}
-              onClick={() =>
-                document
-                  .getElementById(`artist-${i}`)
-                  ?.scrollIntoView({ behavior: "smooth", block: "center" })
-              }
-              className="flex flex-col items-center gap-2 group"
-            >
-              <span className="w-2 h-2 rounded-full bg-[#F5EFE6]/30 group-hover:bg-[#ba8426] transition-colors duration-300" />
-              <span className="text-[8px] font-bold tracking-[0.2em] uppercase text-[#F5EFE6]/40 group-hover:text-[#F5EFE6]/70 transition-colors duration-300 font-sans">
-                {artist.name}
-              </span>
-            </button>
-          ))}
+          {artistCount > 0 ? (
+            Array.from({ length: artistCount }).map((_, i) => (
+              <button
+                key={i}
+                onClick={() =>
+                  document
+                    .getElementById(`artist-${i}`)
+                    ?.scrollIntoView({ behavior: "smooth", block: "center" })
+                }
+                className="flex flex-col items-center gap-2 group"
+              >
+                <span className="w-2 h-2 rounded-full bg-[#F5EFE6]/30 group-hover:bg-[#ba8426] transition-colors duration-300" />
+                <span className="text-[8px] font-bold tracking-[0.2em] uppercase text-[#F5EFE6]/40 group-hover:text-[#F5EFE6]/70 transition-colors duration-300 font-sans">
+                  {data.artists[i]?.name || `Artist ${i + 1}`}
+                </span>
+              </button>
+            ))
+          ) : (
+            <span className="text-[#F5EFE6]/40 text-xs">No artists available</span>
+          )}
         </motion.div>
       </div>
 
@@ -271,8 +233,21 @@ function HeroSection() {
 
 // ─── Artist Cards Grid Section ──────────────────────────────────────────────
 
-function ArtistsGridSection() {
+function ArtistsGridSection({ data }: { data: ArtistsPageData }) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const artists = data.artists || [];
+
+  if (artists.length === 0) {
+    return (
+      <section className="relative bg-[#f4efed] overflow-hidden py-20 md:py-28">
+        <div className="container relative z-10 mx-auto px-4 lg:px-12 max-w-6xl text-center">
+          <p className="font-serif text-xl text-[#1a1512]/40">
+            No artists available at the moment.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="relative bg-[#f4efed] overflow-hidden py-20 md:py-28">
@@ -319,80 +294,94 @@ function ArtistsGridSection() {
           viewport={{ once: true, margin: "-30px" }}
           className="grid grid-cols-2 gap-3 sm:gap-6 md:gap-8 lg:gap-10"
         >
-          {ARTISTS.map((artist, i) => (
-            <motion.div
-              key={i}
-              id={`artist-${i}`}
-              variants={fadeInUp}
-              onMouseEnter={() => setHoverIndex(i)}
-              onMouseLeave={() => setHoverIndex(null)}
-              className="group flex flex-row gap-3 sm:gap-5 md:gap-6 p-3 sm:p-5 md:p-6 bg-white/60 backdrop-blur-sm border border-[#1a1512]/6 rounded-sm shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_40px_rgba(0,0,0,0.08)] hover:border-[#ba8426]/20 transition-all duration-500"
-            >
-              {/* Portrait */}
-              <div className="relative flex-shrink-0 w-20 h-24 sm:w-32 sm:h-40 md:w-36 md:h-44 lg:w-40 lg:h-48 overflow-hidden rounded-sm">
-                <Image
-                  src={artist.photo}
-                  alt={artist.name}
-                  fill
-                  className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                {/* Overlay */}
-                <div
-                  className={`absolute inset-0 bg-gradient-to-t from-[#1a1512]/80 via-transparent to-transparent flex items-end justify-center p-3 transition-opacity duration-500 ${
-                    hoverIndex === i ? "opacity-100" : "opacity-0"
-                  }`}
-                >
-                  <a
-                    href={artist.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#F5EFE6] text-[9px] font-bold tracking-[0.15em] uppercase font-sans hover:text-[#ba8426] transition-colors"
+          {artists.map((artist, i) => {
+            const instagramUrl = artist.instagram || "#";
+
+            return (
+              <motion.div
+                key={i}
+                id={`artist-${i}`}
+                variants={fadeInUp}
+                onMouseEnter={() => setHoverIndex(i)}
+                onMouseLeave={() => setHoverIndex(null)}
+                className="group flex flex-row gap-3 sm:gap-5 md:gap-6 p-3 sm:p-5 md:p-6 bg-white/60 backdrop-blur-sm border border-[#1a1512]/6 rounded-sm shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_40px_rgba(0,0,0,0.08)] hover:border-[#ba8426]/20 transition-all duration-500"
+              >
+                {/* Portrait */}
+                <div className="relative flex-shrink-0 w-20 h-24 sm:w-32 sm:h-40 md:w-36 md:h-44 lg:w-40 lg:h-48 overflow-hidden rounded-sm">
+                  {artist.photo ? (
+                    <Image
+                      src={artist.photo}
+                      alt={artist.name}
+                      fill
+                      className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-[#ba8426]/10 flex items-center justify-center">
+                      <span className="text-[#ba8426]/50 text-2xl font-serif font-bold">
+                        {artist.name?.charAt(0) || "?"}
+                      </span>
+                    </div>
+                  )}
+                  {/* Overlay */}
+                  <div
+                    className={`absolute inset-0 bg-gradient-to-t from-[#1a1512]/80 via-transparent to-transparent flex items-end justify-center p-3 transition-opacity duration-500 ${
+                      hoverIndex === i ? "opacity-100" : "opacity-0"
+                    }`}
                   >
-                    Instagram ↗
-                  </a>
-                </div>
-              </div>
-
-              {/* Info */}
-              <div className="flex-1 flex flex-col justify-center min-w-0">
-                <h3 className="font-serif text-sm sm:text-xl md:text-2xl font-bold text-[#1a1512] mb-0.5 sm:mb-1 group-hover:text-[#ba8426] transition-colors duration-300 truncate">
-                  {artist.name}
-                </h3>
-                <p className="font-serif text-[10px] sm:text-sm italic text-[#1a1512]/55 mb-1 sm:mb-3 truncate">
-                  {artist.role}
-                </p>
-                <p className="hidden sm:block font-sans text-xs md:text-sm leading-[1.7] text-[#1a1512]/70 mb-3 md:mb-4 line-clamp-2 md:line-clamp-3">
-                  {artist.bio}
-                </p>
-
-                {/* Style tags */}
-                <div className="hidden sm:flex flex-wrap gap-1.5 mb-3 md:mb-4">
-                  {artist.style.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-[8px] font-bold tracking-[0.12em] uppercase px-2.5 py-1 border border-[#1a1512]/15 text-[#1a1512]/50 font-sans rounded-sm"
+                    <a
+                      href={instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#F5EFE6] text-[9px] font-bold tracking-[0.15em] uppercase font-sans hover:text-[#ba8426] transition-colors"
                     >
-                      {tag}
-                    </span>
-                  ))}
+                      Instagram ↗
+                    </a>
+                  </div>
                 </div>
 
-                {/* Meta row */}
-                <div className="flex items-center gap-2 sm:gap-4 text-[8px] sm:text-[9px] font-bold tracking-[0.15em] uppercase text-[#1a1512]/40 font-sans">
-                  <span className="truncate">{artist.experience}</span>
-                  <span className="w-[3px] h-[3px] rounded-full bg-[#ba8426]/40 hidden sm:inline" />
-                  <span className="truncate hidden sm:inline">{artist.specialty.split(",")[0]}</span>
+                {/* Info */}
+                <div className="flex-1 flex flex-col justify-center min-w-0">
+                  <h3 className="font-serif text-sm sm:text-xl md:text-2xl font-bold text-[#1a1512] mb-0.5 sm:mb-1 group-hover:text-[#ba8426] transition-colors duration-300 truncate">
+                    {artist.name}
+                  </h3>
+                  <p className="font-serif text-[10px] sm:text-sm italic text-[#1a1512]/55 mb-1 sm:mb-3 truncate">
+                    {artist.role || "Tattoo Artist"}
+                  </p>
+                  <p className="hidden sm:block font-sans text-xs md:text-sm leading-[1.7] text-[#1a1512]/70 mb-3 md:mb-4 line-clamp-2 md:line-clamp-3">
+                    {artist.bio || "A talented tattoo artist at Golden Yellow Tattoo."}
+                  </p>
+
+                  {/* Style tags from role */}
+                  {artist.role && (
+                    <div className="hidden sm:flex flex-wrap gap-1.5 mb-3 md:mb-4">
+                      {artist.role.split(/[,/]/).map((tag: string) => (
+                        <span
+                          key={tag}
+                          className="text-[8px] font-bold tracking-[0.12em] uppercase px-2.5 py-1 border border-[#1a1512]/15 text-[#1a1512]/50 font-sans rounded-sm"
+                        >
+                          {tag.trim()}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Meta row */}
+                  <div className="flex items-center gap-2 sm:gap-4 text-[8px] sm:text-[9px] font-bold tracking-[0.15em] uppercase text-[#1a1512]/40 font-sans">
+                    <span className="truncate">{artist.role?.split(",")[0]?.trim() || "Artist"}</span>
+                    <span className="w-[3px] h-[3px] rounded-full bg-[#ba8426]/40 hidden sm:inline" />
+                    <span className="truncate hidden sm:inline">Golden Yellow</span>
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            );
+          })}
         </motion.div>
       </div>
     </section>
   );
 }
 
-// ─── Masonry Gallery Section ────────────────────────────────────────────────
+// ─── Gallery Section (Static Placeholder) ────────────────────────────────────
 
 function GallerySection() {
   return (
@@ -440,47 +429,15 @@ function GallerySection() {
           </div>
         </motion.div>
 
-        {/* Masonry Grid */}
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-30px" }}
-          className="columns-3 sm:columns-2 lg:columns-3 gap-2 md:gap-4 lg:gap-6 max-w-6xl mx-auto"
-        >
-          {GALLERY.map((item, i) => (
-            <motion.div
-              key={i}
-              variants={fadeInUp}
-              className="break-inside-avoid mb-2 md:mb-4 lg:mb-6 group"
-            >
-              <div className="relative overflow-hidden rounded-sm border-[3px] border-[#F5EFE6]/5 shadow-[0_8px_30px_rgba(0,0,0,0.3)] hover:border-[#ba8426]/30 transition-all duration-500">
-                <div className="relative w-full">
-                  <Image
-                    src={item.src}
-                    alt={`${item.style} tattoo by ${item.artist}`}
-                    width={600}
-                    height={800}
-                    className="w-full h-auto object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                </div>
-
-                {/* Hover overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1a1512]/90 via-[#1a1512]/20 to-transparent flex flex-col justify-end p-4 md:p-5 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                  <span className="font-sans text-[9px] font-bold tracking-[0.2em] uppercase text-[#ba8426] mb-1">
-                    {item.style}
-                  </span>
-                  <span className="font-serif text-lg font-bold text-[#F5EFE6]">
-                    by {item.artist}
-                  </span>
-                </div>
-
-                {/* Gold line on hover */}
-                <div className="absolute bottom-0 left-0 w-full h-[2px] bg-[#ba8426] scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+        {/* Placeholder — gallery will be loaded from portfolios */}
+        <div className="text-center py-16">
+          <p className="font-sans text-sm md:text-base text-[#A89F91]">
+            Explore our full portfolio at{" "}
+            <a href="/portfolio" className="text-[#ba8426] underline hover:text-[#D4AF37] transition-colors">
+              /portfolio
+            </a>
+          </p>
+        </div>
 
         {/* Bottom decor */}
         <div className="flex items-center justify-center gap-2 mt-16">
@@ -570,10 +527,58 @@ function CTASection() {
 // ─── Page Entry ─────────────────────────────────────────────────────────────
 
 export default function ArtistsPage() {
+  const [data, setData] = useState<ArtistsPageData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/admin/landing-page/artists")
+      .then((res) => res.json())
+      .then((json) => {
+        setData({
+          title: json.title || "ARTISTS",
+          titleColor: json.titleColor || "#1a1a1a",
+          titleFont: json.titleFont || "font-serif",
+          description: json.description || "",
+          descriptionColor: json.descriptionColor || "#666666",
+          descriptionFont: json.descriptionFont || "font-sans",
+          artists: Array.isArray(json.artists) ? json.artists : [],
+        });
+      })
+      .catch((err) => {
+        console.error("Failed to fetch artists:", err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) {
+    return (
+      <main className="relative min-h-screen bg-[#f4efed] flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-10 h-10 border-2 border-[#ba8426]/30 border-t-[#ba8426] rounded-full animate-spin mx-auto mb-4" />
+          <p className="font-sans text-sm text-[#1a1512]/50">Loading artists...</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!data) {
+    return (
+      <main className="relative min-h-screen bg-[#f4efed] flex items-center justify-center">
+        <div className="text-center">
+          <p className="font-serif text-xl text-[#1a1512]/40">
+            No artists available at the moment.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512]">
-      <HeroSection />
-      <ArtistsGridSection />
+      <HeroSection data={data} />
+      <ArtistsGridSection data={data} />
       <GallerySection />
       <CTASection />
     </main>

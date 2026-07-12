@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface Artist {
   name: string;
@@ -10,40 +10,36 @@ interface Artist {
   bio: string;
 }
 
-const artists: Artist[] = [
-  {
-    name: 'YUDA',
-    role: 'Founder / Realism',
-    photo: '/1persone.png',
-    instagram: 'https://instagram.com/goldenyellow_bali',
-    bio: 'With over 10 years of experience, Yuda founded Golden Yellow Tattoo with a vision to create a space where art meets intention.',
-  },
-  {
-    name: 'DUKE',
-    role: 'Japanese / Black & Grey',
-    photo: '/2persone.png',
-    instagram: 'https://instagram.com/goldenyellow_bali',
-    bio: 'Duke blends traditional Japanese motifs with modern black & grey techniques, crafting tattoos that honor heritage while pushing boundaries.',
-  },
-  {
-    name: 'DEVA',
-    role: 'Realism / Blackwork',
-    photo: '/3persone.png',
-    instagram: 'https://instagram.com/goldenyellow_bali',
-    bio: 'Deva specializes in hyper-realistic portraits and bold blackwork, turning skin into a canvas for lifelike masterpieces.',
-  },
-  {
-    name: 'ADIT',
-    role: 'Fine Line / Minimalist',
-    photo: '/4persone.png',
-    instagram: 'https://instagram.com/goldenyellow_bali',
-    bio: 'Adit brings a delicate touch to fine line and minimalist designs, creating elegant, understated tattoos with lasting impact.',
-  },
-];
-
 export default function ArtistsSection() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [imageLoaded, setImageLoaded] = useState<Record<number, boolean>>({});
+  const [artistData, setArtistData] = useState<{ artists?: Artist[]; title?: string; description?: string }>({});
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/admin/landing-page/artists')
+      .then((res) => res.json())
+      .then((json) => {
+        setArtistData({
+          title: json.title || 'ARTISTS',
+          description: json.description || '',
+          artists: Array.isArray(json.artists) ? json.artists : [],
+        });
+      })
+      .catch((err) => {
+        console.error('Failed to fetch artists:', err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  const artists = artistData.artists || [];
+
+  // Jika tidak ada artist yang dipilih, jangan render apa-apa
+  if (!loading && artists.length === 0) {
+    return null;
+  }
 
   return (
     <section id="artists" className="py-16 md:py-24 bg-[#0D0D0D]">
@@ -58,11 +54,13 @@ export default function ArtistsSection() {
               </p>
             </div>
             <h2 className="text-[2rem] md:text-[2.5rem] font-serif font-bold text-[#F5EFE6] tracking-tight">
-              ARTISTS
+              {artistData.title || "ARTISTS"}
             </h2>
-            <p className="text-xs md:text-sm text-[#A89F91] max-w-xl mt-4 leading-relaxed">
-              World-class artists specializing in diverse styles — each bringing their unique vision and mastery to every piece.
-            </p>
+            {artistData.description && (
+              <p className="text-xs md:text-sm text-[#A89F91] max-w-xl mt-4 leading-relaxed">
+                {artistData.description}
+              </p>
+            )}
           </div>
           <a
             href="/booking"

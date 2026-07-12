@@ -11,6 +11,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { useState, useEffect, useCallback, useRef } from "react";
+import { toProxyUrl } from "@/lib/media-utils";
 
 interface MediaItem {
   name: string;
@@ -60,7 +61,12 @@ export default function MediaLibrary({
       const res = await fetch(`/api/admin/media?prefix=${encodeURIComponent(prefix)}&max=60`);
       if (!res.ok) throw new Error("Gagal load media");
       const data = await res.json();
-      setItems(data.items || []);
+      // Konversi semua URL ke proxy URL agar selalu bisa diakses dari browser
+      const itemsWithProxy = (data.items || []).map((item: MediaItem) => ({
+        ...item,
+        url: toProxyUrl(item.url) || item.url,
+      }));
+      setItems(itemsWithProxy);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Error");
     } finally {
@@ -104,10 +110,13 @@ export default function MediaLibrary({
         }
         const uploaded = await res.json();
 
+        // Gunakan proxy URL untuk preview agar selalu kompatibel dengan browser
+        const proxyUrl = toProxyUrl(uploaded.url) || uploaded.url;
+
         setItems((prev) => [
           {
             name: uploaded.objectName || uploaded.name,
-            url: uploaded.url,
+            url: proxyUrl,
             size: uploaded.size || file.size,
             lastModified: new Date(),
           },
@@ -150,7 +159,9 @@ export default function MediaLibrary({
 
   const handleConfirm = () => {
     if (selectedUrl) {
-      onSelect(selectedUrl);
+      // Kirim URL proxy agar kompatibel dengan next/image
+      const proxyUrl = toProxyUrl(selectedUrl) || selectedUrl;
+      onSelect(proxyUrl);
       onClose();
     }
   };
