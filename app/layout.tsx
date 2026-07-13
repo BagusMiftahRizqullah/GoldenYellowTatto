@@ -3,26 +3,55 @@ import { Inter, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
 import PublicShell from "@/components/PublicShell";
+import { prisma } from "@/lib/prisma";
 
 const inter = Inter({ subsets: ["latin"], variable: '--font-inter' });
-const cormorant = Cormorant_Garamond({ 
-  subsets: ["latin"], 
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
   weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-cormorant' 
+  variable: '--font-cormorant'
 });
 
-export const metadata: Metadata = {
-  title: "Golden Yellow Tattoo | Premium Studio in Canggu, Bali",
-  description: "Experience premium tattoo artistry at Golden Yellow Tattoo in Canggu, Bali. Specializing in fine line, realism, and custom designs since 2015.",
-  metadataBase: new URL('https://www.goldenyellowtattoo.com'),
-  alternates: {
-    canonical: '/',
-  },
-  icons: {
-    icon: '/icon.webp',
-    apple: '/icon.webp',
-  },
-};
+async function getSiteSettings(): Promise<Record<string, string>> {
+  try {
+    const settings = await prisma.siteSetting.findMany();
+    const map: Record<string, string> = {};
+    for (const s of settings) {
+      map[s.key] = s.value;
+    }
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+
+  const title = settings.site_title || "Golden Yellow Tattoo | Premium Studio in Canggu, Bali";
+  const description = settings.site_description || "Experience premium tattoo artistry at Golden Yellow Tattoo in Canggu, Bali. Specializing in fine line, realism, and custom designs since 2015.";
+  const keywords = settings.site_keywords || "";
+  const favicon = settings.favicon || "/icon.webp";
+
+  const meta: Metadata = {
+    title,
+    description,
+    metadataBase: new URL('https://www.goldenyellowtattoo.com'),
+    alternates: {
+      canonical: '/',
+    },
+    icons: {
+      icon: favicon,
+      apple: favicon,
+    },
+  };
+
+  if (keywords) {
+    (meta as Record<string, unknown>).keywords = keywords;
+  }
+
+  return meta;
+}
 
 export default function RootLayout({
   children,

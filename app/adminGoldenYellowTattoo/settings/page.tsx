@@ -293,7 +293,7 @@ export default function SettingsPage() {
                 alt="Footer Logo Preview"
                 width={94}
                 height={94}
-                className="object-contain max-h-full max-w-full [filter:invert(57%)_sepia(44%)_saturate(645%)_hue-rotate(3deg)_brightness(93%)_contrast(91%)]"
+                className="object-contain max-h-full max-w-full"
                 unoptimized
               />
             </div>

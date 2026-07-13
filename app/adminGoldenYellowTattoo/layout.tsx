@@ -267,10 +267,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               width={72}
               height={32}
               className="object-contain shrink-0"
-              style={{
-                filter:
-                  "invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)",
-              }}
+              unoptimized
             />
           ) : (
             <Image
@@ -279,10 +276,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               width={42}
               height={32}
               className="object-contain mx-auto shrink-0"
-              style={{
-                filter:
-                  "invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)",
-              }}
+              unoptimized
             />
           )}
         </div>
@@ -312,10 +306,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             width={72}
             height={32}
             className="object-contain shrink-0"
-            style={{
-              filter:
-                "invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)",
-            }}
+            unoptimized
           />
           <button
             onClick={() => setMobileOpen(false)}

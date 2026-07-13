@@ -19,6 +19,18 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [visible, setVisible] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [navbarLogo, setNavbarLogo] = useState("/icon.webp");
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.settings?.navbar_logo) {
+          setNavbarLogo(data.settings.navbar_logo);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const closeMenu = useCallback(() => {
     setIsOpen(false);
@@ -87,13 +99,13 @@ export default function Navbar() {
           {/* Logo */}
           <Link href="/" className="flex items-center cursor-pointer">
             <Image
-              src="/icon.webp"
+              src={navbarLogo}
               alt="Golden Yellow Tattoo"
               width={102}
               height={102}
               className="object-contain"
               priority
-              style={{ filter: 'invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)' }}
+              unoptimized
             />
           </Link>
 

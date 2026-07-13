@@ -72,7 +72,7 @@ export default function LoginPage() {
                 width={160}
                 height={50}
                 className="object-contain relative z-10"
-                style={{ filter: 'invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)' }}
+                unoptimized
               />
             </div>
           </div>
@@ -114,6 +114,7 @@ export default function LoginPage() {
               width={56}
               height={56}
               className="object-contain mx-auto mb-4"
+              unoptimized
             />
             <h2 className="font-serif text-2xl font-bold text-[#1a1512]">
               Golden Yellow <span className="text-[#ba8426]">Tattoo</span>
