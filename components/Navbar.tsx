@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { resolveImageUrl } from '@/lib/media-utils';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -26,7 +27,7 @@ export default function Navbar() {
       .then((res) => res.json())
       .then((data) => {
         if (data.settings?.navbar_logo) {
-          setNavbarLogo(data.settings.navbar_logo);
+          setNavbarLogo(resolveImageUrl(data.settings.navbar_logo));
         }
       })
       .catch(() => {});

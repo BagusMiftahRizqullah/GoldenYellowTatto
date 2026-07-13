@@ -4,6 +4,7 @@ import "./globals.css";
 import Providers from "./providers";
 import PublicShell from "@/components/PublicShell";
 import { prisma } from "@/lib/prisma";
+import { resolveImageUrl } from "@/lib/media-utils";
 
 const inter = Inter({ subsets: ["latin"], variable: '--font-inter' });
 const cormorant = Cormorant_Garamond({
@@ -31,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = settings.site_title || "Golden Yellow Tattoo | Premium Studio in Canggu, Bali";
   const description = settings.site_description || "Experience premium tattoo artistry at Golden Yellow Tattoo in Canggu, Bali. Specializing in fine line, realism, and custom designs since 2015.";
   const keywords = settings.site_keywords || "";
-  const favicon = settings.favicon || "/icon.webp";
+  const favicon = resolveImageUrl(settings.favicon, "/icon.webp");
 
   const meta: Metadata = {
     title,

@@ -87,3 +87,31 @@ export function toPublicProxyUrl(url: string | null | undefined): string | null 
     .join("/");
   return `/api/media/proxy/${encoded}`;
 }
+
+/**
+ * Resolve URL gambar untuk digunakan di komponen publik.
+ *
+ * Logika:
+ * 1. Jika URL adalah static file lokal (diawali "/" tapi bukan "/api/"): return apa adanya
+ *    Contoh: "/icon.webp" → "/icon.webp"
+ * 2. Jika URL adalah URL MinIO atau proxy admin: konversi ke proxy publik
+ *    Contoh: "https://storage.googleapis.com/bucket/icon.webp" → "/api/media/proxy/icon.webp"
+ * 3. Jika URL kosong/null: return fallback yang diberikan
+ */
+export function resolveImageUrl(
+  url: string | null | undefined,
+  fallback: string = "/icon.webp"
+): string {
+  if (!url) return fallback;
+
+  // Static file lokal (bukan proxy API)
+  if (url.startsWith("/") && !url.startsWith("/api/")) {
+    return url;
+  }
+
+  // Konversi ke proxy publik
+  const proxyUrl = toPublicProxyUrl(url);
+  if (proxyUrl) return proxyUrl;
+
+  return fallback;
+}

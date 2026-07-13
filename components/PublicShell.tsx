@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
+import { resolveImageUrl } from "@/lib/media-utils";
 
 interface SiteSettings {
   footer_logo?: string;
@@ -37,7 +38,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
     return <>{children}</>;
   }
 
-  const footerLogo = settings.footer_logo || "/icon.webp";
+  const footerLogo = resolveImageUrl(settings.footer_logo, "/icon.webp");
   const footerText = settings.footer_text || `© ${new Date().getFullYear()} Golden Yellow Tattoo. All rights reserved.`;
   const footerAddress = settings.footer_address || "";
   const footerEmail = settings.footer_email || "hello@goldenyellowtattoo.com";

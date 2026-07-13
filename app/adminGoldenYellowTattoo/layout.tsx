@@ -24,6 +24,7 @@ import {
   Paintbrush,
 } from "lucide-react";
 import Image from "next/image";
+import { toProxyUrl } from "@/lib/media-utils";
 
 interface NavItem {
   href?: string;
@@ -185,6 +186,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [user, setUser] = useState<{ name: string; role: string } | null>(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set(["Portofolio"]));
+  const [sidebarLogo, setSidebarLogo] = useState("/icon.webp");
+  const [sidebarIcon, setSidebarIcon] = useState("/icon.webp");
   const pathname = usePathname();
   const router = useRouter();
 
@@ -204,6 +207,26 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     setUser({ name: "Admin", role: "superadmin" });
+  }, []);
+
+  // Fetch navbar_logo & favicon from settings for sidebar branding
+  useEffect(() => {
+    fetch("/api/admin/settings")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.settings) {
+          if (data.settings.navbar_logo) {
+            setSidebarLogo(toProxyUrl(data.settings.navbar_logo) || "/icon.webp");
+          }
+          if (data.settings.favicon) {
+            setSidebarIcon(toProxyUrl(data.settings.favicon) || "/icon.webp");
+          } else if (data.settings.navbar_logo) {
+            // fallback: use navbar_logo as icon if favicon not set
+            setSidebarIcon(toProxyUrl(data.settings.navbar_logo) || "/icon.webp");
+          }
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -262,7 +285,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="flex items-center h-[64px] px-4 border-b border-[#ba8426]/20 shrink-0">
           {!collapsed ? (
             <Image
-              src="/icon.webp"
+              src={sidebarLogo}
               alt="GYT"
               width={72}
               height={32}
@@ -271,7 +294,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             />
           ) : (
             <Image
-              src="/icon.webp"
+              src={sidebarIcon}
               alt="GYT"
               width={42}
               height={32}
@@ -301,7 +324,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Close button */}
         <div className="flex items-center justify-between h-[64px] px-4 border-b border-[#ba8426]/20 shrink-0">
           <Image
-            src="/icon.webp"
+            src={sidebarLogo}
             alt="GYT"
             width={72}
             height={32}
