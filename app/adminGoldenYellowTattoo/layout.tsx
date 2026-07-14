@@ -205,9 +205,50 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     });
   }, []);
 
+  // Fetch user info saat mount
   useEffect(() => {
-    setUser({ name: "Admin", role: "superadmin" });
+    fetch("/api/admin/me")
+      .then((res) => {
+        if (!res.ok) throw new Error("Unauthorized");
+        return res.json();
+      })
+      .then((data) => {
+        if (data.user) {
+          setUser({ name: data.user.name, role: data.user.role });
+        }
+      })
+      .catch(() => {
+        // Jika gagal (401), redirect ke login
+        router.push("/adminGoldenYellowTattoo/login");
+      });
   }, []);
+
+  // Periodic check setiap 5 menit — force logout jika session expired
+  useEffect(() => {
+    const checkSession = async () => {
+      // Cek localStorage dulu (instant check)
+      const expiresAt = localStorage.getItem("admin_expires_at");
+      if (expiresAt && new Date() > new Date(expiresAt)) {
+        localStorage.removeItem("admin_expires_at");
+        router.push("/adminGoldenYellowTattoo/login");
+        return;
+      }
+
+      // Cek via API
+      try {
+        const res = await fetch("/api/admin/me");
+        if (!res.ok) {
+          localStorage.removeItem("admin_expires_at");
+          router.push("/adminGoldenYellowTattoo/login");
+        }
+      } catch {
+        // Offline — biarkan saja, tidak force logout
+      }
+    };
+
+    const interval = setInterval(checkSession, 5 * 60 * 1000); // setiap 5 menit
+    return () => clearInterval(interval);
+  }, [router]);
 
   // Fetch navbar_logo & favicon from settings for sidebar branding
   useEffect(() => {

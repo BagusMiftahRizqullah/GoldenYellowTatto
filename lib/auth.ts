@@ -7,7 +7,7 @@ const SECRET = new TextEncoder().encode(
 );
 
 const COOKIE_NAME = "admin_token";
-const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
+const MAX_AGE = 60 * 60 * 24; // 1 day
 
 export interface AdminPayload {
   id: string;
@@ -31,7 +31,7 @@ export async function signToken(payload: AdminPayload): Promise<string> {
   return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("7d")
+    .setExpirationTime("1d")
     .sign(SECRET);
 }
 

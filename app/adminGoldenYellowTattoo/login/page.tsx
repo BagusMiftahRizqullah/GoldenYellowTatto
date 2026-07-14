@@ -25,6 +25,12 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+
+      // Simpan expiresAt di localStorage untuk pengecekan auto-logout
+      if (data.expiresAt) {
+        localStorage.setItem("admin_expires_at", data.expiresAt);
+      }
+
       router.push("/adminGoldenYellowTattoo");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Login failed");

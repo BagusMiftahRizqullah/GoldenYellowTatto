@@ -29,6 +29,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
     const token = await signToken({
       id: user.id,
       email: user.email,
@@ -45,6 +47,7 @@ export async function POST(req: NextRequest) {
         email: user.email,
         role: user.role,
       },
+      expiresAt: expiresAt.toISOString(),
     });
   } catch (error) {
     console.error("Login error:", error);
