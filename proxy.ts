@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
 const SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "goldenyellowtattoo-admin-secret-2026"
+  process.env.JWT_SECRET!
 );
 
 const COOKIE_NAME = "admin_token";

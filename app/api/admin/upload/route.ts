@@ -4,13 +4,13 @@ import crypto from "crypto";
 import { convertToWebP } from "@/lib/image-converter";
 
 const minio = new Client({
-  endPoint: process.env.MINIO_ENDPOINT || "s3.panel-kameela.web.id",
-  port: 443,
-  useSSL: true,
-  accessKey: process.env.MINIO_ACCESS_KEY || "admin",
-  secretKey: process.env.MINIO_SECRET_KEY || "Kameela@tech123",
+  endPoint: process.env.MINIO_ENDPOINT!,
+  port: parseInt(process.env.MINIO_PORT!),
+  useSSL: process.env.MINIO_USE_SSL === "true",
+  accessKey: process.env.MINIO_ACCESS_KEY!,
+  secretKey: process.env.MINIO_SECRET_KEY!,
 });
-const BUCKET = process.env.MINIO_BUCKET || "goldenyellowtattoo";
+const BUCKET = process.env.MINIO_BUCKET!;
 
 export async function POST(req: NextRequest) {
   try {
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
       "Content-Type": convertedType,
     });
 
-    const url = `https://${process.env.MINIO_ENDPOINT || "s3.panel-kameela.web.id"}/${BUCKET}/${filename}`;
+    const url = `${process.env.MINIO_USE_SSL === "true" ? "https" : "http"}://${process.env.MINIO_ENDPOINT}:${process.env.MINIO_PORT}/${BUCKET}/${filename}`;
     return NextResponse.json({ url, filename });
   } catch (error) {
     console.error("Upload error:", error);

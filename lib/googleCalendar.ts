@@ -34,7 +34,7 @@ import { prisma } from "@/lib/prisma";
  */
 
 // Calendar ID studio — ini email Gmail yang kalendernya diakses
-const STUDIO_CALENDAR_ID = "hellogoldenyellowtattoo@gmail.com";
+const STUDIO_CALENDAR_ID = process.env.GOOGLE_CALENDAR_ID!;
 
 // Default slot jam yang tersedia per hari (fallback jika belum di-set di admin)
 const DEFAULT_SLOT_TIMES = ["10:00", "13:00", "15:00", "17:00"];
@@ -89,8 +89,8 @@ export const MAX_BOOKINGS_PER_SLOT = DEFAULT_MAX_BOOKINGS;
  * Service account bertindak ATAS NAMA akun Gmail studio.
  */
 const getCalendarClient = () => {
-  let privateKey = process.env.GOOGLE_PRIVATE_KEY || "";
-  const clientEmail = process.env.GOOGLE_CLIENT_EMAIL || "";
+  let privateKey = process.env.GOOGLE_PRIVATE_KEY!;
+  const clientEmail = process.env.GOOGLE_CLIENT_EMAIL!;
 
   // Bersihkan private key dari kutip luar (jika ada)
   privateKey = privateKey.replace(/^"(.*)"$/, "$1");
