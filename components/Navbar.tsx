@@ -102,8 +102,8 @@ export default function Navbar() {
             <Image
               src={navbarLogo}
               alt="Golden Yellow Tattoo"
-              width={102}
-              height={102}
+              width={72}
+              height={72}
               className="object-contain"
               priority
               unoptimized

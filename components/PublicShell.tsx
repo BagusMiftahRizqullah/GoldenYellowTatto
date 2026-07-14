@@ -59,8 +59,8 @@ export default function PublicShell({ children }: { children: React.ReactNode })
               <Image
                 src={footerLogo}
                 alt="Golden Yellow Tattoo"
-                width={94}
-                height={94}
+                width={72}
+                height={72}
                 className="mb-4 object-contain"
                 unoptimized
               />
