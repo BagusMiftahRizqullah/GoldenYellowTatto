@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Client } from "minio";
 import crypto from "crypto";
+import { convertToWebP } from "@/lib/image-converter";
 
 const minio = new Client({
   endPoint: process.env.MINIO_ENDPOINT || "s3.panel-kameela.web.id",
@@ -19,12 +20,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "File wajib diupload" }, { status: 400 });
     }
 
-    const ext = file.name.split(".").pop() || "png";
-    const filename = `site/${crypto.randomUUID()}.${ext}`;
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    await minio.putObject(BUCKET, filename, buffer, buffer.length, {
-      "Content-Type": file.type || "image/png",
+    // Konversi ke WebP jika format mendukung (JPEG/PNG)
+    const { buffer: convertedBuffer, contentType: convertedType } =
+      await convertToWebP(buffer, file.type || "image/png");
+
+    const ext = convertedType === "image/webp" ? "webp" : file.name.split(".").pop() || "png";
+    const filename = `site/${crypto.randomUUID()}.${ext}`;
+
+    await minio.putObject(BUCKET, filename, convertedBuffer, convertedBuffer.length, {
+      "Content-Type": convertedType,
     });
 
     const url = `https://${process.env.MINIO_ENDPOINT || "s3.panel-kameela.web.id"}/${BUCKET}/${filename}`;

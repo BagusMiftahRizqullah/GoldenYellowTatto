@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { uploadToMinio, BUCKET_NAME } from "@/lib/minio";
 import crypto from "crypto";
+import { convertToWebP } from "@/lib/image-converter";
 
 export async function POST(req: NextRequest) {
   try {
@@ -47,11 +48,16 @@ export async function POST(req: NextRequest) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    const ext = file.name.split(".").pop() || "png";
+
+    // Konversi ke WebP jika format mendukung (JPEG/PNG)
+    const { buffer: convertedBuffer, contentType: convertedType } =
+      await convertToWebP(buffer, file.type);
+
+    const ext = convertedType === "image/webp" ? "webp" : file.name.split(".").pop() || "png";
     const prefix = (formData.get("prefix") as string) || "blog/";
     const uniqueName = `${prefix}${Date.now()}-${crypto.randomBytes(8).toString("hex")}.${ext}`;
 
-    const url = await uploadToMinio(BUCKET_NAME, uniqueName, buffer, file.type);
+    const url = await uploadToMinio(BUCKET_NAME, uniqueName, convertedBuffer, convertedType);
 
     return NextResponse.json(
       {
