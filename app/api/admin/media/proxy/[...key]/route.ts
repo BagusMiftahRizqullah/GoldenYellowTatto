@@ -18,8 +18,8 @@ const BUCKET_NAME = process.env.MINIO_BUCKET || "goldenyellowtattoo";
  * Path-based proxy untuk mengambil file dari MinIO.
  * Dibuat agar kompatibel dengan next/image (tidak pakai query string).
  *
- * Contoh: /api/admin/media/proxy/portfolio/1783829007840-2e8310f918014512.png
- * Resolve ke object key: "portfolio/1783829007840-2e8310f918014512.png"
+ * Contoh: /api/admin/media/proxy/portfolio/1783829007840-2e8310f918014512.webp
+ * Resolve ke object key: "portfolio/1783829007840-2e8310f918014512.webp"
  */
 export async function GET(
   req: NextRequest,

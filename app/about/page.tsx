@@ -593,7 +593,7 @@ function AwardsSection({ data }: { data: AboutPageData }) {
             >
               <div className="relative flex-shrink-0 w-[24px] sm:w-[32px] md:w-[38px] lg:w-[44px] flex items-center">
                 <Image
-                  src="/arch-left.png"
+                  src="/arch-left.webp"
                   alt=""
                   width={44}
                   height={120}
@@ -619,7 +619,7 @@ function AwardsSection({ data }: { data: AboutPageData }) {
 
               <div className="relative flex-shrink-0 w-[24px] sm:w-[32px] md:w-[38px] lg:w-[44px] flex items-center">
                 <Image
-                  src="/arch-right.png"
+                  src="/arch-right.webp"
                   alt=""
                   width={44}
                   height={120}

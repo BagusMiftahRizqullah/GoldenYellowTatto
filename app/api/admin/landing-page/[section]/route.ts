@@ -197,7 +197,7 @@ const defaultData: Record<string, Record<string, unknown>> = {
       "A space designed for creativity, comfort, and the highest standards of hygiene.",
     descriptionColor: "#666666",
     descriptionFont: "font-sans",
-    imageUrl: "/bg-about-us.png",
+    imageUrl: "/bg-about-us.webp",
     features: [
       {
         icon: "hygiene",

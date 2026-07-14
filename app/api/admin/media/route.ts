@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
 }
 
 /**
- * DELETE /api/admin/media?objectName=blog/xxx.png
+ * DELETE /api/admin/media?objectName=blog/xxx.webp
  * Hapus satu object dari Minio.
  */
 export async function DELETE(req: NextRequest) {

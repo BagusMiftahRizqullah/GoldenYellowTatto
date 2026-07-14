@@ -19,7 +19,7 @@ const defaults: Data = {
   title: "THE STUDIO", titleColor: "#1a1a1a", titleFont: "font-serif",
   description: "A space designed for creativity, comfort, and the highest standards of hygiene.",
   descriptionColor: "#666666", descriptionFont: "font-sans",
-  imageUrl: "/bg-about-us.png",
+  imageUrl: "/bg-about-us.webp",
   features: [
     { icon: "hygiene", title: "Medical-Grade Sterilization", desc: "Autoclave sterilized equipment for your safety." },
     { icon: "space", title: "Private Suites", desc: "Enjoy your session in a comfortable, private room." },

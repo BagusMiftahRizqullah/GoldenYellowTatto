@@ -48,7 +48,7 @@ const blogPosts: BlogPost[] = [
     date: '15 June 2026',
     category: 'Tattoo Styles',
     readTime: '6 min read',
-    image: '/1tatoexample.png',
+    image: '/1tatoexample.webp',
     author: 'Bagus Miftah',
     featured: true,
   },
@@ -60,7 +60,7 @@ const blogPosts: BlogPost[] = [
     date: '02 June 2026',
     category: 'Tattoo Care',
     readTime: '8 min read',
-    image: '/2tatoexample.png',
+    image: '/2tatoexample.webp',
     author: 'Maya Dewi',
   },
   {
@@ -71,7 +71,7 @@ const blogPosts: BlogPost[] = [
     date: '20 May 2026',
     category: 'Inspiration',
     readTime: '10 min read',
-    image: '/3tatoexample.png',
+    image: '/3tatoexample.webp',
     author: 'Bagus Miftah',
   },
   {
@@ -82,7 +82,7 @@ const blogPosts: BlogPost[] = [
     date: '08 May 2026',
     category: 'Tattoo Care',
     readTime: '5 min read',
-    image: '/4tatoexample.png',
+    image: '/4tatoexample.webp',
     author: 'Maya Dewi',
   },
   {
@@ -93,7 +93,7 @@ const blogPosts: BlogPost[] = [
     date: '22 April 2026',
     category: 'Tattoo Styles',
     readTime: '7 min read',
-    image: '/5tatoexample.png',
+    image: '/5tatoexample.webp',
     author: 'Bagus Miftah',
   },
   {
@@ -104,7 +104,7 @@ const blogPosts: BlogPost[] = [
     date: '10 April 2026',
     category: 'Inspiration',
     readTime: '6 min read',
-    image: '/6tatoexample.png',
+    image: '/6tatoexample.webp',
     author: 'Maya Dewi',
   },
 ];

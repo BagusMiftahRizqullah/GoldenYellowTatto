@@ -188,7 +188,7 @@ export default function SettingsPage() {
                 className={inputClass}
               />
               <p className={hintClass}>
-                URL logo yang tampil di navbar (format .webp atau .png)
+                URL logo yang tampil di navbar (format .webp atau .webp)
               </p>
             </div>
             <button
@@ -227,7 +227,7 @@ export default function SettingsPage() {
                 className={inputClass}
               />
               <p className={hintClass}>
-                Ikon website yang tampil di tab browser (format .ico, .png, atau .webp)
+                Ikon website yang tampil di tab browser (format .ico, .webp, atau .webp)
               </p>
             </div>
             <button
@@ -274,7 +274,7 @@ export default function SettingsPage() {
                 className={inputClass}
               />
               <p className={hintClass}>
-                URL logo yang tampil di footer (format .webp atau .png)
+                URL logo yang tampil di footer (format .webp atau .webp)
               </p>
             </div>
             <button

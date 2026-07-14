@@ -16,7 +16,7 @@ const achievements = [
 const AwardItem = ({ award }: { award: typeof achievements[0] }) => (
   <div className="flex items-center justify-center relative w-[28%] max-w-[200px] aspect-[4/3] shrink-0">
     <Image 
-      src="/arch-left.png" 
+      src="/arch-left.webp" 
       alt="Left Frame" 
       width={28} 
       height={64}
@@ -30,7 +30,7 @@ const AwardItem = ({ award }: { award: typeof achievements[0] }) => (
       <span className="text-[clamp(5px,1.1vw,9px)] font-bold tracking-[0.1em] uppercase text-gray-500 whitespace-normal w-full leading-tight">{award.subtitle}</span>
     </div>
     <Image 
-      src="/arch-right.png" 
+      src="/arch-right.webp" 
       alt="Right Frame" 
       width={28} 
       height={64}

@@ -25,7 +25,7 @@ const blogContents: Record<string, BlogContent> = {
     date: "15 June 2026",
     category: "Guide",
     readTime: "6 min read",
-    image: "/1tatoexample.png",
+    image: "/1tatoexample.webp",
     intro:
       "Memutuskan untuk membuat tattoo adalah langkah besar. Tapi memilih gaya yang tepat? Itu adalah seni tersendiri. Di Golden Yellow Tattoo, kami percaya bahwa setiap tattoo harus mencerminkan kepribadian, cerita, dan estetika unik setiap individu. Artikel ini akan memandumu melalui berbagai gaya tattoo populer dan membantumu menemukan yang paling cocok dengan dirimu.",
     sections: [
@@ -54,7 +54,7 @@ const blogContents: Record<string, BlogContent> = {
     date: "02 June 2026",
     category: "Aftercare",
     readTime: "8 min read",
-    image: "/2tatoexample.png",
+    image: "/2tatoexample.webp",
     intro:
       "Selamat! Kamu baru saja mendapatkan tattoo baru. Sekarang dimulai fase yang sama pentingnya dengan proses tattooing itu sendiri: perawatan. Perawatan yang tepat di minggu pertama akan sangat menentukan hasil akhir tattoo — warna, ketajaman garis, dan keawetan desainmu bergantung pada bagaimana kamu merawatnya sekarang. Ikuti panduan lengkap dari artist Golden Yellow Tattoo berikut ini.",
     sections: [
@@ -83,7 +83,7 @@ const blogContents: Record<string, BlogContent> = {
     date: "20 May 2026",
     category: "Culture",
     readTime: "10 min read",
-    image: "/3tatoexample.png",
+    image: "/3tatoexample.webp",
     intro:
       "Sebelum Canggu menjadi pusat tattoo modern, Bali sudah memiliki hubungan yang dalam dengan seni rajah tubuh. Dari ritual sakral di pedalaman hingga studio-studio dunia di pesisir, perjalanan tattoo Bali adalah cerita tentang tradisi, transformasi, dan identitas. Mari kita telusuri akar budaya yang membuat Bali menjadi salah satu destinasi tattoo terpenting di dunia.",
     sections: [
@@ -112,7 +112,7 @@ const blogContents: Record<string, BlogContent> = {
     date: "08 May 2026",
     category: "Tips",
     readTime: "5 min read",
-    image: "/4tatoexample.png",
+    image: "/4tatoexample.webp",
     intro:
       "Pertanyaan nomor satu yang selalu kami dengar: 'Sakit nggak?' Jawabannya: iya, tapi bisa dikelola. Rasa sakit adalah bagian natural dari proses tattooing — jarum menusuk lapisan dermis ribuan kali per menit. Tapi dengan persiapan yang tepat, pengalamanmu bisa jauh lebih nyaman. Berikut tips langsung dari artist berpengalaman Golden Yellow Tattoo.",
     sections: [
@@ -137,7 +137,7 @@ const blogContents: Record<string, BlogContent> = {
     date: "22 April 2026",
     category: "Trends",
     readTime: "7 min read",
-    image: "/5tatoexample.png",
+    image: "/5tatoexample.webp",
     intro:
       "Dunia tattoo terus berevolusi. Setiap tahun membawa tren baru, teknik baru, dan inspirasi baru. Di Golden Yellow Tattoo, artist kami selalu mengikuti perkembangan global sambil mempertahankan pendekatan personal. Inilah prediksi tren tattoo yang akan mendominasi tahun 2026 — di Bali dan di seluruh dunia.",
     sections: [
@@ -166,7 +166,7 @@ const blogContents: Record<string, BlogContent> = {
     date: "10 April 2026",
     category: "Guide",
     readTime: "6 min read",
-    image: "/6tatoexample.png",
+    image: "/6tatoexample.webp",
     intro:
       "Jadi kamu sudah memutuskan untuk membuat tattoo — langkah pertama yang paling penting adalah konsultasi. Ini bukan sekadar formalitas; konsultasi adalah fondasi dari tattoo yang sempurna. Di Golden Yellow Tattoo, kami meluangkan waktu untuk benar-benar memahami visimu sebelum jarum menyentuh kulit. Berikut panduan lengkap untuk konsultasi tattoo pertamamu.",
     sections: [

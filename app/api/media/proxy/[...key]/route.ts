@@ -18,8 +18,8 @@ const BUCKET_NAME = process.env.MINIO_BUCKET || "goldenyellowtattoo";
  * Tidak memerlukan autentikasi — digunakan oleh halaman publik
  * seperti /studio, /portfolio, /about, dll.
  *
- * Contoh: /api/media/proxy/portfolio/1783829007840-2e8310f918014512.png
- * Resolve ke object key: "portfolio/1783829007840-2e8310f918014512.png"
+ * Contoh: /api/media/proxy/portfolio/1783829007840-2e8310f918014512.webp
+ * Resolve ke object key: "portfolio/1783829007840-2e8310f918014512.webp"
  */
 export async function GET(
   _req: NextRequest,
