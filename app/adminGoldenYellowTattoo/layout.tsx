@@ -186,7 +186,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set(["Portofolio"]));
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const pathname = usePathname();
   const router = useRouter();
 

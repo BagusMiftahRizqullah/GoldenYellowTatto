@@ -604,14 +604,29 @@ export async function GET(
     const key = `landing_${section}`;
     const setting = await prisma.siteSetting.findUnique({ where: { key } });
 
-    if (!setting) {
-      return NextResponse.json(defaultData[section]);
+    const baseData = setting
+      ? { ...defaultData[section], ...JSON.parse(setting.value) }
+      : defaultData[section];
+
+    // Jika section "artists", ambil data artis dari database
+    if (section === "artists") {
+      const artists = await prisma.artist.findMany({
+        orderBy: { createdAt: "asc" },
+      });
+
+      const mappedArtists = artists.map((a) => ({
+        ...a,
+        photo: a.image,       // alias untuk komponen yang menggunakan "photo"
+        role: a.specialty,    // alias untuk komponen yang menggunakan "role"
+      }));
+
+      return NextResponse.json({
+        ...baseData,
+        artists: mappedArtists,
+      });
     }
 
-    return NextResponse.json({
-      ...defaultData[section],
-      ...JSON.parse(setting.value),
-    });
+    return NextResponse.json(baseData);
   } catch (error) {
     console.error(`GET landing-page/[section] error:`, error);
     const { section } = await params;

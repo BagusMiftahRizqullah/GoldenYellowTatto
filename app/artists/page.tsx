@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
+import { usePublicArtists, usePublicPortfolios } from "@/hooks/usePublicQueries";
+import { resolveImageUrl } from "@/lib/media-utils";
+import type { Artist as ApiArtist } from "@/lib/api-client";
 import {
   ArtistsHeroSkeleton,
   ArtistsGridSkeleton,
@@ -398,9 +400,26 @@ function ArtistsGridSection({ data }: { data: ArtistsPageData }) {
   );
 }
 
-// ─── Gallery Section (Static Placeholder) ────────────────────────────────────
+// ─── Gallery Section ─────────────────────────────────────────────────────────
 
-function GallerySection() {
+function GallerySection({ artistNames }: { artistNames: string[] }) {
+  const { data: portfolioData, isLoading } = usePublicPortfolios({
+    limit: 12,
+  });
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  const portfolios = portfolioData?.portfolios || [];
+
+  // Filter portfolios that match the given artist names
+  const filteredPortfolios = artistNames.length > 0
+    ? portfolios.filter((p) => {
+        const artistName = p.artist?.name || "";
+        return artistNames.some(
+          (an) => artistName.toLowerCase().includes(an.toLowerCase())
+        );
+      })
+    : portfolios;
+
   return (
     <section className="relative overflow-hidden">
       {/* Dark marble / stone textured background */}
@@ -446,15 +465,81 @@ function GallerySection() {
           </div>
         </motion.div>
 
-        {/* Placeholder — gallery will be loaded from portfolios */}
-        <div className="text-center py-16">
-          <p className="font-sans text-sm md:text-base text-[#A89F91]">
-            Explore our full portfolio at{" "}
-            <a href="/portfolio" className="text-[#ba8426] underline hover:text-[#D4AF37] transition-colors">
-              /portfolio
-            </a>
-          </p>
-        </div>
+        {isLoading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div
+                key={i}
+                className="aspect-square bg-[#2a2522] animate-pulse rounded-sm"
+              />
+            ))}
+          </div>
+        ) : filteredPortfolios.length > 0 ? (
+          <>
+            {/* Masonry-style grid */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4"
+            >
+              {filteredPortfolios.slice(0, 12).map((item, i) => (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: i * 0.05 }}
+                  onClick={() => setSelectedIndex(selectedIndex === i ? null : i)}
+                  className="group relative aspect-square overflow-hidden rounded-sm cursor-pointer border border-[#1a1512]/20 hover:border-[#ba8426]/30 transition-all duration-300"
+                >
+                  <Image
+                    src={resolveImageUrl(item.imageUrl)}
+                    alt={item.title}
+                    fill
+                    className="object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                  {/* Overlay */}
+                  <div
+                    className={`absolute inset-0 bg-gradient-to-t from-[#1a1512]/90 via-[#1a1512]/20 to-transparent flex flex-col justify-end p-3 md:p-4 transition-opacity duration-300 ${
+                      selectedIndex === i ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                    }`}
+                  >
+                    <h4 className="font-serif text-sm md:text-base font-bold text-[#F5EFE6] leading-tight">
+                      {item.title}
+                    </h4>
+                    {item.artist?.name && (
+                      <p className="font-sans text-[10px] md:text-xs text-[#ba8426] mt-1 tracking-wider uppercase">
+                        {item.artist.name}
+                      </p>
+                    )}
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+
+            {/* CTA to full portfolio */}
+            <div className="text-center mt-12">
+              <a
+                href="/portfolio"
+                className="inline-flex items-center gap-2 px-8 py-3 border border-[#F5EFE6]/25 text-[#F5EFE6]/80 text-[10px] font-bold tracking-[0.2em] uppercase font-sans hover:bg-[#F5EFE6]/10 hover:border-[#F5EFE6]/40 transition-colors duration-300 rounded-sm"
+              >
+                View Full Portfolio
+                <span className="text-sm">→</span>
+              </a>
+            </div>
+          </>
+        ) : (
+          <div className="text-center py-16">
+            <p className="font-sans text-sm md:text-base text-[#A89F91]">
+              Explore our full portfolio at{" "}
+              <a href="/portfolio" className="text-[#ba8426] underline hover:text-[#D4AF37] transition-colors">
+                /portfolio
+              </a>
+            </p>
+          </div>
+        )}
 
         {/* Bottom decor */}
         <div className="flex items-center justify-center gap-2 mt-16">
@@ -544,23 +629,25 @@ function CTASection() {
 // ─── Page Entry ─────────────────────────────────────────────────────────────
 
 export default function ArtistsPage() {
-  const { data: apiData, isLoading } = usePublicLandingPageSection("artists");
+  const { data: apiArtists, isLoading } = usePublicArtists();
 
   const data: ArtistsPageData = useMemo(() => {
-    if (apiData && typeof apiData === "object") {
-      const api = apiData as Partial<ArtistsPageData>;
+    if (apiArtists && Array.isArray(apiArtists)) {
+      const mappedArtists: Artist[] = apiArtists.map((a: ApiArtist) => ({
+        name: a.name || "",
+        role: a.specialty || "",
+        photo: a.image || "",
+        instagram: a.instagram || "",
+        bio: a.bio || "",
+      }));
       return {
-        title: api.title || defaults.title,
-        titleColor: api.titleColor || defaults.titleColor,
-        titleFont: api.titleFont || defaults.titleFont,
-        description: api.description || defaults.description,
-        descriptionColor: api.descriptionColor || defaults.descriptionColor,
-        descriptionFont: api.descriptionFont || defaults.descriptionFont,
-        artists: Array.isArray(api.artists) ? api.artists : defaults.artists,
+        ...defaults,
+        title: "OUR ARTISTS",
+        artists: mappedArtists,
       };
     }
     return defaults;
-  }, [apiData]);
+  }, [apiArtists]);
 
   if (isLoading) {
     return (
@@ -574,7 +661,7 @@ export default function ArtistsPage() {
     <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512]">
       <HeroSection data={data} />
       <ArtistsGridSection data={data} />
-      <GallerySection />
+      <GallerySection artistNames={data.artists.map((a) => a.name).filter(Boolean)} />
       <CTASection />
     </main>
   );

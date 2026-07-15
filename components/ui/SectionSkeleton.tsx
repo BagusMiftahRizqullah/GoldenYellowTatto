@@ -768,33 +768,158 @@ export function ContactPageSkeleton() {
 
 export function BlogsPageSkeleton() {
   return (
-    <main className="min-h-screen bg-[#f4efed]">
-      {/* Hero */}
-      <section className="relative h-[40vh] min-h-[350px] bg-[#0f0b0a] flex items-center justify-center">
-        <div className="text-center flex flex-col items-center gap-4">
-          <SkeletonBlock className="w-32 h-4 bg-[#2a1f1a]" />
-          <SkeletonBlock className="w-72 md:w-96 h-12 bg-[#2a1f1a]" />
-          <SkeletonBlock className="w-64 h-5 bg-[#2a1f1a]" />
+    <main className="min-h-screen bg-[#f4efed] overflow-x-hidden">
+      {/* 1. Hero — fullscreen skeleton */}
+      <section className="relative h-[55vh] md:h-[65vh] min-h-[450px] bg-[#0f0b0a] flex items-center justify-center overflow-hidden">
+        <div className="relative z-10 text-center px-4 max-w-3xl mx-auto flex flex-col items-center gap-4">
+          {/* Label */}
+          <SkeletonBlock className="w-48 h-4 bg-[#2a1f1a]" />
+          {/* Title */}
+          <SkeletonBlock className="w-[280px] sm:w-[400px] md:w-[500px] lg:w-[600px] h-14 md:h-20 lg:h-24 bg-[#2a1f1a]" />
+          {/* Description */}
+          <SkeletonBlock className="w-64 md:w-96 h-5 bg-[#2a1f1a] mt-2" />
+        </div>
+        {/* Gradient transition */}
+        <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#f4efed] to-transparent pointer-events-none" />
+      </section>
+
+      {/* 2. Featured Article */}
+      <section className="py-16 md:py-24 bg-[#f4efed] relative overflow-hidden">
+        <div className="container mx-auto px-4 lg:px-12 relative z-10">
+          {/* Featured label */}
+          <div className="text-center mb-12">
+            <div className="flex items-center justify-center gap-3 mb-6">
+              <SkeletonBlock className="w-8 h-px" />
+              <SkeletonBlock className="w-20 h-4" />
+            </div>
+          </div>
+
+          {/* Featured card — horizontal layout */}
+          <div className="flex flex-col lg:flex-row items-stretch bg-[#faf7f3] border border-[#C4BCB3]/20 overflow-hidden">
+            {/* Image */}
+            <div className="relative w-full lg:w-7/12 aspect-[16/10] lg:aspect-auto lg:min-h-[380px] bg-[#1a1512]">
+              <SkeletonBlock className="w-full h-full bg-[#2a1f1a]" />
+              {/* Category badge — top-left */}
+              <div className="absolute top-4 left-4">
+                <SkeletonBlock className="w-24 h-7" />
+              </div>
+            </div>
+            {/* Content */}
+            <div className="w-full lg:w-5/12 flex flex-col justify-center p-8 md:p-12 lg:p-14">
+              {/* Gold divider */}
+              <div className="flex items-center justify-center gap-3 py-3">
+                <SkeletonBlock className="w-8 h-px" />
+                <SkeletonBlock className="w-1.5 h-1.5" />
+                <SkeletonBlock className="w-8 h-px" />
+              </div>
+              {/* Title */}
+              <SkeletonBlock className="w-full h-8 md:h-10 mt-3" />
+              <SkeletonBlock className="w-3/4 h-8 md:h-10 mb-4" />
+              {/* Excerpt */}
+              <SkeletonBlock className="w-full h-4" />
+              <SkeletonBlock className="w-full h-4" />
+              <SkeletonBlock className="w-2/3 h-4 mb-6" />
+              {/* Meta */}
+              <div className="flex items-center gap-3 mb-6">
+                <SkeletonBlock className="w-24 h-4" />
+                <SkeletonBlock className="w-2 h-2 rounded-full" />
+                <SkeletonBlock className="w-20 h-4" />
+                <SkeletonBlock className="w-2 h-2 rounded-full" />
+                <SkeletonBlock className="w-16 h-4" />
+              </div>
+              {/* Read more */}
+              <SkeletonBlock className="w-32 h-4" />
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Blog Grid */}
-      <section className="py-16 bg-[#f4efed]">
+      {/* 3. Blog Categories Filter */}
+      <section className="py-10 bg-[#f4efed]">
         <div className="container mx-auto px-4 lg:px-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="flex items-center justify-center flex-wrap gap-2 md:gap-3">
+            {[...Array(4)].map((_, i) => (
+              <SkeletonBlock key={i} className="w-24 md:w-28 h-10" />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Latest Articles Grid */}
+      <section className="py-16 md:py-24 bg-[#f4efed]">
+        <div className="container mx-auto px-4 lg:px-12">
+          {/* Section header */}
+          <div className="text-center mb-14 md:mb-18 flex flex-col items-center gap-3">
+            <div className="flex items-center justify-center gap-3 mb-6">
+              <SkeletonBlock className="w-8 h-px" />
+              <SkeletonBlock className="w-32 h-4" />
+            </div>
+            <SkeletonBlock className="w-72 md:w-96 h-8 md:h-10" />
+          </div>
+
+          {/* Cards grid — 3 columns */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="flex flex-col gap-3">
-                <SkeletonBlock className="w-full aspect-[16/10] rounded" />
-                <SkeletonBlock className="w-24 h-4" />
-                <SkeletonBlock className="w-full h-6" />
-                <SkeletonBlock className="w-full h-5" />
-                <SkeletonBlock className="w-3/4 h-5" />
-                <div className="flex gap-2 mt-2">
-                  <SkeletonBlock className="w-16 h-4" />
-                  <SkeletonBlock className="w-16 h-4" />
+              <div key={i} className="flex flex-col h-full">
+                {/* Image */}
+                <div className="relative aspect-[4/3] overflow-hidden mb-5 bg-[#1a1512]/10">
+                  <SkeletonBlock className="w-full h-full" />
+                  {/* Category badge — top-left */}
+                  <div className="absolute top-3 left-3">
+                    <SkeletonBlock className="w-20 h-6" />
+                  </div>
                 </div>
+                {/* Meta */}
+                <div className="flex items-center gap-2 mb-2">
+                  <SkeletonBlock className="w-12 h-3" />
+                  <SkeletonBlock className="w-1.5 h-1.5 rounded-full" />
+                  <SkeletonBlock className="w-16 h-3" />
+                  <SkeletonBlock className="w-1.5 h-1.5 rounded-full" />
+                  <SkeletonBlock className="w-20 h-3" />
+                </div>
+                {/* Title */}
+                <SkeletonBlock className="w-full h-5 mb-2" />
+                <SkeletonBlock className="w-3/4 h-5 mb-2" />
+                {/* Excerpt */}
+                <SkeletonBlock className="w-full h-3.5 mb-1.5" />
+                <SkeletonBlock className="w-full h-3.5 mb-1.5" />
+                <SkeletonBlock className="w-2/3 h-3.5 mb-3 flex-1" />
+                {/* Read more */}
+                <SkeletonBlock className="w-28 h-3" />
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Newsletter CTA */}
+      <section className="py-20 md:py-28 bg-[#0f0b0a] border-y border-[#F5EFE6]/5 relative overflow-hidden">
+        {/* Decorative elements */}
+        <div className="absolute top-0 left-0 w-64 h-64 border-l border-t border-[#ba8426]/10 pointer-events-none" />
+        <div className="absolute bottom-0 right-0 w-64 h-64 border-r border-b border-[#ba8426]/10 pointer-events-none" />
+
+        <div className="container mx-auto px-4 lg:px-12 relative z-10">
+          <div className="text-center max-w-xl mx-auto flex flex-col items-center gap-4">
+            {/* Label */}
+            <SkeletonBlock className="w-40 h-3 bg-[#2a1f1a]" />
+            {/* Heading */}
+            <SkeletonBlock className="w-64 md:w-80 h-10 md:h-12 bg-[#2a1f1a]" />
+            {/* Description */}
+            <SkeletonBlock className="w-full h-4 bg-[#2a1f1a]" />
+            <SkeletonBlock className="w-3/4 h-4 bg-[#2a1f1a] mb-4" />
+            {/* Gold divider */}
+            <div className="flex items-center justify-center gap-3 py-3">
+              <SkeletonBlock className="w-8 h-px bg-[#2a1f1a]" />
+              <SkeletonBlock className="w-1.5 h-1.5 bg-[#2a1f1a]" />
+              <SkeletonBlock className="w-8 h-px bg-[#2a1f1a]" />
+            </div>
+            {/* Form */}
+            <div className="flex flex-col sm:flex-row gap-3 mt-4 w-full">
+              <SkeletonBlock className="flex-1 h-14 bg-[#2a1f1a]" />
+              <SkeletonBlock className="w-full sm:w-36 h-14 bg-[#2a1f1a]" />
+            </div>
+            {/* Small note */}
+            <SkeletonBlock className="w-36 h-3 bg-[#2a1f1a] mt-5" />
           </div>
         </div>
       </section>

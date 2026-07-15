@@ -4,6 +4,7 @@ import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { usePublicPortfolios, usePublicLandingPageSection } from '@/hooks/usePublicQueries';
+import { toProxyUrl } from '@/lib/media-utils';
 
 // ────────────────────────────────────────────────────────
 // Types
@@ -174,7 +175,7 @@ function Lightbox({
           <div className="absolute inset-0 blur-[80px] opacity-20 bg-[#c9a84c] rounded-full scale-75" />
 
           <img
-            src={item.image}
+            src={toProxyUrl(item.image)}
             alt={item.title}
             className="relative max-w-full max-h-[80vh] object-contain shadow-2xl"
           />
@@ -636,7 +637,7 @@ export default function PortfolioPage() {
                           )}
 
                           <img
-                            src={item.image}
+                            src={toProxyUrl(item.image)}
                             alt={item.title}
                             className={`absolute inset-0 w-full h-full object-cover transition-all duration-600 ease-out ${
                               loadedImages.has(item.id)
@@ -879,7 +880,7 @@ export default function PortfolioPage() {
                         )}
 
                         <img
-                          src={item.image}
+                          src={toProxyUrl(item.image)}
                           alt={item.title}
                           className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
                             loadedImages.has(item.id) ? 'opacity-100 scale-100' : 'opacity-0 scale-105'

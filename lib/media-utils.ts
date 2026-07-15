@@ -27,7 +27,10 @@ export function extractObjectName(url: string): string | null {
     const parsed = new URL(url);
     const pathSegments = parsed.pathname.split("/").filter(Boolean);
     if (pathSegments.length < 2) return null;
-    return pathSegments.slice(1).join("/");
+    const result = pathSegments.slice(1).join("/");
+    // Pastikan tidak mengembalikan string kosong
+    if (!result) return null;
+    return result;
   } catch {
     // URL relatif — cek apakah ini URL proxy
     const proxyPatterns = [
@@ -37,6 +40,8 @@ export function extractObjectName(url: string): string | null {
     for (const prefix of proxyPatterns) {
       if (url.startsWith(prefix)) {
         const objectName = url.slice(prefix.length);
+        // Jika objectName kosong, return null (bukan empty string)
+        if (!objectName) return null;
         // Decode jika sebelumnya di-encode (misal %2F → /)
         try {
           return decodeURIComponent(objectName);
@@ -66,6 +71,8 @@ export function toProxyUrl(url: string | null | undefined): string | null {
     .split("/")
     .map((seg) => encodeURIComponent(seg))
     .join("/");
+  // Pastikan encoded tidak kosong untuk mencegah URL proxy invalid
+  if (!encoded) return null;
   return `/api/admin/media/proxy/${encoded}`;
 }
 
@@ -85,6 +92,8 @@ export function toPublicProxyUrl(url: string | null | undefined): string | null 
     .split("/")
     .map((seg) => encodeURIComponent(seg))
     .join("/");
+  // Pastikan encoded tidak kosong untuk mencegah URL proxy invalid
+  if (!encoded) return null;
   return `/api/media/proxy/${encoded}`;
 }
 

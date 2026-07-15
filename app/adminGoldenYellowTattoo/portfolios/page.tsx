@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import MediaLibrary from "@/components/admin/MediaLibrary";
+import { toProxyUrl } from "@/lib/media-utils";
 import {
   usePortfolios,
   useCreatePortfolio,
@@ -33,7 +34,7 @@ export default function PortfoliosPage() {
   const [categorySlug, setCategorySlug] = useState("");
   const [page, setPage] = useState(1);
 
-  const limit = 20;
+  const limit = 10;
 
   const {
     data: portfolioData,
@@ -42,13 +43,12 @@ export default function PortfoliosPage() {
     page,
     limit,
     search: search || undefined,
-    categoryId: undefined,
-    artistId: undefined,
+    category: categorySlug || undefined,
   });
 
-  const portfolios: PortfolioItem[] = (portfolioData as any)?.portfolios ?? portfolioData ?? [];
-  const totalPages = (portfolioData as any)?.totalPages ?? 1;
-  const total = (portfolioData as any)?.total ?? portfolios.length;
+  const portfolios: PortfolioItem[] = portfolioData?.portfolios ?? [];
+  const totalPages = portfolioData?.totalPages ?? 1;
+  const total = portfolioData?.total ?? portfolios.length;
   const { data: artists = [] } = useArtists();
   const { data: categories = [] } = usePortfolioCategories();
 
@@ -102,7 +102,7 @@ export default function PortfoliosPage() {
     setEditMode(true);
     setFormId(item.id);
     setFormTitle(item.title);
-    setFormImage(item.image);
+    setFormImage(item.imageUrl);
     setFormCategoryId(item.categoryId ?? "");
     setFormArtistId(item.artistId ?? "");
     setFormError("");
@@ -141,7 +141,7 @@ export default function PortfoliosPage() {
 
     const payload: Partial<PortfolioItem> = {
       title: formTitle.trim(),
-      image: formImage.trim(),
+      imageUrl: formImage.trim(),
       artistId: formArtistId || undefined,
       categoryId: formCategoryId || undefined,
     };
@@ -286,31 +286,34 @@ export default function PortfoliosPage() {
                     <td className="px-4 py-3 text-[11px] text-[#1A1A1A]/40">
                       {(page - 1) * limit + idx + 1}
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="w-14 h-14 rounded-lg border border-[#C4BCB3]/20 overflow-hidden bg-[#f5f3f0]/50 relative shrink-0">
-                        {item.image ? (
-                          <Image
-                            src={item.image}
-                            alt={item.title}
-                            fill
-                            sizes="56px"
-                            className="object-cover"
-                            unoptimized
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).style.display =
-                                "none";
-                            }}
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <ImageIcon
-                              size={18}
-                              className="text-[#1A1A1A]/25"
-                            />
-                          </div>
-                        )}
-                      </div>
-                    </td>
+                     <td className="px-4 py-3">
+                       <div className="w-14 h-14 rounded-lg border border-[#C4BCB3]/20 overflow-hidden bg-[#f5f3f0]/50 relative shrink-0">
+                         {(() => {
+                           const proxyUrl = toProxyUrl(item.imageUrl);
+                           return proxyUrl ? (
+                             <Image
+                               src={proxyUrl}
+                               alt={item.title}
+                               fill
+                               sizes="56px"
+                               className="object-cover"
+                               unoptimized
+                               onError={(e) => {
+                                 (e.target as HTMLImageElement).style.display =
+                                   "none";
+                               }}
+                             />
+                           ) : (
+                             <div className="w-full h-full flex items-center justify-center">
+                               <ImageIcon
+                                 size={18}
+                                 className="text-[#1A1A1A]/25"
+                               />
+                             </div>
+                           );
+                         })()}
+                       </div>
+                     </td>
                     <td className="px-4 py-3 text-[12px] font-semibold text-[#1A1A1A] max-w-[200px] truncate">
                       {item.title}
                     </td>
@@ -387,26 +390,29 @@ export default function PortfoliosPage() {
                 className="p-3 sm:p-4 hover:bg-[#f5f3f0]/30 transition-colors"
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg border border-[#C4BCB3]/20 overflow-hidden bg-[#f5f3f0]/50 relative shrink-0">
-                    {item.image ? (
-                      <Image
-                        src={item.image}
-                        alt={item.title}
-                        fill
-                        sizes="64px"
-                        className="object-cover"
-                        unoptimized
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).style.display =
-                            "none";
-                        }}
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <ImageIcon size={18} className="text-[#1A1A1A]/25" />
-                      </div>
-                    )}
-                  </div>
+                   <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg border border-[#C4BCB3]/20 overflow-hidden bg-[#f5f3f0]/50 relative shrink-0">
+                     {(() => {
+                       const proxyUrl = toProxyUrl(item.imageUrl);
+                       return proxyUrl ? (
+                         <Image
+                           src={proxyUrl}
+                           alt={item.title}
+                           fill
+                           sizes="64px"
+                           className="object-cover"
+                           unoptimized
+                           onError={(e) => {
+                             (e.target as HTMLImageElement).style.display =
+                               "none";
+                           }}
+                         />
+                       ) : (
+                         <div className="w-full h-full flex items-center justify-center">
+                           <ImageIcon size={18} className="text-[#1A1A1A]/25" />
+                         </div>
+                       );
+                     })()}
+                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <p className="font-extrabold text-[#1A1A1A] text-sm truncate">
@@ -566,22 +572,25 @@ export default function PortfoliosPage() {
                     Pustaka
                   </button>
                 </div>
-                {/* Preview */}
-                {formImage && (
-                  <div className="mt-2 w-full h-32 rounded-lg border border-[#C4BCB3]/20 overflow-hidden bg-[#f5f3f0]/50 relative">
-                    <Image
-                      src={formImage}
-                      alt="Preview"
-                      fill
-                      sizes="400px"
-                      className="object-cover"
-                      unoptimized
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).style.display = "none";
-                      }}
-                    />
-                  </div>
-                )}
+                 {/* Preview */}
+                 {(() => {
+                   const proxyUrl = toProxyUrl(formImage);
+                   return proxyUrl ? (
+                     <div className="mt-2 w-full h-32 rounded-lg border border-[#C4BCB3]/20 overflow-hidden bg-[#f5f3f0]/50 relative">
+                       <Image
+                         src={proxyUrl}
+                         alt="Preview"
+                         fill
+                         sizes="400px"
+                         className="object-cover"
+                         unoptimized
+                         onError={(e) => {
+                           (e.target as HTMLImageElement).style.display = "none";
+                         }}
+                       />
+                     </div>
+                   ) : null;
+                 })()}
               </div>
 
               {/* Category */}

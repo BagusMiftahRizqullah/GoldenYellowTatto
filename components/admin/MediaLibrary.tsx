@@ -219,12 +219,12 @@ export default function MediaLibrary({
             </div>
           ) : (
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
-              {items.map((item) => {
+              {items.map((item, index) => {
                 const isSelected = selectedUrl === item.url;
                 const video = isVideo(item.url);
                 return (
                   <div
-                    key={item.objectName}
+                    key={item.objectName || `media-${index}`}
                     onClick={() =>
                       setSelectedUrl(isSelected ? null : item.url)
                     }
@@ -265,7 +265,7 @@ export default function MediaLibrary({
                     )}
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1A1A1A]/80 via-[#1A1A1A]/40 to-transparent p-2 opacity-0 group-hover:opacity-100 transition-opacity">
                       <p className="text-[9px] text-white truncate font-medium">
-                        {item.objectName.split("/").pop() || item.objectName}
+                        {item.objectName?.split("/").pop() || item.objectName || "—"}
                       </p>
                       <p className="text-[9px] text-[#C4BCB3]">
                         {formatSize(item.size)}

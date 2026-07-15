@@ -87,7 +87,7 @@ export interface PortfolioItem {
   id: string;
   title: string;
   description?: string;
-  image: string;
+  imageUrl: string;
   artistId?: string;
   artist?: Artist;
   categoryId?: string;
@@ -199,7 +199,8 @@ export async function logoutApi(): Promise<void> {
 // ─── Settings (public & admin) ───────────────────────
 
 export async function fetchPublicSettings(): Promise<SettingValue> {
-  return request("/api/settings");
+  const res = await request<{ settings: SettingValue }>("/api/settings");
+  return (res.settings ?? {}) as SettingValue;
 }
 
 export async function fetchAdminSettings(): Promise<SettingValue> {
@@ -321,11 +322,13 @@ export async function deleteUserApi(id: string): Promise<void> {
 // ─── Artists (admin) ─────────────────────────────────
 
 export async function fetchArtists(): Promise<Artist[]> {
-  return request("/api/admin/artists");
+  const data = await request<{ artists: Artist[] }>("/api/admin/artists");
+  return data.artists ?? [];
 }
 
 export async function fetchPublicArtists(): Promise<Artist[]> {
-  return request("/api/artists");
+  const data = await request<{ artists: Artist[] }>("/api/artists");
+  return data.artists ?? [];
 }
 
 export async function createArtistApi(data: Partial<Artist>): Promise<void> {
@@ -397,7 +400,8 @@ export async function deleteBlogApi(slug: string): Promise<void> {
 // ─── Blog Categories ─────────────────────────────────
 
 export async function fetchBlogCategories(): Promise<BlogCategory[]> {
-  return request("/api/admin/blog-categories");
+  const data = await request<{ categories: BlogCategory[] }>("/api/admin/blog-categories");
+  return data.categories ?? [];
 }
 
 export async function createBlogCategoryApi(data: {
@@ -436,14 +440,14 @@ export async function fetchPortfolios(params: {
   page?: number;
   limit?: number;
   search?: string;
-  categoryId?: string;
+  category?: string;
   artistId?: string;
-}): Promise<{ portfolios: PortfolioItem[]; totalPages: number }> {
+}): Promise<{ portfolios: PortfolioItem[]; total: number; page: number; totalPages: number }> {
   const sp = new URLSearchParams();
   if (params.page) sp.set("page", String(params.page));
   if (params.limit) sp.set("limit", String(params.limit));
   if (params.search) sp.set("search", params.search);
-  if (params.categoryId) sp.set("categoryId", params.categoryId);
+  if (params.category) sp.set("category", params.category);
   if (params.artistId) sp.set("artistId", params.artistId);
   return request(`/api/admin/portfolios?${sp.toString()}`);
 }
@@ -480,7 +484,8 @@ export async function deletePortfolioApi(id: string): Promise<void> {
 // ─── Portfolio Categories ────────────────────────────
 
 export async function fetchPortfolioCategories(): Promise<PortfolioCategory[]> {
-  return request("/api/admin/portfolio-categories");
+  const data = await request<{ categories: PortfolioCategory[] }>("/api/admin/portfolio-categories");
+  return data.categories ?? [];
 }
 
 export async function createPortfolioCategoryApi(data: {
@@ -541,7 +546,10 @@ export async function fetchMedia(params: {
   const sp = new URLSearchParams();
   if (params.prefix) sp.set("prefix", params.prefix);
   if (params.max) sp.set("max", String(params.max));
-  return request(`/api/admin/media?${sp.toString()}`);
+  const data = await request<{ items: MediaItem[] }>(
+    `/api/admin/media?${sp.toString()}`
+  );
+  return data.items ?? [];
 }
 
 export async function deleteMediaApi(objectName: string): Promise<void> {

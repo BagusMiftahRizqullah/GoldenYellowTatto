@@ -312,7 +312,7 @@ export function usePortfolios(params: {
   page?: number;
   limit?: number;
   search?: string;
-  categoryId?: string;
+  category?: string;
   artistId?: string;
 }) {
   return useQuery({
