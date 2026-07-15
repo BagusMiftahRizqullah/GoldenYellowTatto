@@ -6,10 +6,10 @@ import {
   useBookings,
   useUpdateBooking,
   useSendWAReminder,
+  useArtists,
   statusColors,
   statusLabels,
   type Booking,
-  type Artist,
 } from "@/hooks/useAdminQueries";
 import Loading from "@/components/Loading";
 import { toProxyUrl } from "@/lib/media-utils";
@@ -28,24 +28,14 @@ export default function BookingsPage() {
   // Edit modal
   const [editingBooking, setEditingBooking] = useState<Booking | null>(null);
   const [editForm, setEditForm] = useState<Record<string, string>>({});
-  const [artists, setArtists] = useState<Artist[]>([]);
 
   const { data, isLoading, isError, error } = useBookings(page, statusFilter, search);
   const { mutate: updateBooking, isPending: savingEdit } = useUpdateBooking();
   const { mutate: sendWA, isPending: sendingWA } = useSendWAReminder();
+  const { data: artists = [] } = useArtists();
 
   const bookings = data?.bookings ?? [];
   const totalPages = data?.totalPages ?? 1;
-
-  // Fetch artists when edit modal opens
-  useEffect(() => {
-    if (editingBooking) {
-      fetch("/api/admin/artists")
-        .then((r) => r.json())
-        .then((d) => setArtists(d.artists || []))
-        .catch(() => setArtists([]));
-    }
-  }, [editingBooking]);
 
   const openEditModal = (b: Booking) => {
     setEditingBooking(b);

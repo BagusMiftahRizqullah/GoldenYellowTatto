@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { StudioPageSkeleton } from '@/components/ui/SectionSkeleton';
 import { toPublicProxyUrl } from '@/lib/media-utils';
+import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
 
 // ────────────────────────────────────────────────────────────────
 // Helper — resolve URL gambar untuk MinIO proxy publik
@@ -253,16 +255,6 @@ function Lightbox({
   );
 }
 
-function LoadingSkeleton() {
-  return (
-    <main className="min-h-screen bg-[#f4efed] overflow-x-hidden">
-      <section className="relative h-screen min-h-[600px] max-h-[900px] flex items-center justify-center bg-[#0f0b0a]">
-        <div className="text-[#F5EFE6]/40 text-lg font-serif animate-pulse">Loading...</div>
-      </section>
-    </main>
-  );
-}
-
 // ────────────────────────────────────────────────────────────────
 // Animation Variants
 // ────────────────────────────────────────────────────────────────
@@ -295,25 +287,9 @@ const cardVariant = {
 // Main Page Component
 // ────────────────────────────────────────────────────────────────
 export default function StudioPage() {
-  const [data, setData] = useState<StudioPageData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data: apiData, isLoading } = usePublicLandingPageSection("page_studio");
+  const data = apiData as unknown as StudioPageData | null | undefined;
   const [lightboxImage, setLightboxImage] = useState<GalleryImage | null>(null);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const res = await fetch('/api/admin/landing-page/page_studio');
-        if (!res.ok) throw new Error('Failed to fetch');
-        const json = await res.json();
-        setData(json);
-      } catch (err) {
-        console.error('Failed to load studio page data:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
 
   const openLightbox = useCallback((image: GalleryImage) => {
     setLightboxImage(image);
@@ -351,12 +327,8 @@ export default function StudioPage() {
     return { prefix: '', italic: title };
   }, [data?.experienceTitle]);
 
-  if (loading) {
-    return <LoadingSkeleton />;
-  }
-
-  if (!data) {
-    return <LoadingSkeleton />;
+  if (isLoading || !data) {
+    return <StudioPageSkeleton />;
   }
 
   return (

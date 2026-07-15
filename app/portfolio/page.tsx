@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
+import { usePublicPortfolios, usePublicLandingPageSection } from '@/hooks/usePublicQueries';
 
 // ────────────────────────────────────────────────────────
 // Types
@@ -391,13 +392,6 @@ interface ApiPortfolioItem {
   updatedAt: string;
 }
 
-interface ApiResponse {
-  portfolios: ApiPortfolioItem[];
-  total: number;
-  page: number;
-  totalPages: number;
-}
-
 // ────────────────────────────────────────────────────────
 // Helper to map API data to UI model
 // ────────────────────────────────────────────────────────
@@ -419,12 +413,6 @@ function mapToPortfolioItem(api: ApiPortfolioItem): PortfolioItem {
 const ITEMS_PER_PAGE = 9;
 
 export default function PortfolioPage() {
-  const [allItems, setAllItems] = useState<PortfolioItem[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [pageData, setPageData] = useState<PortfolioPageData>(defaultPageData);
-
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -434,45 +422,33 @@ export default function PortfolioPage() {
 
   const featuredRef = useRef<HTMLDivElement>(null);
 
-  // ── Fetch page data from Appearance editor ─────────────
-  useEffect(() => {
-    fetch('/api/admin/landing-page/page_portfolio')
-      .then((r) => r.json())
-      .then((j) => setPageData({ ...defaultPageData, ...j }))
-      .catch(() => {});
-  }, []);
+  // ── Fetch page data & portfolios via React Query ─────
+  const { data: landingData, isLoading: pageLoading } = usePublicLandingPageSection("page_portfolio");
+  const pageData: PortfolioPageData = (landingData as Record<string, unknown> | undefined)
+    ? { ...defaultPageData, ...(landingData as Partial<PortfolioPageData>) }
+    : defaultPageData;
 
-  // ── Fetch all portfolios from API ──────────────────────
-  useEffect(() => {
-    async function fetchPortfolios() {
-      try {
-        setLoading(true);
-        setError(null);
+  const { data: portfoliosData, isLoading: portfoliosLoading } = usePublicPortfolios({ limit: 500 });
 
-        // Fetch all items (use a large limit to get everything for client-side filtering)
-        const res = await fetch('/api/admin/portfolios?limit=500');
-        if (!res.ok) throw new Error('Failed to fetch portfolios');
+  const allItems: PortfolioItem[] = useMemo(() => {
+    if (!portfoliosData?.portfolios) return [];
+    return (portfoliosData.portfolios as unknown as ApiPortfolioItem[]).map(mapToPortfolioItem);
+  }, [portfoliosData]);
 
-        const data: ApiResponse = await res.json();
+  const categories: string[] = useMemo(() => {
+    if (!portfoliosData?.portfolios) return [];
+    return Array.from(
+      new Set(
+        (portfoliosData.portfolios as unknown as ApiPortfolioItem[])
+          .map((p) => p.category)
+          .filter(Boolean)
+      )
+    );
+  }, [portfoliosData]);
 
-        const mapped = data.portfolios.map(mapToPortfolioItem);
-        setAllItems(mapped);
+  const loading = pageLoading || portfoliosLoading;
 
-        // Extract unique categories
-        const uniqueCats = Array.from(new Set(data.portfolios.map((p) => p.category).filter(Boolean)));
-        setCategories(uniqueCats);
-      } catch (err) {
-        console.error('Error fetching portfolios:', err);
-        setError('Unable to load portfolio data. Please try again later.');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchPortfolios();
-  }, []);
-
-  // Featured items — first 5 items or items marked as featured
+  // Featured items — first 5 items
   const featuredItems = useMemo(() => {
     return allItems.slice(0, 5);
   }, [allItems]);
@@ -575,8 +551,8 @@ export default function PortfolioPage() {
     );
   }
 
-  // ── Error State ────────────────────────────────────────
-  if (error) {
+  // ── Empty State ────────────────────────────────────────
+  if (!loading && allItems.length === 0) {
     return (
       <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512]">
         <HeroSection data={pageData} />
@@ -584,7 +560,7 @@ export default function PortfolioPage() {
           <div className="text-center">
             <p className="text-6xl font-serif font-bold text-[#1a1512]/10 mb-6">!</p>
             <p className="text-[10px] font-bold tracking-[0.3em] uppercase text-[#1a1512]/30 font-sans">
-              {error}
+              No portfolio works found. Please check back later.
             </p>
           </div>
         </div>

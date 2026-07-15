@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Plus,
@@ -11,18 +11,20 @@ import {
   AlertTriangle,
   ArrowLeft,
 } from "lucide-react";
-
-interface BlogCategory {
-  id: string;
-  name: string;
-  slug: string;
-  _count?: { blogs: number };
-}
+import {
+  useBlogCategories,
+  useCreateBlogCategory,
+  useUpdateBlogCategory,
+  useDeleteBlogCategory,
+  type BlogCategory,
+} from "@/hooks/useAdminQueries";
 
 export default function BlogCategoriesPage() {
   const router = useRouter();
-  const [categories, setCategories] = useState<BlogCategory[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: categories = [], isLoading: loading } = useBlogCategories();
+  const createCategory = useCreateBlogCategory();
+  const updateCategory = useUpdateBlogCategory();
+  const deleteCategory = useDeleteBlogCategory();
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -32,27 +34,10 @@ export default function BlogCategoriesPage() {
 
   // Form state
   const [form, setForm] = useState({ name: "", slug: "" });
-  const [saving, setSaving] = useState(false);
-  const [deletingState, setDeletingState] = useState(false);
   const [error, setError] = useState("");
 
-  const fetchCategories = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/blog-categories");
-      const data = await res.json();
-      if (Array.isArray(data)) setCategories(data);
-      else if (data.categories) setCategories(data.categories);
-    } catch {
-      // silent
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
+  const saving = createCategory.isPending || updateCategory.isPending;
+  const deletingState = deleteCategory.isPending;
 
   const generateSlug = (name: string) =>
     name
@@ -86,69 +71,39 @@ export default function BlogCategoriesPage() {
       setError("Nama kategori wajib diisi");
       return;
     }
-    setSaving(true);
     setError("");
 
     try {
       if (editing) {
-        const res = await fetch("/api/admin/blog-categories", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            id: editing.id,
+        await updateCategory.mutateAsync({
+          id: editing.id,
+          data: {
             name: form.name.trim(),
-            slug: form.slug.trim() || undefined,
-          }),
+            slug: form.slug.trim() || generateSlug(form.name.trim()),
+          },
         });
-        if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.error || "Gagal mengupdate kategori");
-        }
       } else {
-        const res = await fetch("/api/admin/blog-categories", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: form.name.trim(),
-            slug: form.slug.trim() || undefined,
-          }),
+        await createCategory.mutateAsync({
+          name: form.name.trim(),
+          slug: form.slug.trim() || generateSlug(form.name.trim()),
         });
-        if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.error || "Gagal membuat kategori");
-        }
       }
       setModalOpen(false);
       setEditing(null);
       setForm({ name: "", slug: "" });
-      fetchCategories();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Terjadi kesalahan");
-    } finally {
-      setSaving(false);
     }
   };
 
   const handleDelete = async () => {
     if (!deleting) return;
-    setDeletingState(true);
     try {
-      const res = await fetch("/api/admin/blog-categories", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: deleting.id }),
-      });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || "Gagal menghapus kategori");
-      }
+      await deleteCategory.mutateAsync(deleting.id);
       setDeleteModalOpen(false);
       setDeleting(null);
-      fetchCategories();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Terjadi kesalahan");
-    } finally {
-      setDeletingState(false);
     }
   };
 
@@ -182,7 +137,7 @@ export default function BlogCategoriesPage() {
         </button>
       </div>
 
-      {/* Table */}
+      {/* Table & Card View */}
       {loading ? (
         <div className="text-center py-16 text-[11px] text-[#1A1A1A]/30 tracking-[0.05em] uppercase">
           Memuat...
@@ -222,7 +177,7 @@ export default function BlogCategoriesPage() {
                   >
                     <td className="p-4 text-sm text-[#1A1A1A] font-semibold">{cat.name}</td>
                     <td className="p-4 text-[11px] text-[#1A1A1A]/50 font-mono">{cat.slug}</td>
-                    <td className="p-4 text-[11px] text-[#1A1A1A]/40">{cat._count?.blogs ?? 0}</td>
+                    <td className="p-4 text-[11px] text-[#1A1A1A]/40">{(cat as any)._count?.blogs ?? 0}</td>
                     <td className="p-4 text-right">
                       <div className="flex gap-1 justify-end">
                         <button
@@ -255,7 +210,7 @@ export default function BlogCategoriesPage() {
                   <div className="min-w-0 flex-1">
                     <p className="font-extrabold text-[#1A1A1A] text-sm">{cat.name}</p>
                     <p className="text-[10px] text-[#1A1A1A]/50 font-mono mt-0.5">{cat.slug}</p>
-                    <p className="text-[10px] text-[#1A1A1A]/40 mt-1">{cat._count?.blogs ?? 0} blog</p>
+                    <p className="text-[10px] text-[#1A1A1A]/40 mt-1">{(cat as any)._count?.blogs ?? 0} blog</p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <button
@@ -425,9 +380,9 @@ export default function BlogCategoriesPage() {
               Anda yakin ingin menghapus kategori{" "}
               <strong className="text-[#D4AF37]">{deleting.name}</strong>?
             </p>
-            {deleting._count?.blogs ? (
+            {(deleting as any)._count?.blogs ? (
               <p className="text-[11px] text-red-500 mb-4">
-                Kategori ini memiliki {deleting._count.blogs} blog terkait.
+                Kategori ini memiliki {(deleting as any)._count.blogs} blog terkait.
                 Menghapus kategori akan melepas relasi blog.
               </p>
             ) : (

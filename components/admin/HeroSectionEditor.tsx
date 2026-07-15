@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Save,
   RotateCcw,
@@ -12,6 +12,10 @@ import {
 import MediaLibrary from "@/components/admin/MediaLibrary";
 import ColorPicker from "@/components/admin/ColorPicker";
 import FontSelector from "@/components/admin/FontSelector";
+import {
+  useLandingPageSection,
+  useUpdateLandingPageSection,
+} from "@/hooks/useAdminQueries";
 
 interface HeroData {
   backgroundType: string;
@@ -57,8 +61,6 @@ const defaultHero: HeroData = {
 
 export default function HeroSectionEditor() {
   const [hero, setHero] = useState<HeroData>(defaultHero);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{
     type: "success" | "error";
     text: string;
@@ -68,45 +70,18 @@ export default function HeroSectionEditor() {
     "backgroundImage" | "backgroundVideo" | null
   >(null);
 
-  useEffect(() => {
-    fetchHero();
-  }, []);
+  const saveMutation = useUpdateLandingPageSection();
 
-  const fetchHero = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/landing-page/hero");
-      const data = await res.json();
-      setHero(data);
-    } catch {
-      setHero(defaultHero);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { isLoading } = useLandingPageSection("hero");
 
   const handleSave = async () => {
-    setSaving(true);
     setMessage(null);
     try {
-      const res = await fetch("/api/admin/landing-page/hero", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(hero),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setMessage({ type: "success", text: "Hero section berhasil disimpan!" });
-      } else {
-        setMessage({
-          type: "error",
-          text: data.error || "Gagal menyimpan",
-        });
-      }
+      await saveMutation.mutateAsync({ section: "hero", data: hero as unknown as Record<string, unknown> });
+      setMessage({ type: "success", text: "Hero section berhasil disimpan!" });
     } catch {
       setMessage({ type: "error", text: "Gagal menyimpan data" });
     } finally {
-      setSaving(false);
       setTimeout(() => setMessage(null), 3000);
     }
   };
@@ -125,7 +100,7 @@ export default function HeroSectionEditor() {
     }
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Loader2 className="w-8 h-8 animate-spin text-[#ba8426]" />
@@ -361,19 +336,19 @@ export default function HeroSectionEditor() {
           <div className="flex items-center gap-3 pt-4 border-t border-[#ba8426]/10">
             <button
               onClick={handleSave}
-              disabled={saving}
+              disabled={saveMutation.isPending}
               className="flex items-center gap-2 bg-[#ba8426] hover:bg-[#d4a03c] text-white text-[11px] font-bold tracking-[0.1em] uppercase px-6 py-2.5 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {saving ? (
+              {saveMutation.isPending ? (
                 <Loader2 size={14} className="animate-spin" />
               ) : (
                 <Save size={14} />
               )}
-              {saving ? "Menyimpan..." : "Simpan"}
+              {saveMutation.isPending ? "Menyimpan..." : "Simpan"}
             </button>
             <button
               onClick={handleReset}
-              disabled={saving}
+              disabled={saveMutation.isPending}
               className="flex items-center gap-2 border border-[#0f0b0a]/10 hover:border-[#ba8426]/40 text-[#0f0b0a]/60 hover:text-[#ba8426] text-[11px] font-bold tracking-[0.1em] uppercase px-6 py-2.5 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <RotateCcw size={14} />

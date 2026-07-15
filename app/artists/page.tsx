@@ -1,8 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useMemo } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
+import {
+  ArtistsHeroSkeleton,
+  ArtistsGridSkeleton,
+  GallerySectionSkeleton,
+  ArtistsCTASkeleton,
+} from "@/components/ui/SectionSkeleton";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -23,6 +30,16 @@ interface ArtistsPageData {
   descriptionFont: string;
   artists: Artist[];
 }
+
+const defaults: ArtistsPageData = {
+  title: "ARTISTS",
+  titleColor: "#1a1a1a",
+  titleFont: "font-serif",
+  description: "",
+  descriptionColor: "#666666",
+  descriptionFont: "font-sans",
+  artists: [],
+};
 
 // ─── Animation Variants ─────────────────────────────────────────────────────
 
@@ -234,7 +251,7 @@ function HeroSection({ data }: { data: ArtistsPageData }) {
 // ─── Artist Cards Grid Section ──────────────────────────────────────────────
 
 function ArtistsGridSection({ data }: { data: ArtistsPageData }) {
-  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const [hoverIndex, setHoverIndex] = React.useState<number | null>(null);
   const artists = data.artists || [];
 
   if (artists.length === 0) {
@@ -527,50 +544,28 @@ function CTASection() {
 // ─── Page Entry ─────────────────────────────────────────────────────────────
 
 export default function ArtistsPage() {
-  const [data, setData] = useState<ArtistsPageData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data: apiData, isLoading } = usePublicLandingPageSection("artists");
 
-  useEffect(() => {
-    fetch("/api/admin/landing-page/artists")
-      .then((res) => res.json())
-      .then((json) => {
-        setData({
-          title: json.title || "ARTISTS",
-          titleColor: json.titleColor || "#1a1a1a",
-          titleFont: json.titleFont || "font-serif",
-          description: json.description || "",
-          descriptionColor: json.descriptionColor || "#666666",
-          descriptionFont: json.descriptionFont || "font-sans",
-          artists: Array.isArray(json.artists) ? json.artists : [],
-        });
-      })
-      .catch((err) => {
-        console.error("Failed to fetch artists:", err);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
+  const data: ArtistsPageData = useMemo(() => {
+    if (apiData && typeof apiData === "object") {
+      const api = apiData as Partial<ArtistsPageData>;
+      return {
+        title: api.title || defaults.title,
+        titleColor: api.titleColor || defaults.titleColor,
+        titleFont: api.titleFont || defaults.titleFont,
+        description: api.description || defaults.description,
+        descriptionColor: api.descriptionColor || defaults.descriptionColor,
+        descriptionFont: api.descriptionFont || defaults.descriptionFont,
+        artists: Array.isArray(api.artists) ? api.artists : defaults.artists,
+      };
+    }
+    return defaults;
+  }, [apiData]);
 
-  if (loading) {
+  if (isLoading) {
     return (
-      <main className="relative min-h-screen bg-[#f4efed] flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-10 h-10 border-2 border-[#ba8426]/30 border-t-[#ba8426] rounded-full animate-spin mx-auto mb-4" />
-          <p className="font-sans text-sm text-[#1a1512]/50">Loading artists...</p>
-        </div>
-      </main>
-    );
-  }
-
-  if (!data) {
-    return (
-      <main className="relative min-h-screen bg-[#f4efed] flex items-center justify-center">
-        <div className="text-center">
-          <p className="font-serif text-xl text-[#1a1512]/40">
-            No artists available at the moment.
-          </p>
-        </div>
+      <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512]">
+        <ArtistsHeroSkeleton />
       </main>
     );
   }

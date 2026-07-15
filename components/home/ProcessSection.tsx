@@ -1,34 +1,43 @@
 'use client';
 import React, { useEffect, useState } from 'react';
+import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
 
 interface Step { num: string; title: string; desc: string; }
 
+const DEFAULT_STEPS: Step[] = [
+  { num: "01", title: "Consultation", desc: "We listen, sketch,\nand understand\nyour ideas." },
+  { num: "02", title: "Design", desc: "We create a custom\ndesign, tailored\nexclusively for you." },
+  { num: "03", title: "Appointment", desc: "We prepare everything\nfor your best\nexperience." },
+  { num: "04", title: "Tattoo Session", desc: "Detailed craftsmanship,\nhygiene standard,\nand focus." },
+  { num: "05", title: "Aftercare", desc: "We guide you through\nthe healing process\nand beyond." }
+];
+
+interface ProcessData {
+  steps?: Step[];
+  titleLine1?: string;
+  titleLine2?: string;
+  titleColor?: string;
+  titleFont?: string;
+}
+
+const DEFAULTS: ProcessData = {
+  steps: DEFAULT_STEPS,
+  titleLine1: "The",
+  titleLine2: "PROCESS",
+  titleColor: "#1A1A1A",
+  titleFont: "font-serif",
+};
+
 export default function ProcessSection() {
   const [progress, setProgress] = useState(0);
-  const [steps, setSteps] = useState<Step[]>([
-    { num: "01", title: "Consultation", desc: "We listen, sketch,\nand understand\nyour ideas." },
-    { num: "02", title: "Design", desc: "We create a custom\ndesign, tailored\nexclusively for you." },
-    { num: "03", title: "Appointment", desc: "We prepare everything\nfor your best\nexperience." },
-    { num: "04", title: "Tattoo Session", desc: "Detailed craftsmanship,\nhygiene standard,\nand focus." },
-    { num: "05", title: "Aftercare", desc: "We guide you through\nthe healing process\nand beyond." }
-  ]);
-  const [titleLine1, setTitleLine1] = useState("The");
-  const [titleLine2, setTitleLine2] = useState("PROCESS");
-  const [titleColor, setTitleColor] = useState("#1A1A1A");
-  const [titleFont, setTitleFont] = useState("font-serif");
+  const { data: rawData } = usePublicLandingPageSection("process");
 
-  useEffect(() => {
-    fetch("/api/admin/landing-page/process")
-      .then((r) => r.json())
-      .then((j) => {
-        if (j.steps && j.steps.length) setSteps(j.steps);
-        if (j.titleLine1) setTitleLine1(j.titleLine1);
-        if (j.titleLine2) setTitleLine2(j.titleLine2);
-        if (j.titleColor) setTitleColor(j.titleColor);
-        if (j.titleFont) setTitleFont(j.titleFont);
-      })
-      .catch(() => {});
-  }, []);
+  const data = rawData as ProcessData | undefined;
+  const steps: Step[] = data?.steps?.length ? data.steps : DEFAULT_STEPS;
+  const titleLine1 = data?.titleLine1 ?? DEFAULTS.titleLine1!;
+  const titleLine2 = data?.titleLine2 ?? DEFAULTS.titleLine2!;
+  const titleColor = data?.titleColor ?? DEFAULTS.titleColor!;
+  const titleFont = data?.titleFont ?? DEFAULTS.titleFont!;
 
   useEffect(() => {
     const duration = 12000;

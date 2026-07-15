@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, FormEvent, useEffect } from 'react';
+import React, { useState, FormEvent, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
 
 // ────────────────────────────────────────────────────────────────
 // Types (sesuai dengan struktur ContactPageEditor + API page_contact)
@@ -427,34 +428,25 @@ const staggerContainer = {
 // ────────────────────────────────────────────────────────────────
 
 export default function ContactPage() {
-  const [data, setData] = useState<ContactPageData>(defaultData);
-  const [loading, setLoading] = useState(true);
+  const { data: apiData, isLoading } = usePublicLandingPageSection("page_contact");
 
-  useEffect(() => {
-    async function fetchContactSettings() {
-      try {
-        const res = await fetch('/api/admin/landing-page/page_contact');
-        if (res.ok) {
-          const json = await res.json();
-          // Merge dengan default data untuk memastikan semua field ada
-          if (json && Object.keys(json).length > 0) {
-            setData((prev) => ({
-              ...prev,
-              ...json,
-              contactCards: json.contactCards?.length ? json.contactCards : prev.contactCards,
-              openingHours: json.openingHours?.length ? json.openingHours : prev.openingHours,
-              faqItems: json.faqItems?.length ? json.faqItems : prev.faqItems,
-            }));
-          }
-        }
-      } catch (err) {
-        console.warn('Failed to fetch contact page settings, using defaults:', err);
-      } finally {
-        setLoading(false);
+  const data: ContactPageData = useMemo(() => {
+    const merged = { ...defaultData, ...(apiData as Partial<ContactPageData> | undefined) };
+    // Pastikan array fields tetap menggunakan apiData jika ada, jika tidak fallback ke default
+    if (apiData && typeof apiData === 'object') {
+      const api = apiData as Record<string, unknown>;
+      if (Array.isArray(api.contactCards) && api.contactCards.length > 0) {
+        merged.contactCards = api.contactCards as ContactCardData[];
+      }
+      if (Array.isArray(api.openingHours) && api.openingHours.length > 0) {
+        merged.openingHours = api.openingHours as OpeningHourItem[];
+      }
+      if (Array.isArray(api.faqItems) && api.faqItems.length > 0) {
+        merged.faqItems = api.faqItems as FAQItem[];
       }
     }
-    fetchContactSettings();
-  }, []);
+    return merged;
+  }, [apiData]);
 
   const [form, setForm] = useState<FormData>({
     name: '',
@@ -497,7 +489,7 @@ ${form.message || '-'}
     return data.locationCtaUrl || 'https://maps.google.com/?q=Golden+Yellow+Tattoo+Seminyak+Bali';
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <main className="min-h-screen bg-[#f4efed] flex items-center justify-center">
         <div className="w-8 h-8 border-2 border-[#ba8426] border-t-transparent rounded-full animate-spin" />

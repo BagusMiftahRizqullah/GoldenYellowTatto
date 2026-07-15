@@ -1,9 +1,17 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
+import React, { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
+import {
+  AboutHeroSkeleton,
+  FrameImageSkeleton,
+  StorySectionSkeleton,
+  AwardsSectionSkeleton,
+  CTABannerSkeleton,
+} from "@/components/ui/SectionSkeleton";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -157,7 +165,7 @@ function AnimatedCounter({
   value: number;
   suffix: string;
 }) {
-  const ref = useRef<HTMLSpanElement>(null);
+  const ref = React.useRef<HTMLSpanElement>(null);
   const [count, setCount] = React.useState(0);
 
   React.useEffect(() => {
@@ -708,29 +716,20 @@ function CTASection() {
 // ─── Page Entry ─────────────────────────────────────────────────────────────
 
 export default function AboutPage() {
-  const [data, setData] = useState<AboutPageData>(defaultData);
-  const [loading, setLoading] = useState(true);
+  const { data: apiData, isLoading } = usePublicLandingPageSection("page_about");
 
-  useEffect(() => {
-    fetch("/api/admin/landing-page/page_about")
-      .then((r) => r.json())
-      .then((json) => {
-        // Merge: API data overrides defaultData
-        setData({ ...defaultData, ...json });
-      })
-      .catch(() => {
-        // Fallback: gunakan defaultData
-      })
-      .finally(() => setLoading(false));
-  }, []);
+  const data: AboutPageData = useMemo(() => {
+    return { ...defaultData, ...(apiData as Partial<AboutPageData> | undefined) };
+  }, [apiData]);
 
-  if (loading) {
+  if (isLoading) {
     return (
-      <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-8 h-8 border-2 border-[#ba8426] border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-[#1a1512]/50 font-sans">Loading...</p>
-        </div>
+      <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512]">
+        <AboutHeroSkeleton />
+        <FrameImageSkeleton />
+        <StorySectionSkeleton />
+        <AwardsSectionSkeleton />
+        <CTABannerSkeleton />
       </main>
     );
   }

@@ -12,13 +12,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { toProxyUrl } from "@/lib/media-utils";
-
-interface MediaItem {
-  name: string;
-  url: string;
-  size: number;
-  lastModified: Date;
-}
+import { useMedia, useDeleteMedia, useUploadMedia, type MediaItem } from "@/hooks/useAdminQueries";
 
 interface MediaLibraryProps {
   open: boolean;
@@ -45,42 +39,34 @@ export default function MediaLibrary({
   title = "Media Library",
   prefix = "blog/",
 }: MediaLibraryProps) {
-  const [items, setItems] = useState<MediaItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [localError, setLocalError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const fetchItems = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/admin/media?prefix=${encodeURIComponent(prefix)}&max=60`);
-      if (!res.ok) throw new Error("Gagal load media");
-      const data = await res.json();
-      // Konversi semua URL ke proxy URL agar selalu bisa diakses dari browser
-      const itemsWithProxy = (data.items || []).map((item: MediaItem) => ({
-        ...item,
-        url: toProxyUrl(item.url) || item.url,
-      }));
-      setItems(itemsWithProxy);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error");
-    } finally {
-      setLoading(false);
-    }
-  }, [prefix]);
+  // ─── React Query hooks ──────────────────────────
+  const { data: rawItems, isLoading } = useMedia(prefix);
+  const deleteMutation = useDeleteMedia();
+  const uploadMutation = useUploadMedia();
 
+  // Konversi semua URL ke proxy URL
+  const items = (rawItems || []).map((item: MediaItem) => ({
+    ...item,
+    url: toProxyUrl(item.url) || item.url,
+  }));
+
+  const error = localError || deleteMutation.error?.message || uploadMutation.error?.message || null;
+
+  // Reset state saat modal dibuka
   useEffect(() => {
     if (open) {
-      fetchItems();
       setSelectedUrl(null);
       setDeleteTarget(null);
+      setLocalError(null);
+      deleteMutation.reset();
+      uploadMutation.reset();
     }
-  }, [open, fetchItems]);
+  }, [open]);
 
   const handleUpload = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -90,76 +76,44 @@ export default function MediaLibrary({
 
       // Validate video size: max 2MB
       if (file.type.startsWith("video/") && file.size > 2 * 1024 * 1024) {
-        setError("Ukuran video maksimal 2MB");
+        setLocalError("Ukuran video maksimal 2MB");
         return;
       }
 
-      setUploading(true);
-      setError(null);
-      try {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("prefix", prefix);
-        const res = await fetch("/api/admin/upload-image", {
-          method: "POST",
-          body: formData,
-        });
-        if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.error || "Upload gagal");
-        }
-        const uploaded = await res.json();
+      setLocalError(null);
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("prefix", prefix);
 
-        // Gunakan proxy URL untuk preview agar selalu kompatibel dengan browser
-        const proxyUrl = toProxyUrl(uploaded.url) || uploaded.url;
-
-        setItems((prev) => [
-          {
-            name: uploaded.objectName || uploaded.name,
-            url: proxyUrl,
-            size: uploaded.size || file.size,
-            lastModified: new Date(),
-          },
-          ...prev,
-        ]);
-      } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : "Upload gagal");
-      } finally {
-        setUploading(false);
-      }
+      uploadMutation.mutate(formData, {
+        onSuccess: () => {
+          // Reset file input
+          if (fileInputRef.current) fileInputRef.current.value = "";
+        },
+      });
     },
-    [prefix]
+    [prefix, uploadMutation]
   );
 
-  const handleDelete = useCallback(async (objectName: string) => {
-    setDeleting(true);
-    try {
-      const res = await fetch(
-        `/api/admin/media?objectName=${encodeURIComponent(objectName)}`,
-        { method: "DELETE" }
-      );
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || "Gagal hapus");
-      }
-      setItems((prev) => prev.filter((item) => item.name !== objectName));
-      if (selectedUrl) {
-        const selected = items.find((i) => i.name === objectName);
-        if (selected?.url === selectedUrl) {
-          setSelectedUrl(null);
-        }
-      }
-      setDeleteTarget(null);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Gagal hapus");
-    } finally {
-      setDeleting(false);
-    }
-  }, [items, selectedUrl]);
+  const handleDelete = useCallback(
+    (objectName: string) => {
+      deleteMutation.mutate(objectName, {
+        onSuccess: () => {
+          if (selectedUrl) {
+            const selected = items.find((i) => i.objectName === objectName);
+            if (selected?.url === selectedUrl) {
+              setSelectedUrl(null);
+            }
+          }
+          setDeleteTarget(null);
+        },
+      });
+    },
+    [deleteMutation, items, selectedUrl]
+  );
 
   const handleConfirm = () => {
     if (selectedUrl) {
-      // Kirim URL proxy agar kompatibel dengan next/image
       const proxyUrl = toProxyUrl(selectedUrl) || selectedUrl;
       onSelect(proxyUrl);
       onClose();
@@ -200,10 +154,10 @@ export default function MediaLibrary({
         <div className="flex items-center justify-between px-6 py-3 border-b border-[#C4BCB3]/10 bg-[#f5f3f0]/50">
           <button
             onClick={() => fileInputRef.current?.click()}
-            disabled={uploading}
+            disabled={uploadMutation.isPending}
             className="flex items-center gap-2 px-4 py-2 bg-[#D4AF37] text-black text-[11px] font-extrabold tracking-[0.1em] uppercase hover:bg-[#c4a22e] transition-colors disabled:opacity-60"
           >
-            {uploading ? (
+            {uploadMutation.isPending ? (
               <>
                 <Loader2 size={14} className="animate-spin" />
                 Uploading...
@@ -235,7 +189,11 @@ export default function MediaLibrary({
             <AlertTriangle size={14} />
             {error}
             <button
-              onClick={() => setError(null)}
+              onClick={() => {
+                setLocalError(null);
+                deleteMutation.reset();
+                uploadMutation.reset();
+              }}
               className="ml-auto text-red-400 hover:text-red-600"
             >
               <X size={14} />
@@ -245,7 +203,7 @@ export default function MediaLibrary({
 
         {/* Grid */}
         <div className="flex-1 overflow-y-auto p-6 bg-[#f5f3f0]/30">
-          {loading ? (
+          {isLoading ? (
             <div className="flex items-center justify-center py-16">
               <Loader2 size={32} className="animate-spin text-[#D4AF37]" />
             </div>
@@ -266,7 +224,7 @@ export default function MediaLibrary({
                 const video = isVideo(item.url);
                 return (
                   <div
-                    key={item.name}
+                    key={item.objectName}
                     onClick={() =>
                       setSelectedUrl(isSelected ? null : item.url)
                     }
@@ -289,9 +247,9 @@ export default function MediaLibrary({
                           </div>
                         </>
                       ) : (
-                        <img
-                          src={item.url}
-                          alt={item.name}
+                      <img
+                        src={item.url}
+                        alt={item.objectName}
                           className="w-full h-full object-cover"
                           loading="lazy"
                         />
@@ -307,7 +265,7 @@ export default function MediaLibrary({
                     )}
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1A1A1A]/80 via-[#1A1A1A]/40 to-transparent p-2 opacity-0 group-hover:opacity-100 transition-opacity">
                       <p className="text-[9px] text-white truncate font-medium">
-                        {item.name.split("/").pop() || item.name}
+                        {item.objectName.split("/").pop() || item.objectName}
                       </p>
                       <p className="text-[9px] text-[#C4BCB3]">
                         {formatSize(item.size)}
@@ -316,7 +274,7 @@ export default function MediaLibrary({
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        setDeleteTarget(item.name);
+                        setDeleteTarget(item.objectName);
                       }}
                       className="absolute top-1 right-1 p-1 bg-white/90 rounded-md text-red-400 opacity-0 group-hover:opacity-100 hover:bg-red-500 hover:text-white transition-all shadow-sm"
                       title="Delete"
@@ -362,17 +320,17 @@ export default function MediaLibrary({
               <div className="flex gap-3">
                 <button
                   onClick={() => setDeleteTarget(null)}
-                  disabled={deleting}
+                  disabled={deleteMutation.isPending}
                   className="flex-1 py-2 text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.05em] uppercase border border-[#C4BCB3]/40 hover:bg-[#f5f3f0] hover:text-[#1A1A1A] transition-colors"
                 >
                   Batal
                 </button>
                 <button
                   onClick={() => handleDelete(deleteTarget)}
-                  disabled={deleting}
+                  disabled={deleteMutation.isPending}
                   className="flex-1 py-2 text-[10px] font-extrabold text-white tracking-[0.05em] uppercase bg-red-500 hover:bg-red-600 transition-colors flex items-center justify-center gap-1"
                 >
-                  {deleting ? (
+                  {deleteMutation.isPending ? (
                     <Loader2 size={12} className="animate-spin" />
                   ) : null}
                   Hapus

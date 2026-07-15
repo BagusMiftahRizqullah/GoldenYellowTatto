@@ -10,12 +10,14 @@ import {
   Upload,
   X,
   AlertTriangle,
-  Plus,
 } from "lucide-react";
 import {
   useBlog,
   useCreateBlog,
   useUpdateBlog,
+  useBlogCategories,
+  useCreateBlogCategory,
+  type BlogCategory,
 } from "@/hooks/useAdminQueries";
 import Loading from "@/components/Loading";
 import Link from "next/link";
@@ -31,9 +33,12 @@ export default function BlogFormPage() {
   const { data: blog, isLoading: loadingBlog, isError } = useBlog(
     isNew ? "" : slug
   );
-  const { mutate: createBlog, isPending: creating } = useCreateBlog();
-  const { mutate: updateBlog, isPending: updating } = useUpdateBlog();
-  const isPending = creating || updating;
+  const createBlog = useCreateBlog();
+  const updateBlog = useUpdateBlog();
+  const isPending = createBlog.isPending || updateBlog.isPending;
+
+  const { data: categories = [] } = useBlogCategories();
+  const createCategory = useCreateBlogCategory();
 
   const [error, setError] = useState("");
 
@@ -47,25 +52,9 @@ export default function BlogFormPage() {
   });
 
   const [mediaLibraryOpen, setMediaLibraryOpen] = useState(false);
-  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
-  const [addingCategory, setAddingCategory] = useState(false);
   const [categoryError, setCategoryError] = useState("");
-
-  // Fetch categories
-  const fetchCategories = useCallback(() => {
-    fetch("/api/admin/blog-categories")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.categories) setCategories(data.categories);
-      })
-      .catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
 
   // Prefill form saat blog terload (edit mode)
   useEffect(() => {
@@ -90,7 +79,7 @@ export default function BlogFormPage() {
       setError("");
 
       if (isNew) {
-        createBlog(form, {
+        createBlog.mutate(form, {
           onSuccess: (res) => {
             const newSlug = (res as { blog?: { slug: string } })?.blog?.slug;
             if (newSlug)
@@ -102,7 +91,7 @@ export default function BlogFormPage() {
           },
         });
       } else {
-        updateBlog(
+        updateBlog.mutate(
           { slug, data: form },
           {
             onSuccess: () => router.push("/adminGoldenYellowTattoo/blogs"),
@@ -133,34 +122,29 @@ export default function BlogFormPage() {
   // Add category from modal
   const handleAddCategory = async () => {
     if (!newCategoryName.trim()) return;
-    setAddingCategory(true);
     setCategoryError("");
     try {
-      const res = await fetch("/api/admin/blog-categories", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newCategoryName.trim() }),
+      const result = await createCategory.mutateAsync({
+        name: newCategoryName.trim(),
+        slug: newCategoryName
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, "")
+          .replace(/\s+/g, "-")
+          .replace(/-+/g, "-"),
       });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || "Failed to add category");
-      }
-      const data = await res.json();
-      // Refresh categories list
-      await fetchCategories();
       // Auto-select the new category
-      if (data.category?.id) {
+      const createdId = (result as any)?.category?.id || (result as any)?.id;
+      if (createdId) {
         setForm((prev) => ({
           ...prev,
-          categoryIds: [...prev.categoryIds, data.category.id],
+          categoryIds: [...prev.categoryIds, createdId],
         }));
       }
       setNewCategoryName("");
       setCategoryModalOpen(false);
     } catch (err: unknown) {
       setCategoryError(err instanceof Error ? err.message : "Gagal menambahkan kategori");
-    } finally {
-      setAddingCategory(false);
     }
   };
 
@@ -174,10 +158,7 @@ export default function BlogFormPage() {
         coverImage: form.coverImage,
       })
     );
-    window.open(
-      `/blogs/preview`,
-      "_blank"
-    );
+    window.open(`/blogs/preview`, "_blank");
   };
 
   if (!isNew && loadingBlog) return <Loading message="Loading blog..." />;
@@ -285,7 +266,7 @@ export default function BlogFormPage() {
 
           {/* Category chips */}
           <div className="flex flex-wrap gap-2">
-            {categories.map((cat) => (
+            {categories.map((cat: BlogCategory) => (
               <label
                 key={cat.id}
                 className={`cursor-pointer px-3 py-1.5 text-[11px] font-semibold border transition-colors ${
@@ -477,7 +458,7 @@ export default function BlogFormPage() {
                 <button
                   type="button"
                   onClick={() => setCategoryModalOpen(false)}
-                  disabled={addingCategory}
+                  disabled={createCategory.isPending}
                   className="flex-1 py-2.5 text-[11px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase border border-[#C4BCB3]/40 hover:bg-[#f5f3f0] transition-colors"
                 >
                   Cancel
@@ -485,10 +466,10 @@ export default function BlogFormPage() {
                 <button
                   type="button"
                   onClick={handleAddCategory}
-                  disabled={addingCategory || !newCategoryName.trim()}
+                  disabled={createCategory.isPending || !newCategoryName.trim()}
                   className="flex-1 py-2.5 text-[11px] font-extrabold text-white tracking-[0.1em] uppercase bg-[#D4AF37] hover:bg-[#c4a22e] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                 >
-                  {addingCategory ? (
+                  {createCategory.isPending ? (
                     <>
                       <Loader2 size={14} className="animate-spin" />
                       Adding...

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Plus,
@@ -11,18 +11,20 @@ import {
   AlertTriangle,
   ArrowLeft,
 } from "lucide-react";
-
-interface PortfolioCategory {
-  id: string;
-  name: string;
-  slug: string;
-  _count?: { portfolioItems: number };
-}
+import {
+  usePortfolioCategories,
+  useCreatePortfolioCategory,
+  useUpdatePortfolioCategory,
+  useDeletePortfolioCategory,
+  type PortfolioCategory,
+} from "@/hooks/useAdminQueries";
 
 export default function PortfolioCategoriesPage() {
   const router = useRouter();
-  const [categories, setCategories] = useState<PortfolioCategory[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: categories = [], isLoading: loading } = usePortfolioCategories();
+  const createCategory = useCreatePortfolioCategory();
+  const updateCategory = useUpdatePortfolioCategory();
+  const deleteCategory = useDeletePortfolioCategory();
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -32,27 +34,10 @@ export default function PortfolioCategoriesPage() {
 
   // Form state
   const [form, setForm] = useState({ name: "", slug: "" });
-  const [saving, setSaving] = useState(false);
-  const [deletingState, setDeletingState] = useState(false);
   const [error, setError] = useState("");
 
-  const fetchCategories = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/portfolio-categories");
-      const data = await res.json();
-      if (Array.isArray(data)) setCategories(data);
-      else if (data.categories) setCategories(data.categories);
-    } catch {
-      // silent
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
+  const saving = createCategory.isPending || updateCategory.isPending;
+  const deletingState = deleteCategory.isPending;
 
   const generateSlug = (name: string) =>
     name
@@ -86,69 +71,40 @@ export default function PortfolioCategoriesPage() {
       setError("Nama kategori wajib diisi");
       return;
     }
-    setSaving(true);
     setError("");
 
     try {
       if (editing) {
-        const res = await fetch("/api/admin/portfolio-categories", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            id: editing.id,
+        await updateCategory.mutateAsync({
+          id: editing.id,
+          data: {
             name: form.name.trim(),
-            slug: form.slug.trim() || undefined,
-          }),
+            slug: form.slug.trim() || generateSlug(form.name.trim()),
+          },
         });
-        if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.error || "Gagal mengupdate kategori");
-        }
       } else {
-        const res = await fetch("/api/admin/portfolio-categories", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: form.name.trim(),
-            slug: form.slug.trim() || undefined,
-          }),
+        await createCategory.mutateAsync({
+          name: form.name.trim(),
+          slug: form.slug.trim() || generateSlug(form.name.trim()),
         });
-        if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.error || "Gagal membuat kategori");
-        }
       }
       setModalOpen(false);
       setEditing(null);
       setForm({ name: "", slug: "" });
-      fetchCategories();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Terjadi kesalahan");
-    } finally {
-      setSaving(false);
     }
   };
 
   const handleDelete = async () => {
     if (!deleting) return;
-    setDeletingState(true);
+    setError("");
     try {
-      const res = await fetch("/api/admin/portfolio-categories", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: deleting.id }),
-      });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || "Gagal menghapus kategori");
-      }
+      await deleteCategory.mutateAsync(deleting.id);
       setDeleteModalOpen(false);
       setDeleting(null);
-      fetchCategories();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Terjadi kesalahan");
-    } finally {
-      setDeletingState(false);
     }
   };
 
@@ -227,7 +183,7 @@ export default function PortfolioCategoriesPage() {
                       {cat.slug}
                     </td>
                     <td className="p-4 text-[11px] text-[#1A1A1A]/40">
-                      {cat._count?.portfolioItems ?? 0}
+                      {(cat as any)._count?.portfolioItems ?? 0}
                     </td>
                     <td className="p-4 text-right">
                       <div className="flex gap-1 justify-end">
@@ -262,7 +218,7 @@ export default function PortfolioCategoriesPage() {
                     <p className="font-extrabold text-[#1A1A1A] text-sm">{cat.name}</p>
                     <p className="text-[11px] text-[#1A1A1A]/50 font-mono mt-0.5">{cat.slug}</p>
                     <span className="inline-block mt-1.5 text-[10px] font-extrabold text-[#1A1A1A]/30 tracking-[0.05em] uppercase bg-[#f5f3f0] px-2 py-0.5 rounded-full">
-                      {cat._count?.portfolioItems ?? 0} Portofolio
+                      {(cat as any)._count?.portfolioItems ?? 0} Portofolio
                     </span>
                   </div>
                   <div className="flex gap-1 shrink-0">
@@ -435,9 +391,9 @@ export default function PortfolioCategoriesPage() {
               Anda yakin ingin menghapus kategori{" "}
               <strong className="text-[#D4AF37]">{deleting.name}</strong>?
             </p>
-            {deleting._count?.portfolioItems ? (
+            {(deleting as any)._count?.portfolioItems ? (
               <p className="text-[11px] text-red-500 mb-4">
-                Kategori ini memiliki {deleting._count.portfolioItems} portofolio terkait.
+                Kategori ini memiliki {(deleting as any)._count.portfolioItems} portofolio terkait.
                 Menghapus kategori akan melepas relasi portofolio.
               </p>
             ) : (

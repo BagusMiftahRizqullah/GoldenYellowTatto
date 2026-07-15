@@ -1,8 +1,65 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  fetchDashboard,
+  fetchBookings,
+  updateBookingStatusApi,
+  updateBookingApi,
+  sendWAReminderApi,
+  fetchUsers,
+  createUserApi,
+  updateUserApi,
+  deleteUserApi,
+  fetchBlogs,
+  fetchBlog,
+  createBlogApi,
+  updateBlogApi,
+  deleteBlogApi,
+  fetchBlogCategories,
+  createBlogCategoryApi,
+  updateBlogCategoryApi,
+  deleteBlogCategoryApi,
+  fetchPortfolios,
+  createPortfolioApi,
+  updatePortfolioApi,
+  deletePortfolioApi,
+  fetchPortfolioCategories,
+  createPortfolioCategoryApi,
+  updatePortfolioCategoryApi,
+  deletePortfolioCategoryApi,
+  fetchArtists,
+  createArtistApi,
+  updateArtistApi,
+  deleteArtistApi,
+  fetchAdminSettings,
+  updateAdminSettings,
+  fetchLandingPageSection,
+  updateLandingPageSection,
+  fetchMedia,
+  deleteMediaApi,
+  uploadMediaApi,
+  fetchBookingSettings,
+  updateBookingSettingsApi,
+  fetchMe,
+  type DashboardAnalytics,
+  type Booking,
+  type User,
+  type Blog,
+  type BlogCategory,
+  type Artist,
+  type PortfolioItem,
+  type PortfolioCategory,
+  type MediaItem,
+  type LandingPageSection as LandingPageSectionType,
+  type SettingValue,
+  type BookingSetting,
+} from "@/lib/api-client";
 
-// --------------- types (shared) ---------------
+// ─── Re-export types ─────────────────────────────────
+export type { DashboardAnalytics, Booking, User, Blog, BlogCategory, Artist, PortfolioItem, PortfolioCategory, MediaItem, SettingValue, BookingSetting };
+export type { LandingPageSectionType as LandingPageSection };
+
 export type BookingStatus =
   | "PENDING_DP"
   | "DP_CONFIRMED"
@@ -10,69 +67,6 @@ export type BookingStatus =
   | "COMPLETED"
   | "CANCELLED";
 
-export interface DashboardAnalytics {
-  totalBookings: number;
-  pendingBookings: number;
-  confirmedBookings: number;
-  completedBookings: number;
-  cancelledBookings: number;
-  thisMonthBookings: number;
-}
-
-export interface Artist {
-  id: string;
-  name: string;
-}
-
-export interface Booking {
-  id: string;
-  customerName: string;
-  customerEmail: string;
-  phone: string;
-  date: string;
-  slotTime: string;
-  status: BookingStatus;
-  artist?: Artist;
-  designDescription?: string;
-  placement?: string;
-  size?: string;
-  eventId?: string;
-  dpProofUrl?: string;
-  referenceImage?: string;
-}
-
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  createdAt: string;
-}
-
-export interface BlogCategoryRelation {
-  blogCategory: {
-    id: string;
-    name: string;
-    slug: string;
-  };
-}
-
-export interface Blog {
-  id: string;
-  title: string;
-  slug: string;
-  excerpt?: string;
-  content: string;
-  coverImage?: string;
-  published: boolean;
-  createdAt: string;
-  updatedAt: string;
-  author?: { name: string };
-  categories?: BlogCategoryRelation[];
-  categoryIds?: string[];
-}
-
-// --------------- constants ---------------
 export const statusColors: Record<string, string> = {
   PENDING_DP: "text-yellow-400 border-yellow-500/50 bg-yellow-500/10",
   DP_CONFIRMED: "text-orange-400 border-orange-500/50 bg-orange-500/10",
@@ -89,207 +83,48 @@ export const statusLabels: Record<string, string> = {
   CANCELLED: "Cancelled",
 };
 
-// --------------- fetchers ---------------
-async function fetchDashboard(): Promise<{
-  analytics: DashboardAnalytics;
-  recentBookings: Booking[];
-}> {
-  const res = await fetch("/api/admin/dashboard");
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Failed to load dashboard");
-  }
-  return res.json();
-}
+// ─── Shared Query Key Factory ────────────────────────
 
-async function fetchBookings(params: {
-  page: number;
-  statusFilter: string;
-  search: string;
-}): Promise<{ bookings: Booking[]; totalPages: number }> {
-  const sp = new URLSearchParams();
-  sp.set("page", String(params.page));
-  if (params.statusFilter !== "ALL") sp.set("status", params.statusFilter);
-  if (params.search) sp.set("search", params.search);
-  const res = await fetch(`/api/admin/bookings?${sp.toString()}`);
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Failed to load bookings");
-  }
-  return res.json();
-}
+export const adminKeys = {
+  all: ["admin"] as const,
+  dashboard: () => [...adminKeys.all, "dashboard"] as const,
+  bookings: (page: number, statusFilter: string, search: string) =>
+    [...adminKeys.all, "bookings", page, statusFilter, search] as const,
+  bookingList: () => [adminKeys.all, "bookings"] as const,
+  users: (page: number, search: string) =>
+    [...adminKeys.all, "users", page, search] as const,
+  userList: () => [...adminKeys.all, "users"] as const,
+  blogs: (page: number, search: string) =>
+    [...adminKeys.all, "blogs", page, search] as const,
+  blogList: () => [...adminKeys.all, "blogs"] as const,
+  blog: (slug: string) => [...adminKeys.all, "blog", slug] as const,
+  blogCategories: () => [...adminKeys.all, "blogCategories"] as const,
+  portfolios: (params: Record<string, unknown>) =>
+    [...adminKeys.all, "portfolios", params] as const,
+  portfolioList: () => [...adminKeys.all, "portfolios"] as const,
+  portfolioCategories: () => [...adminKeys.all, "portfolioCategories"] as const,
+  artists: () => [...adminKeys.all, "artists"] as const,
+  settings: () => [...adminKeys.all, "settings"] as const,
+  landingPage: (section: string) => [...adminKeys.all, "landingPage", section] as const,
+  media: (prefix?: string) => [...adminKeys.all, "media", prefix ?? ""] as const,
+  me: () => [...adminKeys.all, "me"] as const,
+  bookingSettings: () => [...adminKeys.all, "bookingSettings"] as const,
+};
 
-async function updateBookingStatusApi(id: string, status: string) {
-  const res = await fetch("/api/admin/bookings", {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id, status }),
-  });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Failed to update status");
-  }
-  return res.json();
-}
+// ─── Dashboard ───────────────────────────────────────
 
-async function updateBookingApi(id: string, data: Record<string, unknown>) {
-  const res = await fetch("/api/admin/bookings", {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id, ...data }),
-  });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Failed to update booking");
-  }
-  return res.json();
-}
-
-async function sendWAReminderApi(id: string, message?: string) {
-  const res = await fetch("/api/admin/bookings/send-wa", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id, message }),
-  });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Failed to send WA");
-  }
-  return res.json();
-}
-
-async function fetchUsers(params: {
-  page: number;
-  search: string;
-}): Promise<{ users: User[]; totalPages: number }> {
-  const sp = new URLSearchParams();
-  sp.set("page", String(params.page));
-  if (params.search) sp.set("search", params.search);
-  const res = await fetch(`/api/admin/users?${sp.toString()}`);
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Failed to load users");
-  }
-  return res.json();
-}
-
-async function deleteUserApi(id: string) {
-  const res = await fetch(`/api/admin/users/${id}`, { method: "DELETE" });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Failed to delete user");
-  }
-  return res.json();
-}
-
-async function createUserApi(data: {
-  name: string;
-  email: string;
-  password: string;
-  role: string;
-}) {
-  const res = await fetch("/api/admin/users", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Failed to create user");
-  }
-  return res.json();
-}
-
-async function updateUserApi(
-  id: string,
-  data: { name?: string; email?: string; password?: string; role?: string }
-) {
-  const res = await fetch(`/api/admin/users/${id}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Failed to update user");
-  }
-  return res.json();
-}
-
-// Blogs
-async function fetchBlogs(params: {
-  page: number;
-  search: string;
-}): Promise<{ blogs: Blog[]; totalPages: number }> {
-  const sp = new URLSearchParams();
-  sp.set("page", String(params.page));
-  if (params.search) sp.set("search", params.search);
-  const res = await fetch(`/api/admin/blogs?${sp.toString()}`);
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Failed to load blogs");
-  }
-  return res.json();
-}
-
-async function fetchBlog(slug: string): Promise<Blog> {
-  const res = await fetch(`/api/admin/blogs/${slug}`);
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Failed to load blog");
-  }
-  return res.json();
-}
-
-async function createBlogApi(data: Partial<Blog>) {
-  const res = await fetch("/api/admin/blogs", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Failed to create blog");
-  }
-  return res.json();
-}
-
-async function updateBlogApi(slug: string, data: Partial<Blog>) {
-  const res = await fetch(`/api/admin/blogs/${slug}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Failed to update blog");
-  }
-  return res.json();
-}
-
-async function deleteBlogApi(slug: string) {
-  const res = await fetch(`/api/admin/blogs/${slug}`, { method: "DELETE" });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || "Failed to delete blog");
-  }
-  return res.json();
-}
-
-// --------------- hooks ---------------
-
-/** Dashboard */
 export function useDashboard() {
   return useQuery({
-    queryKey: ["admin", "dashboard"],
+    queryKey: adminKeys.dashboard(),
     queryFn: fetchDashboard,
   });
 }
 
-/** Bookings */
+// ─── Bookings ────────────────────────────────────────
+
 export function useBookings(page: number, statusFilter: string, search: string) {
   return useQuery({
-    queryKey: ["admin", "bookings", page, statusFilter, search],
+    queryKey: adminKeys.bookings(page, statusFilter, search),
     queryFn: () => fetchBookings({ page, statusFilter, search }),
     placeholderData: (prev) => prev,
   });
@@ -301,8 +136,8 @@ export function useUpdateBookingStatus() {
     mutationFn: ({ id, status }: { id: string; status: string }) =>
       updateBookingStatusApi(id, status),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin", "bookings"] });
-      qc.invalidateQueries({ queryKey: ["admin", "dashboard"] });
+      qc.invalidateQueries({ queryKey: adminKeys.bookingList() });
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard() });
     },
   });
 }
@@ -313,8 +148,8 @@ export function useUpdateBooking() {
     mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) =>
       updateBookingApi(id, data),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin", "bookings"] });
-      qc.invalidateQueries({ queryKey: ["admin", "dashboard"] });
+      qc.invalidateQueries({ queryKey: adminKeys.bookingList() });
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard() });
     },
   });
 }
@@ -326,10 +161,11 @@ export function useSendWAReminder() {
   });
 }
 
-/** Users */
+// ─── Users ───────────────────────────────────────────
+
 export function useUsers(page: number, search: string) {
   return useQuery({
-    queryKey: ["admin", "users", page, search],
+    queryKey: adminKeys.users(page, search),
     queryFn: () => fetchUsers({ page, search }),
     placeholderData: (prev) => prev,
   });
@@ -345,8 +181,8 @@ export function useCreateUser() {
       role: string;
     }) => createUserApi(data),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin", "users"] });
-      qc.invalidateQueries({ queryKey: ["admin", "dashboard"] });
+      qc.invalidateQueries({ queryKey: adminKeys.userList() });
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard() });
     },
   });
 }
@@ -362,8 +198,8 @@ export function useUpdateUser() {
       data: { name?: string; email?: string; password?: string; role?: string };
     }) => updateUserApi(id, data),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin", "users"] });
-      qc.invalidateQueries({ queryKey: ["admin", "dashboard"] });
+      qc.invalidateQueries({ queryKey: adminKeys.userList() });
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard() });
     },
   });
 }
@@ -373,16 +209,17 @@ export function useDeleteUser() {
   return useMutation({
     mutationFn: (id: string) => deleteUserApi(id),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin", "users"] });
-      qc.invalidateQueries({ queryKey: ["admin", "dashboard"] });
+      qc.invalidateQueries({ queryKey: adminKeys.userList() });
+      qc.invalidateQueries({ queryKey: adminKeys.dashboard() });
     },
   });
 }
 
-/** Blogs */
+// ─── Blogs ───────────────────────────────────────────
+
 export function useBlogs(page: number, search: string) {
   return useQuery({
-    queryKey: ["admin", "blogs", page, search],
+    queryKey: adminKeys.blogs(page, search),
     queryFn: () => fetchBlogs({ page, search }),
     placeholderData: (prev) => prev,
   });
@@ -390,7 +227,7 @@ export function useBlogs(page: number, search: string) {
 
 export function useBlog(slug: string) {
   return useQuery({
-    queryKey: ["admin", "blog", slug],
+    queryKey: adminKeys.blog(slug),
     queryFn: () => fetchBlog(slug),
     enabled: !!slug,
   });
@@ -401,7 +238,7 @@ export function useCreateBlog() {
   return useMutation({
     mutationFn: (data: Partial<Blog>) => createBlogApi(data),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin", "blogs"] });
+      qc.invalidateQueries({ queryKey: adminKeys.blogList() });
     },
   });
 }
@@ -412,8 +249,8 @@ export function useUpdateBlog() {
     mutationFn: ({ slug, data }: { slug: string; data: Partial<Blog> }) =>
       updateBlogApi(slug, data),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin", "blogs"] });
-      qc.invalidateQueries({ queryKey: ["admin", "blog"] });
+      qc.invalidateQueries({ queryKey: adminKeys.blogList() });
+      qc.invalidateQueries({ queryKey: adminKeys.blog("") });
     },
   });
 }
@@ -423,7 +260,289 @@ export function useDeleteBlog() {
   return useMutation({
     mutationFn: (slug: string) => deleteBlogApi(slug),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin", "blogs"] });
+      qc.invalidateQueries({ queryKey: adminKeys.blogList() });
+    },
+  });
+}
+
+// ─── Blog Categories ─────────────────────────────────
+
+export function useBlogCategories() {
+  return useQuery({
+    queryKey: adminKeys.blogCategories(),
+    queryFn: fetchBlogCategories,
+  });
+}
+
+export function useCreateBlogCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { name: string; slug: string }) =>
+      createBlogCategoryApi(data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.blogCategories() });
+    },
+  });
+}
+
+export function useUpdateBlogCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: { name: string; slug: string } }) =>
+      updateBlogCategoryApi(id, data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.blogCategories() });
+    },
+  });
+}
+
+export function useDeleteBlogCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteBlogCategoryApi(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.blogCategories() });
+    },
+  });
+}
+
+// ─── Portfolios ──────────────────────────────────────
+
+export function usePortfolios(params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  categoryId?: string;
+  artistId?: string;
+}) {
+  return useQuery({
+    queryKey: adminKeys.portfolios(params),
+    queryFn: () => fetchPortfolios(params),
+    placeholderData: (prev) => prev,
+  });
+}
+
+export function useCreatePortfolio() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: Partial<PortfolioItem>) => createPortfolioApi(data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.portfolioList() });
+    },
+  });
+}
+
+export function useUpdatePortfolio() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<PortfolioItem> }) =>
+      updatePortfolioApi(id, data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.portfolioList() });
+    },
+  });
+}
+
+export function useDeletePortfolio() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deletePortfolioApi(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.portfolioList() });
+    },
+  });
+}
+
+// ─── Portfolio Categories ────────────────────────────
+
+export function usePortfolioCategories() {
+  return useQuery({
+    queryKey: adminKeys.portfolioCategories(),
+    queryFn: fetchPortfolioCategories,
+  });
+}
+
+export function useCreatePortfolioCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { name: string; slug: string }) =>
+      createPortfolioCategoryApi(data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.portfolioCategories() });
+    },
+  });
+}
+
+export function useUpdatePortfolioCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: { name: string; slug: string };
+    }) => updatePortfolioCategoryApi(id, data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.portfolioCategories() });
+    },
+  });
+}
+
+export function useDeletePortfolioCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deletePortfolioCategoryApi(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.portfolioCategories() });
+    },
+  });
+}
+
+// ─── Artists ─────────────────────────────────────────
+
+export function useArtists() {
+  return useQuery({
+    queryKey: adminKeys.artists(),
+    queryFn: fetchArtists,
+  });
+}
+
+export function useCreateArtist() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: Partial<Artist>) => createArtistApi(data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.artists() });
+    },
+  });
+}
+
+export function useUpdateArtist() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<Artist> }) =>
+      updateArtistApi(id, data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.artists() });
+    },
+  });
+}
+
+export function useDeleteArtist() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteArtistApi(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.artists() });
+    },
+  });
+}
+
+// ─── Settings ────────────────────────────────────────
+
+export function useAdminSettings() {
+  return useQuery({
+    queryKey: adminKeys.settings(),
+    queryFn: fetchAdminSettings,
+  });
+}
+
+export function useUpdateAdminSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (values: Record<string, string>) =>
+      updateAdminSettings(values),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.settings() });
+    },
+  });
+}
+
+// ─── Landing Page ────────────────────────────────────
+
+export function useLandingPageSection(section: string) {
+  return useQuery({
+    queryKey: adminKeys.landingPage(section),
+    queryFn: () => fetchLandingPageSection(section),
+    enabled: !!section,
+  });
+}
+
+export function useUpdateLandingPageSection() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      section,
+      data,
+    }: {
+      section: string;
+      data: LandingPageSectionType;
+    }) => updateLandingPageSection(section, data),
+    onSuccess: (_data, variables) => {
+      qc.invalidateQueries({
+        queryKey: adminKeys.landingPage(variables.section),
+      });
+    },
+  });
+}
+
+// ─── Me / Auth ───────────────────────────────────────
+
+export function useMe() {
+  return useQuery({
+    queryKey: adminKeys.me(),
+    queryFn: fetchMe,
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+// ─── Media ───────────────────────────────────────────
+
+export function useMedia(prefix: string) {
+  return useQuery({
+    queryKey: adminKeys.media(prefix),
+    queryFn: () => fetchMedia({ prefix, max: 60 }),
+  });
+}
+
+export function useDeleteMedia() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (objectName: string) => deleteMediaApi(objectName),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.media("") });
+    },
+  });
+}
+
+export function useUploadMedia() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (formData: FormData) => uploadMediaApi(formData),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.media("") });
+    },
+  });
+}
+
+// ─── Booking Settings ────────────────────────────────
+
+export function useBookingSettings() {
+  return useQuery({
+    queryKey: adminKeys.bookingSettings(),
+    queryFn: fetchBookingSettings,
+  });
+}
+
+export function useUpdateBookingSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: Record<string, string>) =>
+      updateBookingSettingsApi(data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.bookingSettings() });
     },
   });
 }

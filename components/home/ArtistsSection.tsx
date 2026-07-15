@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
 
 interface Artist {
   name: string;
@@ -10,34 +11,34 @@ interface Artist {
   bio: string;
 }
 
+interface ArtistsData {
+  artists?: Artist[];
+  title?: string;
+  description?: string;
+}
+
+const DEFAULTS: ArtistsData = {
+  title: 'ARTISTS',
+  description: '',
+  artists: [],
+};
+
 export default function ArtistsSection() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [imageLoaded, setImageLoaded] = useState<Record<number, boolean>>({});
-  const [artistData, setArtistData] = useState<{ artists?: Artist[]; title?: string; description?: string }>({});
-  const [loading, setLoading] = useState(true);
+  const { data: rawData, isLoading } = usePublicLandingPageSection('artists');
 
-  useEffect(() => {
-    fetch('/api/admin/landing-page/artists')
-      .then((res) => res.json())
-      .then((json) => {
-        setArtistData({
-          title: json.title || 'ARTISTS',
-          description: json.description || '',
-          artists: Array.isArray(json.artists) ? json.artists : [],
-        });
-      })
-      .catch((err) => {
-        console.error('Failed to fetch artists:', err);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
+  const data = rawData as ArtistsData | undefined;
+  const artistData = {
+    title: data?.title || DEFAULTS.title || 'ARTISTS',
+    description: data?.description || DEFAULTS.description || '',
+    artists: data?.artists || DEFAULTS.artists || [],
+  };
 
   const artists = artistData.artists || [];
 
   // Jika tidak ada artist yang dipilih, jangan render apa-apa
-  if (!loading && artists.length === 0) {
+  if (!isLoading && artists.length === 0) {
     return null;
   }
 

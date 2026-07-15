@@ -1,9 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Save, RotateCcw, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { Save, RotateCcw, Loader2, ArrowLeft } from "lucide-react";
 import ColorPicker from "@/components/admin/ColorPicker";
 import FontSelector from "@/components/admin/FontSelector";
+import {
+  useLandingPageSection,
+  useUpdateLandingPageSection,
+} from "@/hooks/useAdminQueries";
 
 interface PortfolioData {
   title: string;
@@ -12,70 +16,47 @@ interface PortfolioData {
   description: string;
   descriptionColor: string;
   descriptionFont: string;
-  primaryButtonText: string;
-  primaryButtonLink: string;
 }
 
-const defaultData: PortfolioData = {
+const defaults: PortfolioData = {
   title: "OUR PORTFOLIO",
   titleColor: "#1a1a1a",
   titleFont: "font-serif",
-  description: "Explore our collection of custom tattoo artwork.",
-  descriptionColor: "#666666",
+  description: "Explore our collection of stunning tattoo artworks.",
+  descriptionColor: "#1a1a1a",
   descriptionFont: "font-sans",
-  primaryButtonText: "Book Consultation",
-  primaryButtonLink: "/booking",
 };
 
-export default function PortfolioSectionEditor() {
-  const [data, setData] = useState<PortfolioData>(defaultData);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+interface Props {
+  onBack?: () => void;
+}
 
-  useEffect(() => { fetchData(); }, []);
+export default function PortfolioSectionEditor({ onBack }: Props) {
+  const [message, setMessage] = useState("");
+  const { data: fetchedData, isLoading } = useLandingPageSection("portfolio");
+  const saveMutation = useUpdateLandingPageSection();
 
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/landing-page/portfolio");
-      const json = await res.json();
-      setData(json);
-    } catch {
-      setData(defaultData);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const resolvedData: PortfolioData = { ...defaults, ...(fetchedData as Partial<PortfolioData>) };
+  const [data, setData] = useState<PortfolioData>(resolvedData);
+  const [initialized, setInitialized] = useState(false);
+  if (!initialized && fetchedData) {
+    setInitialized(true);
+    setData({ ...defaults, ...(fetchedData as Partial<PortfolioData>) });
+  }
 
   const handleSave = async () => {
-    setSaving(true);
-    setMessage(null);
+    setMessage("");
     try {
-      const res = await fetch("/api/admin/landing-page/portfolio", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      const json = await res.json();
-      if (json.success) {
-        setMessage({ type: "success", text: "Portfolio page berhasil disimpan!" });
-      } else {
-        setMessage({ type: "error", text: json.error || "Gagal menyimpan" });
-      }
+      await saveMutation.mutateAsync({ section: "portfolio", data: data as unknown as Record<string, unknown> });
+      setMessage("✅ Portfolio section berhasil disimpan");
     } catch {
-      setMessage({ type: "error", text: "Gagal menyimpan data" });
+      setMessage("❌ Gagal menyimpan");
     } finally {
-      setSaving(false);
+      setTimeout(() => setMessage(""), 3000);
     }
   };
 
-  const handleReset = () => {
-    setData(defaultData);
-    setMessage(null);
-  };
-
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
         <Loader2 size={24} className="animate-spin text-[#ba8426]" />
@@ -83,91 +64,40 @@ export default function PortfolioSectionEditor() {
     );
   }
 
-  const handleChange = (field: keyof PortfolioData, value: string) => {
-    setData((prev) => ({ ...prev, [field]: value }));
-  };
-
   return (
-    <div className="max-w-2xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-lg font-bold text-[#0f0b0a]">Portfolio Page</h2>
-          <p className="text-xs text-[#0f0b0a]/50 mt-0.5">Atur judul, deskripsi, dan tombol CTA halaman Portfolio</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button onClick={handleReset} className="flex items-center gap-1.5 px-3 py-2 text-[11px] font-bold tracking-[0.05em] uppercase text-[#0f0b0a]/50 hover:text-[#0f0b0a] border border-[#0f0b0a]/10 hover:border-[#0f0b0a]/30 rounded-lg transition-colors">
-            <RotateCcw size={13} /> Reset
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#ba8426] hover:bg-[#D4AF37] text-white text-[11px] font-bold tracking-[0.05em] uppercase rounded-lg transition-colors disabled:opacity-60"
-          >
-            {saving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
-            {saving ? "Menyimpan..." : "Simpan"}
-          </button>
-        </div>
-      </div>
-
-      {message && (
-        <div className={`mb-4 p-3 rounded-lg text-xs font-medium ${message.type === "success" ? "bg-green-50 text-green-700 border border-green-200" : "bg-red-50 text-red-700 border border-red-200"}`}>
-          {message.text}
-        </div>
+    <div className="max-w-3xl mx-auto">
+      {onBack && (
+        <button onClick={onBack} className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50 hover:text-[#ba8426] mb-6 transition-colors">
+          <ArrowLeft size={14} /> Kembali ke Menu Appearance
+        </button>
       )}
-
-      <div className="space-y-5 bg-white border border-[#0f0b0a]/10 rounded-xl p-6">
-        {/* Title */}
-        <div>
-          <label className="block text-[10px] font-extrabold tracking-[0.1em] uppercase text-[#0f0b0a]/50 mb-2">Judul Halaman</label>
-          <input
-            type="text"
-            value={data.title}
-            onChange={(e) => handleChange("title", e.target.value)}
-            className="w-full bg-[#faf8f6] border border-[#C4BCB3]/35 px-4 py-2.5 text-sm text-[#1a1512] focus:outline-none focus:border-[#ba8426]/60"
-          />
-          <div className="flex items-center gap-4 mt-2">
-            <ColorPicker label="Warna Judul" value={data.titleColor} onChange={(v) => handleChange("titleColor", v)} />
-            <FontSelector label="Font Judul" value={data.titleFont} onChange={(v) => handleChange("titleFont", v)} />
+      <div className="bg-white rounded-xl border border-[#ba8426]/10 p-6 space-y-6">
+        <h2 className="text-lg font-bold text-[#0f0b0a]">Portfolio Section</h2>
+        <div className="space-y-2">
+          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Judul</label>
+          <input type="text" value={data.title} onChange={(e) => setData({ ...data, title: e.target.value })} className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]" />
+          <div className="flex gap-4">
+            <ColorPicker value={data.titleColor} onChange={(v) => setData({ ...data, titleColor: v })} label="Warna" />
+            <FontSelector value={data.titleFont} onChange={(v) => setData({ ...data, titleFont: v })} label="Font" />
           </div>
         </div>
-
-        {/* Description */}
-        <div>
-          <label className="block text-[10px] font-extrabold tracking-[0.1em] uppercase text-[#0f0b0a]/50 mb-2">Deskripsi</label>
-          <textarea
-            value={data.description}
-            onChange={(e) => handleChange("description", e.target.value)}
-            rows={3}
-            className="w-full bg-[#faf8f6] border border-[#C4BCB3]/35 px-4 py-2.5 text-sm text-[#1a1512] focus:outline-none focus:border-[#ba8426]/60 resize-none"
-          />
-          <div className="flex items-center gap-4 mt-2">
-            <ColorPicker label="Warna Deskripsi" value={data.descriptionColor} onChange={(v) => handleChange("descriptionColor", v)} />
-            <FontSelector label="Font Deskripsi" value={data.descriptionFont} onChange={(v) => handleChange("descriptionFont", v)} />
+        <div className="space-y-2">
+          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Deskripsi</label>
+          <textarea value={data.description} onChange={(e) => setData({ ...data, description: e.target.value })} rows={3} className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426] resize-none" />
+          <div className="flex gap-4">
+            <ColorPicker value={data.descriptionColor} onChange={(v) => setData({ ...data, descriptionColor: v })} label="Warna" />
+            <FontSelector value={data.descriptionFont} onChange={(v) => setData({ ...data, descriptionFont: v })} label="Font" />
           </div>
         </div>
-
-        {/* Primary Button */}
-        <div className="border-t border-[#0f0b0a]/5 pt-5">
-          <label className="block text-[10px] font-extrabold tracking-[0.1em] uppercase text-[#0f0b0a]/50 mb-3">Tombol CTA</label>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-[9px] font-bold tracking-[0.05em] uppercase text-[#0f0b0a]/35 mb-1.5">Teks Tombol</label>
-              <input
-                type="text"
-                value={data.primaryButtonText}
-                onChange={(e) => handleChange("primaryButtonText", e.target.value)}
-                className="w-full bg-[#faf8f6] border border-[#C4BCB3]/35 px-4 py-2.5 text-sm text-[#1a1512] focus:outline-none focus:border-[#ba8426]/60"
-              />
-            </div>
-            <div>
-              <label className="block text-[9px] font-bold tracking-[0.05em] uppercase text-[#0f0b0a]/35 mb-1.5">Link</label>
-              <input
-                type="text"
-                value={data.primaryButtonLink}
-                onChange={(e) => handleChange("primaryButtonLink", e.target.value)}
-                className="w-full bg-[#faf8f6] border border-[#C4BCB3]/35 px-4 py-2.5 text-sm text-[#1a1512] focus:outline-none focus:border-[#ba8426]/60"
-              />
-            </div>
+        <div className="flex items-center justify-between pt-4 border-t border-[#0f0b0a]/5">
+          <button onClick={() => setData(defaults)} className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/40 hover:text-[#ba8426] transition-colors">
+            <RotateCcw size={14} /> Reset ke Default
+          </button>
+          <div className="flex items-center gap-4">
+            {message && <span className="text-xs text-[#0f0b0a]/60">{message}</span>}
+            <button onClick={handleSave} disabled={saveMutation.isPending} className="flex items-center gap-2 bg-[#ba8426] hover:bg-[#d4a03c] text-white text-[11px] font-bold tracking-[0.1em] uppercase py-2.5 px-6 rounded-lg transition-all duration-300 disabled:opacity-50">
+              {saveMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Simpan
+            </button>
           </div>
         </div>
       </div>

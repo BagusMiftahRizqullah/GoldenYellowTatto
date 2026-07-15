@@ -3,34 +3,14 @@
 import { usePathname } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Image from "next/image";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { resolveImageUrl } from "@/lib/media-utils";
-
-interface SiteSettings {
-  footer_logo?: string;
-  footer_text?: string;
-  footer_address?: string;
-  footer_email?: string;
-  footer_instagram?: string;
-  footer_tiktok?: string;
-  footer_whatsapp?: string;
-  footer_google_maps?: string;
-}
+import { useSettings } from "@/hooks/usePublicQueries";
 
 export default function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [settings, setSettings] = useState<SiteSettings>({});
-
-  useEffect(() => {
-    fetch("/api/settings")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.settings) {
-          setSettings(data.settings);
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const { data } = useSettings();
+  const settings = (data || {}) as Record<string, string | undefined>;
 
   const isAdmin = pathname.startsWith("/adminGoldenYellowTattoo");
 

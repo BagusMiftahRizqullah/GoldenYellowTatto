@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useEffect } from "react";
 import { DayPicker } from "react-day-picker";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
+import { useCalendarSlots } from "@/hooks/usePublicQueries";
 import "react-day-picker/dist/style.css";
 
 interface SlotInfo {
@@ -26,37 +27,22 @@ export default function CalendarStep({
   onDateSelect,
   onTimeSelect,
 }: CalendarStepProps) {
-  const [slots, setSlots] = useState<SlotInfo[]>([]);
-  const [loadingSlots, setLoadingSlots] = useState(false);
-  const [slotError, setSlotError] = useState("");
+  const dateStr = selectedDate ? format(selectedDate, "yyyy-MM-dd") : "";
+  const { data: slotData, isLoading: loadingSlots, error: slotQueryError } = useCalendarSlots(dateStr);
 
-  const fetchSlots = useCallback(async (date: Date) => {
-    setLoadingSlots(true);
-    setSlotError("");
-    setSlots([]);
-    onTimeSelect(""); // Reset selected time
+  const slots: SlotInfo[] = slotData?.slots || [];
+  const slotError = slotQueryError ? "Failed to connect to server" : "";
 
-    try {
-      const dateStr = format(date, "yyyy-MM-dd");
-      const res = await fetch(`/api/calendar/slots?date=${dateStr}`);
-      const data = await res.json();
-
-      if (data.success) {
-        setSlots(data.slots);
-      } else {
-        setSlotError(data.error || "Failed to load slots");
-      }
-    } catch {
-      setSlotError("Failed to connect to server");
-    } finally {
-      setLoadingSlots(false);
+  // Reset selected time when date changes
+  useEffect(() => {
+    if (selectedDate) {
+      onTimeSelect("");
     }
-  }, [onTimeSelect]);
+  }, [selectedDate]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleDateSelect = (date: Date | undefined) => {
     if (!date) return;
     onDateSelect(date);
-    fetchSlots(date);
   };
 
   // Disable Sundays & past dates

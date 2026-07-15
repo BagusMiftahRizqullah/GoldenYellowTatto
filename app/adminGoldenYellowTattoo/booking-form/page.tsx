@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Save, Plus, Trash2, Loader2, CheckCircle } from "lucide-react";
+import { useBookingSettings, useUpdateBookingSettings } from "@/hooks/useAdminQueries";
 
 interface PaymentMethod {
   id: string;
@@ -11,42 +12,42 @@ interface PaymentMethod {
 }
 
 export default function BookingFormPage() {
+  const { data: settings, isLoading: loading } = useBookingSettings();
+  const updateSettings = useUpdateBookingSettings();
+
   const [depositAmount, setDepositAmount] = useState("100000");
   const [confirmMessage, setConfirmMessage] = useState("");
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [timeSlotsInput, setTimeSlotsInput] = useState("");
   const [maxBookings, setMaxBookings] = useState("3");
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  const saving = updateSettings.isPending;
+
+  // Prefill from settings
   useEffect(() => {
-    fetch("/api/admin/booking-settings")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.booking_deposit_amount) {
-          setDepositAmount(data.booking_deposit_amount);
+    if (settings) {
+      if (settings.booking_deposit_amount) {
+        setDepositAmount(settings.booking_deposit_amount);
+      }
+      if (settings.booking_confirm_message) {
+        setConfirmMessage(settings.booking_confirm_message);
+      }
+      if (settings.booking_payment_methods) {
+        try {
+          setPaymentMethods(JSON.parse(settings.booking_payment_methods));
+        } catch {
+          setPaymentMethods([]);
         }
-        if (data.booking_confirm_message) {
-          setConfirmMessage(data.booking_confirm_message);
-        }
-        if (data.booking_payment_methods) {
-          try {
-            setPaymentMethods(JSON.parse(data.booking_payment_methods));
-          } catch {
-            setPaymentMethods([]);
-          }
-        }
-        if (data.booking_time_slots) {
-          setTimeSlotsInput(data.booking_time_slots);
-        }
-        if (data.booking_max_bookings) {
-          setMaxBookings(data.booking_max_bookings);
-        }
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
+      }
+      if (settings.booking_time_slots) {
+        setTimeSlotsInput(settings.booking_time_slots);
+      }
+      if (settings.booking_max_bookings) {
+        setMaxBookings(settings.booking_max_bookings);
+      }
+    }
+  }, [settings]);
 
   const addPaymentMethod = () => {
     setPaymentMethods([
@@ -76,30 +77,23 @@ export default function BookingFormPage() {
     );
   };
 
-  const handleSave = async () => {
-    setSaving(true);
+  const handleSave = () => {
     setSaved(false);
-    try {
-      const res = await fetch("/api/admin/booking-settings", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          booking_deposit_amount: depositAmount,
-          booking_confirm_message: confirmMessage,
-          booking_payment_methods: JSON.stringify(paymentMethods),
-          booking_time_slots: timeSlotsInput,
-          booking_max_bookings: maxBookings,
-        }),
-      });
-      if (res.ok) {
-        setSaved(true);
-        setTimeout(() => setSaved(false), 3000);
+    updateSettings.mutate(
+      {
+        booking_deposit_amount: depositAmount,
+        booking_confirm_message: confirmMessage,
+        booking_payment_methods: JSON.stringify(paymentMethods),
+        booking_time_slots: timeSlotsInput,
+        booking_max_bookings: maxBookings,
+      },
+      {
+        onSuccess: () => {
+          setSaved(true);
+          setTimeout(() => setSaved(false), 3000);
+        },
       }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setSaving(false);
-    }
+    );
   };
 
   if (loading) {
@@ -215,7 +209,7 @@ export default function BookingFormPage() {
 
         {paymentMethods.length === 0 && (
           <p className="text-xs text-[#A89F91] italic py-4">
-            No payment methods yet. Click "Add" to add one.
+            Belum ada metode pembayaran. Klik "Add" untuk menambahkan.
           </p>
         )}
 
@@ -239,7 +233,7 @@ export default function BookingFormPage() {
                   onChange={(e) =>
                     updatePaymentMethod(pm.id, "accountNumber", e.target.value)
                   }
-                  placeholder="Account Number"
+                  placeholder="Nomor Rekening"
                   className="w-full px-3 py-2 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm rounded-none focus:outline-none focus:border-[#ba8426]/50 transition-colors"
                 />
                 <input
@@ -248,7 +242,7 @@ export default function BookingFormPage() {
                   onChange={(e) =>
                     updatePaymentMethod(pm.id, "accountName", e.target.value)
                   }
-                  placeholder="Account Name"
+                  placeholder="Nama Pemilik Rekening"
                   className="w-full px-3 py-2 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm rounded-none focus:outline-none focus:border-[#ba8426]/50 transition-colors"
                 />
               </div>
@@ -276,13 +270,13 @@ export default function BookingFormPage() {
           ) : (
             <Save size={16} />
           )}
-          {saving ? "Saving..." : "Save Settings"}
+          {saving ? "Menyimpan..." : "Simpan Pengaturan"}
         </button>
 
         {saved && (
           <span className="flex items-center gap-1.5 text-green-600 text-xs font-bold animate-in fade-in">
             <CheckCircle size={14} />
-            Saved successfully!
+            Berhasil disimpan!
           </span>
         )}
       </div>

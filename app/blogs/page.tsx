@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
+import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
 
 // ────────────────────────────────────────────────────────────────
 // Types
@@ -248,16 +249,7 @@ function BlogCard({ post }: { post: BlogPost }) {
 // ────────────────────────────────────────────────────────────────
 export default function BlogsPage() {
   const [activeCategory, setActiveCategory] = useState<string>('all');
-  const [blogPageData, setBlogPageData] = useState<BlogPageData | null>(null);
-
-  useEffect(() => {
-    fetch('/api/admin/landing-page/page_blog')
-      .then((res) => res.json())
-      .then((data) => setBlogPageData(data))
-      .catch(() => {
-        // fallback: biarkan null, akan gunakan default di render
-      });
-  }, []);
+  const { data: blogPageData } = usePublicLandingPageSection("page_blog") as { data: BlogPageData | null | undefined };
 
   const pageTitle = blogPageData?.title || 'OUR BLOG';
   const pageDescription =

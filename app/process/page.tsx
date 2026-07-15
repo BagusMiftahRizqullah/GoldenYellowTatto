@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, Shield, Users, Heart } from "lucide-react";
+import { ProcessPageSkeleton } from "@/components/ui/SectionSkeleton";
+import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
 
 // ── Types ───────────────────────────────────────────────────
 interface ProcessData {
@@ -145,19 +147,14 @@ const cardVariant = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0
 
 // ── Main Page ───────────────────────────────────────────────
 export default function ProcessPage() {
-  const [data, setData] = useState<ProcessData>(defaults);
-  const [loading, setLoading] = useState(true);
+  const { data: apiData, isLoading } = usePublicLandingPageSection("process");
   const [openFAQIndex, setOpenFAQIndex] = useState<number | null>(null);
 
-  useEffect(() => {
-    fetch("/api/admin/landing-page/process")
-      .then((r) => r.json())
-      .then((j) => setData({ ...defaults, ...j }))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+  const data: ProcessData = useMemo(() => {
+    return { ...defaults, ...(apiData as Partial<ProcessData> | undefined) };
+  }, [apiData]);
 
-  if (loading) return null;
+  if (isLoading) return <ProcessPageSkeleton />;
 
   return (
     <main className="min-h-screen bg-[#f4efed] overflow-x-hidden">

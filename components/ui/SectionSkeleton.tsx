@@ -185,6 +185,237 @@ export function PortfolioSectionSkeleton() {
 }
 
 // ============================================================
+// ABOUT HERO SKELETON — fullscreen hero for About page
+// ============================================================
+
+export function AboutHeroSkeleton() {
+  return (
+    <section className="relative w-full h-screen min-h-[700px] max-h-[1080px] overflow-hidden bg-[#0f0b0a]">
+      <div className="relative z-10 container mx-auto px-4 lg:px-14 h-full flex flex-col items-center justify-center text-center">
+        {/* Label */}
+        <SkeletonBlock className="w-40 h-5 mb-6 mx-auto" />
+        {/* Heading */}
+        <SkeletonBlock className="w-3/4 max-w-2xl h-16 md:h-24 mb-8 mx-auto" />
+        {/* Divider */}
+        <SkeletonBlock className="w-32 h-[1px] mb-6 mx-auto" />
+        {/* Subtitle */}
+        <SkeletonBlock className="w-full max-w-md h-5 mx-auto" />
+      </div>
+    </section>
+  );
+}
+
+// ============================================================
+// FRAME IMAGE SKELETON
+// ============================================================
+
+export function FrameImageSkeleton() {
+  return (
+    <section className="relative -mt-20 md:-mt-28 lg:-mt-36 z-20">
+      <div className="container mx-auto px-4 lg:px-12 max-w-6xl">
+        <div className="relative mx-auto max-w-4xl">
+          <SkeletonBlock className="w-full aspect-[16/9] md:aspect-[2.2/1] rounded-sm border-[8px] md:border-[12px] border-[#f4efed]" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ============================================================
+// STORY SECTION SKELETON
+// ============================================================
+
+export function StorySectionSkeleton() {
+  return (
+    <section className="relative pt-20 md:pt-32 pb-20 md:pb-28 bg-[#f4efed]">
+      <div className="container relative z-10 mx-auto max-w-3xl px-4 text-center">
+        {/* Label */}
+        <SkeletonBlock className="w-24 h-5 mb-4 mx-auto" />
+        {/* Heading */}
+        <SkeletonBlock className="w-full max-w-xl h-10 md:h-12 mb-2 mx-auto" />
+        <SkeletonBlock className="w-3/4 max-w-md h-10 md:h-12 mb-6 mx-auto" />
+        {/* Divider */}
+        <SkeletonBlock className="w-40 h-[1px] mb-10 mx-auto" />
+        {/* Paragraphs */}
+        {[...Array(4)].map((_, i) => (
+          <SkeletonBlock key={i} className="w-full h-4 mb-3" />
+        ))}
+        <SkeletonBlock className="w-3/4 h-4 mb-3" />
+        {/* Quote */}
+        <div className="mt-14 mx-auto max-w-2xl px-6 py-10 border-y border-[#1a1512]/10">
+          <SkeletonBlock className="w-full h-6 md:h-8 mx-auto" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ============================================================
+// AWARDS SECTION SKELETON
+// ============================================================
+
+export function AwardsSectionSkeleton() {
+  return (
+    <section className="relative overflow-hidden bg-[#1a1512] py-24 md:py-32">
+      <div className="relative z-10 container mx-auto px-4 lg:px-12">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <SkeletonBlock className="w-36 h-5 mb-6 mx-auto" />
+          <SkeletonBlock className="w-2/3 max-w-lg h-12 md:h-16 mb-2 mx-auto bg-[#2a2522]" />
+          <SkeletonBlock className="w-1/2 max-w-sm h-12 md:h-16 mb-6 mx-auto bg-[#2a2522]" />
+          <SkeletonBlock className="w-32 h-[1px] mb-6 mx-auto bg-[#2a2522]" />
+          <SkeletonBlock className="w-full max-w-md h-4 mx-auto bg-[#2a2522]" />
+        </div>
+        {/* Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto mb-16 pb-12 border-b border-[#F5EFE6]/10">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="flex flex-col items-center">
+              <SkeletonBlock className="w-20 h-12 mb-3 bg-[#2a2522]" />
+              <SkeletonBlock className="w-24 h-4 bg-[#2a2522]" />
+            </div>
+          ))}
+        </div>
+        {/* Award Cards Grid */}
+        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 max-w-7xl mx-auto">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="flex items-stretch h-full">
+              <SkeletonBlock className="w-[24px] sm:w-[32px] md:w-[38px] h-24 bg-[#2a2522]" />
+              <div className="flex-1 flex flex-col items-center justify-center px-2">
+                <SkeletonBlock className="w-12 h-4 mb-2 bg-[#2a2522]" />
+                <SkeletonBlock className="w-full h-5 mb-1 bg-[#2a2522]" />
+                <SkeletonBlock className="w-10 h-6 mb-1 bg-[#2a2522]" />
+                <SkeletonBlock className="w-16 h-3 bg-[#2a2522]" />
+              </div>
+              <SkeletonBlock className="w-[24px] sm:w-[32px] md:w-[38px] h-24 bg-[#2a2522]" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ============================================================
+// ARTISTS HERO SKELETON — fullscreen hero for Artists page
+// ============================================================
+
+export function ArtistsHeroSkeleton() {
+  return (
+    <section className="relative w-full h-screen min-h-[700px] max-h-[1080px] overflow-hidden bg-[#0f0b0a]">
+      <div className="relative z-10 container mx-auto px-4 lg:px-14 h-full flex flex-col items-center justify-center text-center">
+        {/* Label */}
+        <SkeletonBlock className="w-40 h-5 mb-6 mx-auto" />
+        {/* Heading */}
+        <SkeletonBlock className="w-3/4 max-w-3xl h-20 md:h-32 lg:h-40 mb-8 mx-auto" />
+        {/* Decorative line */}
+        <SkeletonBlock className="w-32 h-[1px] mb-6 mx-auto" />
+        {/* Subtitle */}
+        <SkeletonBlock className="w-full max-w-md h-4 mx-auto" />
+        {/* Navigation dots */}
+        <div className="mt-10 flex items-center gap-6">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="flex flex-col items-center gap-2">
+              <SkeletonBlock className="w-2 h-2 rounded-full" />
+              <SkeletonBlock className="w-16 h-2" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ============================================================
+// ARTISTS GRID SKELETON
+// ============================================================
+
+export function ArtistsGridSkeleton() {
+  return (
+    <section className="relative bg-[#f4efed] overflow-hidden py-20 md:py-28">
+      <div className="container relative z-10 mx-auto px-4 lg:px-12 max-w-6xl">
+        {/* Header */}
+        <div className="text-center mb-12 md:mb-16">
+          <SkeletonBlock className="w-36 h-5 mb-4 mx-auto" />
+          <SkeletonBlock className="w-2/3 max-w-md h-10 md:h-14 mx-auto" />
+        </div>
+
+        {/* Grid */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 md:gap-8 lg:gap-10">
+          {[...Array(4)].map((_, i) => (
+            <div
+              key={i}
+              className="flex flex-row gap-3 sm:gap-5 md:gap-6 p-3 sm:p-5 md:p-6 bg-white/60 border border-[#1a1512]/6 rounded-sm"
+            >
+              {/* Portrait */}
+              <SkeletonBlock className="flex-shrink-0 w-20 h-24 sm:w-32 sm:h-40 md:w-36 md:h-44 lg:w-40 lg:h-48 rounded-sm" />
+              {/* Info */}
+              <div className="flex-1 flex flex-col justify-center min-w-0">
+                <SkeletonBlock className="w-3/4 h-5 sm:h-6 md:h-7 mb-1 sm:mb-2" />
+                <SkeletonBlock className="w-1/2 h-3 sm:h-4 mb-1 sm:mb-3" />
+                <SkeletonBlock className="hidden sm:block w-full h-4 mb-1" />
+                <SkeletonBlock className="hidden sm:block w-3/4 h-4 mb-3 md:mb-4" />
+                {/* Tags */}
+                <div className="hidden sm:flex flex-wrap gap-1.5 mb-3 md:mb-4">
+                  {[...Array(3)].map((_, j) => (
+                    <SkeletonBlock key={j} className="w-16 h-4 rounded-sm" />
+                  ))}
+                </div>
+                {/* Meta */}
+                <div className="flex items-center gap-2 sm:gap-4">
+                  <SkeletonBlock className="w-20 h-2 sm:h-3" />
+                  <SkeletonBlock className="w-24 h-2 sm:h-3" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ============================================================
+// GALLERY SECTION SKELETON
+// ============================================================
+
+export function GallerySectionSkeleton() {
+  return (
+    <section className="relative overflow-hidden bg-[#1a1512]">
+      <div className="relative z-10 container mx-auto px-4 lg:px-12 py-24 md:py-32">
+        <div className="text-center mb-14 md:mb-18">
+          <SkeletonBlock className="w-32 h-5 mb-6 mx-auto bg-[#2a2522]" />
+          <SkeletonBlock className="w-2/3 max-w-lg h-10 md:h-16 mx-auto bg-[#2a2522]" />
+        </div>
+        <div className="text-center py-16">
+          <SkeletonBlock className="w-full max-w-md h-5 mx-auto bg-[#2a2522]" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ============================================================
+// CTA SECTION SKELETON (dark variant for artists page)
+// ============================================================
+
+export function ArtistsCTASkeleton() {
+  return (
+    <section className="relative overflow-hidden bg-[#1a1512]">
+      <div className="relative z-10 container mx-auto px-4 py-24 md:py-32 text-center">
+        <SkeletonBlock className="w-40 h-5 mb-6 mx-auto bg-[#2a2522]" />
+        <SkeletonBlock className="w-2/3 max-w-lg h-10 md:h-16 mb-2 mx-auto bg-[#2a2522]" />
+        <SkeletonBlock className="w-1/2 max-w-sm h-10 md:h-16 mb-6 mx-auto bg-[#2a2522]" />
+        <SkeletonBlock className="w-full max-w-md h-4 mb-10 mx-auto bg-[#2a2522]" />
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <SkeletonBlock className="w-52 h-12 rounded-sm bg-[#2a2522]" />
+          <SkeletonBlock className="w-52 h-12 rounded-sm bg-[#2a2522]" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ============================================================
 // ABOUT US SKELETON
 // ============================================================
 
@@ -269,5 +500,353 @@ export function CTABannerSkeleton() {
         <SkeletonBlock className="w-48 h-10 bg-[#3a3a3a]" />
       </div>
     </section>
+  );
+}
+
+// ============================================================
+// PROCESS PAGE SKELETON
+// ============================================================
+
+export function ProcessPageSkeleton() {
+  return (
+    <main className="min-h-screen bg-[#f4efed] overflow-x-hidden">
+      {/* Hero */}
+      <section className="relative h-[60vh] min-h-[500px] bg-[#0f0b0a] flex items-center justify-center">
+        <div className="text-center flex flex-col items-center gap-4">
+          <SkeletonBlock className="w-36 h-4 bg-[#2a1f1a]" />
+          <SkeletonBlock className="w-80 md:w-[500px] h-16 bg-[#2a1f1a]" />
+          <SkeletonBlock className="w-64 md:w-96 h-5 bg-[#2a1f1a]" />
+        </div>
+      </section>
+
+      {/* Legacy Timeline */}
+      <section className="py-20 bg-[#f4efed]">
+        <div className="container mx-auto px-4 lg:px-12 flex flex-col md:flex-row gap-12">
+          <div className="w-full md:w-[35%] flex flex-col gap-3">
+            <SkeletonBlock className="w-28 h-4" />
+            <SkeletonBlock className="w-64 h-10" />
+            <SkeletonBlock className="w-56 h-4" />
+            <SkeletonBlock className="w-full max-w-[280px] h-20" />
+            <SkeletonBlock className="w-36 h-4" />
+          </div>
+          <div className="w-full md:w-[65%] space-y-8">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="flex gap-4">
+                <SkeletonBlock className="w-8 h-5 shrink-0" />
+                <div className="flex-1">
+                  <SkeletonBlock className="w-48 h-5 mb-2" />
+                  <SkeletonBlock className="w-full h-12" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Why Choose Us */}
+      <section className="py-20 bg-[#f4efed]">
+        <div className="container mx-auto px-4 lg:px-12 text-center">
+          <div className="flex flex-col items-center gap-3 mb-12">
+            <SkeletonBlock className="w-28 h-4" />
+            <SkeletonBlock className="w-72 h-10" />
+            <SkeletonBlock className="w-96 h-5" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="bg-[#f4efed] p-8 flex flex-col items-center text-center gap-3">
+                <SkeletonBlock className="w-10 h-10" />
+                <SkeletonBlock className="w-32 h-5" />
+                <SkeletonBlock className="w-full h-12" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="py-20 bg-[#f4efed]">
+        <div className="container mx-auto px-4 lg:px-12 max-w-3xl">
+          <div className="text-center flex flex-col items-center gap-3 mb-12">
+            <SkeletonBlock className="w-16 h-4" />
+            <SkeletonBlock className="w-72 h-10" />
+            <SkeletonBlock className="w-64 h-5" />
+          </div>
+          <div className="space-y-2">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="border-b border-[#C4BCB3]/30 py-4 flex justify-between items-center">
+                <SkeletonBlock className="w-3/4 h-5" />
+                <SkeletonBlock className="w-6 h-6 rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-20 bg-[#2a2a2a]">
+        <div className="text-center flex flex-col items-center gap-4">
+          <SkeletonBlock className="w-80 h-12 bg-[#3a3a3a]" />
+          <SkeletonBlock className="w-64 h-5 bg-[#3a3a3a]" />
+          <SkeletonBlock className="w-48 h-10 bg-[#3a3a3a]" />
+        </div>
+      </section>
+    </main>
+  );
+}
+
+// ============================================================
+// STUDIO PAGE SKELETON
+// ============================================================
+
+export function StudioPageSkeleton() {
+  return (
+    <main className="min-h-screen bg-[#f4efed]">
+      {/* Hero */}
+      <section className="relative h-[60vh] min-h-[500px] bg-[#0f0b0a] flex items-center justify-center">
+        <div className="text-center flex flex-col items-center gap-4">
+          <SkeletonBlock className="w-32 h-4 bg-[#2a1f1a]" />
+          <SkeletonBlock className="w-80 md:w-[500px] h-14 bg-[#2a1f1a]" />
+          <SkeletonBlock className="w-72 md:w-96 h-5 bg-[#2a1f1a]" />
+        </div>
+      </section>
+
+      {/* Studio Content */}
+      <section className="py-20 bg-[#f4efed]">
+        <div className="container mx-auto px-4 lg:px-12">
+          <div className="flex flex-col lg:flex-row gap-12">
+            <div className="w-full lg:w-1/2">
+              <SkeletonBlock className="w-full aspect-[4/3] rounded" />
+            </div>
+            <div className="w-full lg:w-1/2 flex flex-col gap-4">
+              <SkeletonBlock className="w-28 h-4" />
+              <SkeletonBlock className="w-64 h-10" />
+              <SkeletonBlock className="w-full h-24" />
+              <SkeletonBlock className="w-48 h-10 mt-4" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Gallery */}
+      <section className="py-16 bg-[#f4efed]">
+        <div className="container mx-auto px-4 lg:px-12 text-center">
+          <div className="flex flex-col items-center gap-3 mb-10">
+            <SkeletonBlock className="w-28 h-4" />
+            <SkeletonBlock className="w-64 h-10" />
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {[...Array(6)].map((_, i) => (
+              <SkeletonBlock key={i} className="aspect-square rounded" />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-20 bg-[#2a2a2a]">
+        <div className="text-center flex flex-col items-center gap-4">
+          <SkeletonBlock className="w-80 h-12 bg-[#3a3a3a]" />
+          <SkeletonBlock className="w-64 h-5 bg-[#3a3a3a]" />
+          <SkeletonBlock className="w-48 h-10 bg-[#3a3a3a]" />
+        </div>
+      </section>
+    </main>
+  );
+}
+
+// ============================================================
+// PORTFOLIO PAGE SKELETON
+// ============================================================
+
+export function PortfolioPageSkeleton() {
+  return (
+    <main className="min-h-screen bg-[#f4efed]">
+      {/* Hero */}
+      <section className="relative h-[50vh] min-h-[400px] bg-[#0f0b0a] flex items-center justify-center">
+        <div className="text-center flex flex-col items-center gap-4">
+          <SkeletonBlock className="w-32 h-4 bg-[#2a1f1a]" />
+          <SkeletonBlock className="w-80 md:w-[500px] h-14 bg-[#2a1f1a]" />
+          <SkeletonBlock className="w-72 h-5 bg-[#2a1f1a]" />
+        </div>
+      </section>
+
+      {/* Filter */}
+      <section className="py-8 bg-[#f4efed] border-b border-[#C4BCB3]/20">
+        <div className="container mx-auto px-4 lg:px-12 flex justify-center gap-4 flex-wrap">
+          {[...Array(5)].map((_, i) => (
+            <SkeletonBlock key={i} className="w-20 h-8 rounded-full" />
+          ))}
+        </div>
+      </section>
+
+      {/* Gallery Grid */}
+      <section className="py-16 bg-[#f4efed]">
+        <div className="container mx-auto px-4 lg:px-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(9)].map((_, i) => (
+              <div key={i} className="flex flex-col gap-3">
+                <SkeletonBlock className="w-full aspect-[3/4] rounded" />
+                <SkeletonBlock className="w-3/4 h-5" />
+                <SkeletonBlock className="w-1/2 h-4" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+// ============================================================
+// CONTACT PAGE SKELETON
+// ============================================================
+
+export function ContactPageSkeleton() {
+  return (
+    <main className="min-h-screen bg-[#f4efed]">
+      {/* Hero */}
+      <section className="relative h-[40vh] min-h-[350px] bg-[#0f0b0a] flex items-center justify-center">
+        <div className="text-center flex flex-col items-center gap-4">
+          <SkeletonBlock className="w-32 h-4 bg-[#2a1f1a]" />
+          <SkeletonBlock className="w-72 md:w-96 h-12 bg-[#2a1f1a]" />
+          <SkeletonBlock className="w-64 h-5 bg-[#2a1f1a]" />
+        </div>
+      </section>
+
+      {/* Contact Form & Info */}
+      <section className="py-20 bg-[#f4efed]">
+        <div className="container mx-auto px-4 lg:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            {/* Form */}
+            <div className="flex flex-col gap-4">
+              <SkeletonBlock className="w-48 h-8" />
+              <SkeletonBlock className="w-64 h-5" />
+              <div className="grid grid-cols-2 gap-4 mt-4">
+                <SkeletonBlock className="h-12" />
+                <SkeletonBlock className="h-12" />
+              </div>
+              <SkeletonBlock className="h-12" />
+              <SkeletonBlock className="h-12" />
+              <SkeletonBlock className="h-32" />
+              <SkeletonBlock className="w-40 h-10" />
+            </div>
+            {/* Info */}
+            <div className="flex flex-col gap-6">
+              <div className="flex gap-3">
+                <SkeletonBlock className="w-10 h-10 shrink-0" />
+                <div className="flex flex-col gap-2 flex-1">
+                  <SkeletonBlock className="w-32 h-5" />
+                  <SkeletonBlock className="w-56 h-4" />
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <SkeletonBlock className="w-10 h-10 shrink-0" />
+                <div className="flex flex-col gap-2 flex-1">
+                  <SkeletonBlock className="w-32 h-5" />
+                  <SkeletonBlock className="w-48 h-4" />
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <SkeletonBlock className="w-10 h-10 shrink-0" />
+                <div className="flex flex-col gap-2 flex-1">
+                  <SkeletonBlock className="w-32 h-5" />
+                  <SkeletonBlock className="w-40 h-4" />
+                </div>
+              </div>
+              <SkeletonBlock className="w-full h-48 rounded mt-4" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+// ============================================================
+// BLOGS PAGE SKELETON
+// ============================================================
+
+export function BlogsPageSkeleton() {
+  return (
+    <main className="min-h-screen bg-[#f4efed]">
+      {/* Hero */}
+      <section className="relative h-[40vh] min-h-[350px] bg-[#0f0b0a] flex items-center justify-center">
+        <div className="text-center flex flex-col items-center gap-4">
+          <SkeletonBlock className="w-32 h-4 bg-[#2a1f1a]" />
+          <SkeletonBlock className="w-72 md:w-96 h-12 bg-[#2a1f1a]" />
+          <SkeletonBlock className="w-64 h-5 bg-[#2a1f1a]" />
+        </div>
+      </section>
+
+      {/* Blog Grid */}
+      <section className="py-16 bg-[#f4efed]">
+        <div className="container mx-auto px-4 lg:px-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="flex flex-col gap-3">
+                <SkeletonBlock className="w-full aspect-[16/10] rounded" />
+                <SkeletonBlock className="w-24 h-4" />
+                <SkeletonBlock className="w-full h-6" />
+                <SkeletonBlock className="w-full h-5" />
+                <SkeletonBlock className="w-3/4 h-5" />
+                <div className="flex gap-2 mt-2">
+                  <SkeletonBlock className="w-16 h-4" />
+                  <SkeletonBlock className="w-16 h-4" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+// ============================================================
+// BLOG DETAIL SKELETON
+// ============================================================
+
+export function BlogDetailSkeleton() {
+  return (
+    <main className="min-h-screen bg-[#f4efed]">
+      {/* Hero */}
+      <section className="relative h-[50vh] min-h-[400px] bg-[#0f0b0a] flex items-end pb-12">
+        <div className="container mx-auto px-4 lg:px-12">
+          <div className="max-w-3xl flex flex-col gap-3">
+            <SkeletonBlock className="w-24 h-4 bg-[#2a1f1a]" />
+            <SkeletonBlock className="w-full h-14 bg-[#2a1f1a]" />
+            <div className="flex gap-4">
+              <SkeletonBlock className="w-20 h-4 bg-[#2a1f1a]" />
+              <SkeletonBlock className="w-24 h-4 bg-[#2a1f1a]" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Content */}
+      <section className="py-16 bg-[#f4efed]">
+        <div className="container mx-auto px-4 lg:px-12 max-w-3xl">
+          <div className="flex flex-col gap-4">
+            <SkeletonBlock className="w-full h-6" />
+            <SkeletonBlock className="w-full h-6" />
+            <SkeletonBlock className="w-3/4 h-6" />
+            <SkeletonBlock className="w-full h-4 mt-4" />
+            <SkeletonBlock className="w-full h-4" />
+            <SkeletonBlock className="w-full h-4" />
+            <SkeletonBlock className="w-5/6 h-4" />
+            <SkeletonBlock className="w-full h-4 mt-4" />
+            <SkeletonBlock className="w-full h-4" />
+            <SkeletonBlock className="w-full h-4" />
+            <SkeletonBlock className="w-2/3 h-4" />
+            <SkeletonBlock className="w-full h-4 mt-4" />
+            <SkeletonBlock className="w-full h-4" />
+            <SkeletonBlock className="w-3/4 h-4" />
+            <SkeletonBlock className="w-full h-4 mt-8" />
+            <SkeletonBlock className="w-full h-4" />
+            <SkeletonBlock className="w-1/2 h-4" />
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

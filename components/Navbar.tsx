@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { resolveImageUrl } from '@/lib/media-utils';
+import { useSettings } from '@/hooks/usePublicQueries';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -20,18 +21,14 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [visible, setVisible] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [navbarLogo, setNavbarLogo] = useState("/icon.webp");
-
-  useEffect(() => {
-    fetch("/api/settings")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.settings?.navbar_logo) {
-          setNavbarLogo(resolveImageUrl(data.settings.navbar_logo));
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const { data } = useSettings();
+  const defaultLogo = "/icon.webp";
+  const navbarLogo = useMemo(() => {
+    if (data && typeof data === 'object' && 'navbar_logo' in data && data.navbar_logo) {
+      return resolveImageUrl(data.navbar_logo as string);
+    }
+    return defaultLogo;
+  }, [data]);
 
   const closeMenu = useCallback(() => {
     setIsOpen(false);

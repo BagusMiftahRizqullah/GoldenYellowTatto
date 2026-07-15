@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { HeroSectionSkeleton } from "@/components/ui/SectionSkeleton";
+import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
 
 interface HeroData {
   backgroundType: string;
@@ -47,20 +48,11 @@ const defaults: HeroData = {
 };
 
 export default function HeroSection() {
-  const [hero, setHero] = useState<HeroData>(defaults);
-  const [loading, setLoading] = useState(true);
+  const { data: heroData, isLoading } = usePublicLandingPageSection("hero");
 
-  useEffect(() => {
-    fetch("/api/admin/landing-page/hero")
-      .then((res) => res.json())
-      .then((data) => {
-        setHero({ ...defaults, ...data });
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
-  }, []);
+  const hero: HeroData = { ...defaults, ...(heroData ? (heroData as unknown as HeroData) : {}) };
 
-  if (loading) {
+  if (isLoading) {
     return <HeroSectionSkeleton />;
   }
 

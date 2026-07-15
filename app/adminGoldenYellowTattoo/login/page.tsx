@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogIn, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
+import { loginApi } from "@/lib/api-client";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -18,13 +19,7 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      const data = await loginApi({ email, password });
 
       // Simpan expiresAt di localStorage untuk pengecekan auto-logout
       if (data.expiresAt) {
@@ -33,7 +28,7 @@ export default function LoginPage() {
 
       router.push("/adminGoldenYellowTattoo");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(err instanceof Error ? err.message : "Login gagal");
     } finally {
       setLoading(false);
     }

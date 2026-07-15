@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { toProxyUrl } from "@/lib/media-utils";
+import { logoutApi } from "@/lib/api-client";
+import { useMe, useAdminSettings } from "@/hooks/useAdminQueries";
 
 interface NavItem {
   href?: string;
@@ -183,11 +185,8 @@ function NavItems({
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [user, setUser] = useState<{ name: string; role: string } | null>(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set(["Portofolio"]));
-  const [sidebarLogo, setSidebarLogo] = useState("/icon.webp");
-  const [sidebarIcon, setSidebarIcon] = useState("/icon.webp");
   const pathname = usePathname();
   const router = useRouter();
 
@@ -205,70 +204,43 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     });
   }, []);
 
-  // Fetch user info saat mount
+  // React Query: user info
+  const { data: meData, isError: meError, refetch } = useMe();
+  const user = meData?.user ?? null;
+
+  // Redirect ke login jika session expired / error
   useEffect(() => {
-    fetch("/api/admin/me")
-      .then((res) => {
-        if (!res.ok) throw new Error("Unauthorized");
-        return res.json();
-      })
-      .then((data) => {
-        if (data.user) {
-          setUser({ name: data.user.name, role: data.user.role });
-        }
-      })
-      .catch(() => {
-        // Jika gagal (401), redirect ke login
-        router.push("/adminGoldenYellowTattoo/login");
-      });
-  }, []);
+    if (meError) {
+      router.push("/adminGoldenYellowTattoo/login");
+    }
+  }, [meError, router]);
 
   // Periodic check setiap 5 menit — force logout jika session expired
   useEffect(() => {
-    const checkSession = async () => {
-      // Cek localStorage dulu (instant check)
+    const checkSession = () => {
       const expiresAt = localStorage.getItem("admin_expires_at");
       if (expiresAt && new Date() > new Date(expiresAt)) {
         localStorage.removeItem("admin_expires_at");
         router.push("/adminGoldenYellowTattoo/login");
         return;
       }
-
-      // Cek via API
-      try {
-        const res = await fetch("/api/admin/me");
-        if (!res.ok) {
-          localStorage.removeItem("admin_expires_at");
-          router.push("/adminGoldenYellowTattoo/login");
-        }
-      } catch {
-        // Offline — biarkan saja, tidak force logout
-      }
+      refetch();
     };
 
-    const interval = setInterval(checkSession, 5 * 60 * 1000); // setiap 5 menit
+    const interval = setInterval(checkSession, 5 * 60 * 1000);
     return () => clearInterval(interval);
-  }, [router]);
+  }, [router, refetch]);
 
-  // Fetch navbar_logo & favicon from settings for sidebar branding
-  useEffect(() => {
-    fetch("/api/admin/settings")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.settings) {
-          if (data.settings.navbar_logo) {
-            setSidebarLogo(toProxyUrl(data.settings.navbar_logo) || "/icon.webp");
-          }
-          if (data.settings.favicon) {
-            setSidebarIcon(toProxyUrl(data.settings.favicon) || "/icon.webp");
-          } else if (data.settings.navbar_logo) {
-            // fallback: use navbar_logo as icon if favicon not set
-            setSidebarIcon(toProxyUrl(data.settings.navbar_logo) || "/icon.webp");
-          }
-        }
-      })
-      .catch(() => {});
-  }, []);
+  // React Query: admin settings (untuk sidebar branding)
+  const { data: settingsData } = useAdminSettings();
+  const sidebarLogo = settingsData?.navbar_logo
+    ? (toProxyUrl(settingsData.navbar_logo) || "/icon.webp")
+    : "/icon.webp";
+  const sidebarIcon = settingsData?.favicon
+    ? (toProxyUrl(settingsData.favicon) || "/icon.webp")
+    : settingsData?.navbar_logo
+      ? (toProxyUrl(settingsData.navbar_logo) || "/icon.webp")
+      : "/icon.webp";
 
   useEffect(() => {
     const handleClickOutside = () => {
@@ -298,7 +270,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [pathname]);
 
   const handleLogout = async () => {
-    await fetch("/api/admin/logout", { method: "POST" });
+    await logoutApi();
+    localStorage.removeItem("admin_expires_at");
     router.push("/adminGoldenYellowTattoo/login");
   };
 

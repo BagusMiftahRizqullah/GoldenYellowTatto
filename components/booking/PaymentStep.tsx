@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useMemo } from "react";
+import { usePublicBookingSettings } from "@/hooks/usePublicQueries";
 
 interface PaymentMethod {
   id: string;
@@ -20,36 +21,24 @@ export default function PaymentStep({
 }: PaymentStepProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string>("");
-  const [depositAmount, setDepositAmount] = useState(100000);
-  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
+  const { data: bookingSettings } = usePublicBookingSettings();
 
-  useEffect(() => {
-    fetch("/api/admin/booking-settings")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.booking_deposit_amount) {
-          setDepositAmount(Number(data.booking_deposit_amount) || 100000);
-        }
-        if (data.booking_payment_methods) {
-          try {
-            const methods = JSON.parse(data.booking_payment_methods);
-            if (Array.isArray(methods) && methods.length > 0) {
-              setPaymentMethods(methods);
-            } else {
-              // Fallback default jika tidak ada metode yang diset
-              setPaymentMethods(defaultMethods);
-            }
-          } catch {
-            setPaymentMethods(defaultMethods);
-          }
-        } else {
-          setPaymentMethods(defaultMethods);
-        }
-      })
-      .catch(() => {
-        setPaymentMethods(defaultMethods);
-      });
-  }, []);
+  const depositAmount = useMemo(() => {
+    const raw = (bookingSettings as Record<string, unknown> | null)?.booking_deposit_amount;
+    return raw ? Number(raw) || 100000 : 100000;
+  }, [bookingSettings]);
+
+  const paymentMethods = useMemo<PaymentMethod[]>(() => {
+    const raw = (bookingSettings as Record<string, unknown> | null)?.booking_payment_methods;
+    if (!raw) return defaultMethods;
+    try {
+      const methods = JSON.parse(raw as string);
+      if (Array.isArray(methods) && methods.length > 0) return methods;
+    } catch {
+      // fallback
+    }
+    return defaultMethods;
+  }, [bookingSettings]);
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

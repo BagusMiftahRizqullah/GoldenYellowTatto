@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Save, Loader2, CheckCircle, Upload } from "lucide-react";
 import Image from "next/image";
 import MediaLibrary from "@/components/admin/MediaLibrary";
+import { useAdminSettings, useUpdateAdminSettings } from "@/hooks/useAdminQueries";
 
 const SETTING_KEYS = [
   // Metadata
@@ -27,31 +28,23 @@ const SETTING_KEYS = [
 type SettingKey = (typeof SETTING_KEYS)[number];
 
 export default function SettingsPage() {
-  const [values, setValues] = useState<Record<SettingKey, string>>(
-    Object.fromEntries(SETTING_KEYS.map((k) => [k, ""])) as Record<SettingKey, string>
-  );
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const { data: settingsData, isLoading } = useAdminSettings();
+  const updateMutation = useUpdateAdminSettings();
+
+  const [values, setValues] = useState<Record<SettingKey, string> | null>(null);
   const [saved, setSaved] = useState(false);
 
   // MediaLibrary state
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaTarget, setMediaTarget] = useState<SettingKey | null>(null);
 
-  useEffect(() => {
-    fetch("/api/admin/settings")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.settings) {
-          setValues((prev) => ({ ...prev, ...data.settings }));
-        }
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
+  const currentValues = values ?? (SETTING_KEYS.reduce((acc, k) => {
+    acc[k] = settingsData?.[k] ?? "";
+    return acc;
+  }, {} as Record<SettingKey, string>));
 
   const handleChange = (key: SettingKey, value: string) => {
-    setValues((prev) => ({ ...prev, [key]: value }));
+    setValues((prev) => ({ ...(prev ?? currentValues), [key]: value }));
   };
 
   const openMediaLibrary = (key: SettingKey) => {
@@ -67,28 +60,16 @@ export default function SettingsPage() {
     setMediaTarget(null);
   };
 
-  const handleSave = async () => {
-    setSaving(true);
-    setSaved(false);
-    try {
-      const promises = Object.entries(values).map(([key, value]) =>
-        fetch("/api/admin/settings", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ key, value }),
-        })
-      );
-      await Promise.all(promises);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setSaving(false);
-    }
+  const handleSave = () => {
+    updateMutation.mutate(currentValues, {
+      onSuccess: () => {
+        setSaved(true);
+        setTimeout(() => setSaved(false), 3000);
+      },
+    });
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
         <Loader2 size={24} className="animate-spin text-[#ba8426]" />
@@ -129,7 +110,7 @@ export default function SettingsPage() {
           <label className={labelClass}>Site Title</label>
           <input
             type="text"
-            value={values.site_title}
+            value={currentValues.site_title}
             onChange={(e) => handleChange("site_title", e.target.value)}
             placeholder="Golden Yellow Tattoo"
             className={inputClass}
@@ -142,7 +123,7 @@ export default function SettingsPage() {
         <div>
           <label className={labelClass}>Meta Description</label>
           <textarea
-            value={values.site_description}
+            value={currentValues.site_description}
             onChange={(e) => handleChange("site_description", e.target.value)}
             placeholder="Professional tattoo studio based in..."
             rows={3}
@@ -157,7 +138,7 @@ export default function SettingsPage() {
           <label className={labelClass}>Meta Keywords</label>
           <input
             type="text"
-            value={values.site_keywords}
+            value={currentValues.site_keywords}
             onChange={(e) => handleChange("site_keywords", e.target.value)}
             placeholder="tattoo, studio, art, golden yellow"
             className={inputClass}
@@ -182,7 +163,7 @@ export default function SettingsPage() {
             <div className="flex-1">
               <input
                 type="text"
-                value={values.navbar_logo}
+                value={currentValues.navbar_logo}
                 onChange={(e) => handleChange("navbar_logo", e.target.value)}
                 placeholder="https://... atau /icon.webp"
                 className={inputClass}
@@ -200,10 +181,10 @@ export default function SettingsPage() {
               <Upload size={14} />
             </button>
           </div>
-          {values.navbar_logo && (
+          {currentValues.navbar_logo && (
             <div className="mt-2 w-16 h-10 bg-[#f4efed]/50 border border-[#C4BCB3]/30 flex items-center justify-center overflow-hidden">
               <Image
-                src={values.navbar_logo}
+                src={currentValues.navbar_logo}
                 alt="Logo Preview"
                 width={64}
                 height={40}
@@ -221,7 +202,7 @@ export default function SettingsPage() {
             <div className="flex-1">
               <input
                 type="text"
-                value={values.favicon}
+                value={currentValues.favicon}
                 onChange={(e) => handleChange("favicon", e.target.value)}
                 placeholder="https://... atau /icon.webp"
                 className={inputClass}
@@ -239,10 +220,10 @@ export default function SettingsPage() {
               <Upload size={14} />
             </button>
           </div>
-          {values.favicon && (
+          {currentValues.favicon && (
             <div className="mt-2 w-10 h-10 bg-[#f4efed]/50 border border-[#C4BCB3]/30 flex items-center justify-center overflow-hidden">
               <Image
-                src={values.favicon}
+                src={currentValues.favicon}
                 alt="Favicon Preview"
                 width={40}
                 height={40}
@@ -268,7 +249,7 @@ export default function SettingsPage() {
             <div className="flex-1">
               <input
                 type="text"
-                value={values.footer_logo}
+                value={currentValues.footer_logo}
                 onChange={(e) => handleChange("footer_logo", e.target.value)}
                 placeholder="https://... atau /icon.webp"
                 className={inputClass}
@@ -286,10 +267,10 @@ export default function SettingsPage() {
               <Upload size={14} />
             </button>
           </div>
-          {values.footer_logo && (
+          {currentValues.footer_logo && (
             <div className="mt-2 w-24 h-16 bg-[#f4efed]/50 border border-[#C4BCB3]/30 flex items-center justify-center overflow-hidden">
               <Image
-                src={values.footer_logo}
+                src={currentValues.footer_logo}
                 alt="Footer Logo Preview"
                 width={94}
                 height={94}
@@ -304,7 +285,7 @@ export default function SettingsPage() {
           <label className={labelClass}>Footer Text / Copyright</label>
           <input
             type="text"
-            value={values.footer_text}
+            value={currentValues.footer_text}
             onChange={(e) => handleChange("footer_text", e.target.value)}
             placeholder="© 2026 Golden Yellow Tattoo. All rights reserved."
             className={inputClass}
@@ -318,7 +299,7 @@ export default function SettingsPage() {
           <div>
             <label className={labelClass}>Alamat</label>
             <textarea
-              value={values.footer_address}
+              value={currentValues.footer_address}
               onChange={(e) => handleChange("footer_address", e.target.value)}
               placeholder="Jl. Example No. 123, Kota"
               rows={2}
@@ -330,7 +311,7 @@ export default function SettingsPage() {
             <label className={labelClass}>Email</label>
             <input
               type="email"
-              value={values.footer_email}
+              value={currentValues.footer_email}
               onChange={(e) => handleChange("footer_email", e.target.value)}
               placeholder="info@goldenyellowtatto.com"
               className={inputClass}
@@ -343,7 +324,7 @@ export default function SettingsPage() {
             <label className={labelClass}>Instagram</label>
             <input
               type="text"
-              value={values.footer_instagram}
+              value={currentValues.footer_instagram}
               onChange={(e) => handleChange("footer_instagram", e.target.value)}
               placeholder="https://instagram.com/..."
               className={inputClass}
@@ -354,7 +335,7 @@ export default function SettingsPage() {
             <label className={labelClass}>TikTok</label>
             <input
               type="text"
-              value={values.footer_tiktok}
+              value={currentValues.footer_tiktok}
               onChange={(e) => handleChange("footer_tiktok", e.target.value)}
               placeholder="https://tiktok.com/@..."
               className={inputClass}
@@ -365,7 +346,7 @@ export default function SettingsPage() {
             <label className={labelClass}>WhatsApp</label>
             <input
               type="text"
-              value={values.footer_whatsapp}
+              value={currentValues.footer_whatsapp}
               onChange={(e) => handleChange("footer_whatsapp", e.target.value)}
               placeholder="6281234567890"
               className={inputClass}
@@ -377,7 +358,7 @@ export default function SettingsPage() {
           <label className={labelClass}>Google Maps URL</label>
           <input
             type="text"
-            value={values.footer_google_maps}
+            value={currentValues.footer_google_maps}
             onChange={(e) => handleChange("footer_google_maps", e.target.value)}
             placeholder="https://maps.app.goo.gl/..."
             className={inputClass}
@@ -392,15 +373,15 @@ export default function SettingsPage() {
       <div className="flex items-center gap-4">
         <button
           onClick={handleSave}
-          disabled={saving}
+          disabled={updateMutation.isPending}
           className="flex items-center gap-2 px-6 py-3 bg-[#ba8426] text-white text-xs font-extrabold uppercase tracking-[0.15em] hover:bg-[#c9952f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {saving ? (
+          {updateMutation.isPending ? (
             <Loader2 size={16} className="animate-spin" />
           ) : (
             <Save size={16} />
           )}
-          {saving ? "Menyimpan..." : "Simpan Settings"}
+          {updateMutation.isPending ? "Menyimpan..." : "Simpan Settings"}
         </button>
 
         {saved && (
