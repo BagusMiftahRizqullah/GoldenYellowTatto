@@ -40,3 +40,6 @@ next-env.d.ts
 
 # Google Service For Calendar
 cellular-nuance-501604-r6-249e4192091d.json
+
+#clineRules
+.clinerules
