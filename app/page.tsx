@@ -1,13 +1,48 @@
 import React from 'react';
-import HeroSection from '../components/home/HeroSection';
-import AchievementsSection from '../components/home/AchievementsSection';
-import StudioSection from '../components/home/StudioSection';
-import ConsultationBanner from '../components/home/ConsultationBanner';
-import PortfolioSection from '../components/home/PortfolioSection';
-import AboutUsSection from '../components/home/AboutUsSection';
-import FAQSection from '../components/home/FAQSection';
-import CTABanner from '../components/home/CTABanner';
-import StatsBanner from '@/components/home/StatsBanner';
+import dynamic from 'next/dynamic';
+import {
+  HeroSectionSkeleton,
+  AchievementsSectionSkeleton,
+  StatsBannerSkeleton,
+  ConsultationBannerSkeleton,
+  PortfolioSectionSkeleton,
+  AboutUsSectionSkeleton,
+  FAQSectionSkeleton,
+  CTABannerSkeleton,
+} from '@/components/ui/SectionSkeleton';
+
+const HeroSection = dynamic(() => import('../components/home/HeroSection'), {
+  loading: () => <HeroSectionSkeleton />,
+  ssr: true,
+});
+const AchievementsSection = dynamic(() => import('../components/home/AchievementsSection'), {
+  loading: () => <AchievementsSectionSkeleton />,
+  ssr: true,
+});
+const ConsultationBanner = dynamic(() => import('../components/home/ConsultationBanner'), {
+  loading: () => <ConsultationBannerSkeleton />,
+  ssr: true,
+});
+const PortfolioSection = dynamic(() => import('../components/home/PortfolioSection'), {
+  loading: () => <PortfolioSectionSkeleton />,
+  ssr: true,
+});
+const AboutUsSection = dynamic(() => import('../components/home/AboutUsSection'), {
+  loading: () => <AboutUsSectionSkeleton />,
+  ssr: true,
+});
+const FAQSection = dynamic(() => import('../components/home/FAQSection'), {
+  loading: () => <FAQSectionSkeleton />,
+  ssr: true,
+});
+const CTABanner = dynamic(() => import('../components/home/CTABanner'), {
+  loading: () => <CTABannerSkeleton />,
+  ssr: true,
+});
+const StatsBanner = dynamic(() => import('@/components/home/StatsBanner'), {
+  loading: () => <StatsBannerSkeleton />,
+  ssr: true,
+});
 
 export default function Home() {
   return (
@@ -21,7 +56,7 @@ export default function Home() {
       <AchievementsSection />
 
       {/* 3. WHY GOLDEN YELLOW */}
-       <StatsBanner />
+      <StatsBanner />
 
       {/* 4. Consultation Banner */}
       <ConsultationBanner />

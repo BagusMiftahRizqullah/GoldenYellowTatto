@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { HeroSectionSkeleton } from "@/components/ui/SectionSkeleton";
 
 interface HeroData {
   backgroundType: string;
@@ -47,13 +48,21 @@ const defaults: HeroData = {
 
 export default function HeroSection() {
   const [hero, setHero] = useState<HeroData>(defaults);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch("/api/admin/landing-page/hero")
       .then((res) => res.json())
-      .then((data) => setHero({ ...defaults, ...data }))
-      .catch(() => {});
+      .then((data) => {
+        setHero({ ...defaults, ...data });
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
   }, []);
+
+  if (loading) {
+    return <HeroSectionSkeleton />;
+  }
 
   return (
     <section className="relative w-full h-screen min-h-[650px] max-h-[900px] overflow-hidden">
