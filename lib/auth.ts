@@ -3,11 +3,15 @@ import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 
 function getSecret(): Uint8Array {
-  const secret = process.env.JWT_SECRET;
+  const secret = (process.env.JWT_SECRET ?? "").trim();
   if (!secret) {
-    throw new Error("JWT_SECRET environment variable tidak diset");
+    throw new Error("JWT_SECRET environment variable kosong atau tidak diset");
   }
-  return new TextEncoder().encode(secret);
+  const keyBytes = new TextEncoder().encode(secret);
+  if (keyBytes.length === 0) {
+    throw new Error("JWT_SECRET menghasilkan key dengan panjang 0");
+  }
+  return keyBytes;
 }
 
 const COOKIE_NAME = "admin_token";
