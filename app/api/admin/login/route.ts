@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { verifyPassword, signToken, setSessionCookie } from "@/lib/auth";
+import { verifyPassword, signToken, getSessionCookieHeader } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
@@ -38,9 +38,9 @@ export async function POST(req: NextRequest) {
       role: user.role,
     });
 
-    await setSessionCookie(token);
+    const cookie = getSessionCookieHeader(token);
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       user: {
         id: user.id,
         name: user.name,
@@ -49,6 +49,10 @@ export async function POST(req: NextRequest) {
       },
       expiresAt: expiresAt.toISOString(),
     });
+
+    response.cookies.set(cookie.name, cookie.value, cookie.options);
+
+    return response;
   } catch (error) {
     console.error("Login error:", error);
     const isDev = process.env.NODE_ENV === "development";

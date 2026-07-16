@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
-import { clearSession } from "@/lib/auth";
+import { getClearSessionCookieHeader } from "@/lib/auth";
 
 export async function POST() {
-  await clearSession();
-  return NextResponse.json({ success: true });
+  const cookie = getClearSessionCookieHeader();
+
+  const response = NextResponse.json({ success: true });
+  response.cookies.set(cookie.name, cookie.value, cookie.options);
+
+  return response;
 }
