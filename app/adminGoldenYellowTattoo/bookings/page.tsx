@@ -12,6 +12,7 @@ import {
   type Booking,
 } from "@/hooks/useAdminQueries";
 import Loading from "@/components/Loading";
+import AdminPortal from "@/components/admin/AdminPortal";
 import { toProxyUrl } from "@/lib/media-utils";
 
 const allStatuses = ["ALL", "PENDING_DP", "DP_CONFIRMED", "CONFIRMED", "COMPLETED", "CANCELLED"];
@@ -324,8 +325,9 @@ export default function BookingsPage() {
 
       {/* Detail Modal */}
       {selectedBooking && (
+        <AdminPortal>
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] p-3 sm:p-4"
           onClick={() => setSelectedBooking(null)}
         >
           <div
@@ -427,12 +429,14 @@ export default function BookingsPage() {
             </button>
           </div>
         </div>
+        </AdminPortal>
       )}
 
       {/* Edit Modal */}
       {editingBooking && (
+        <AdminPortal>
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 p-0 sm:p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center z-[100] p-0 sm:p-4"
           onClick={() => setEditingBooking(null)}
         >
           <div
@@ -617,6 +621,7 @@ export default function BookingsPage() {
             </div>
           </div>
         </div>
+        </AdminPortal>
       )}
     </div>
   );

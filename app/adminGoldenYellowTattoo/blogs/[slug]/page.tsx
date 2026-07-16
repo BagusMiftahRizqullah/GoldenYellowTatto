@@ -23,6 +23,7 @@ import Loading from "@/components/Loading";
 import Link from "next/link";
 import RichTextEditor from "@/components/admin/RichTextEditor";
 import MediaLibrary from "@/components/admin/MediaLibrary";
+import AdminPortal from "@/components/admin/AdminPortal";
 
 export default function BlogFormPage() {
   const params = useParams();
@@ -406,82 +407,84 @@ export default function BlogFormPage() {
 
       {/* Add Category Modal */}
       {categoryModalOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
-          onClick={() => setCategoryModalOpen(false)}
-        >
+        <AdminPortal>
           <div
-            className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl p-6 w-full max-w-sm"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+            onClick={() => setCategoryModalOpen(false)}
           >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-                Add Category
-              </h3>
-              <button
-                type="button"
-                onClick={() => setCategoryModalOpen(false)}
-                className="w-7 h-7 flex items-center justify-center text-[#1A1A1A]/30 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-full transition-all"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            {categoryError && (
-              <div className="flex items-center gap-2 px-3 py-2.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600 mb-3">
-                <AlertTriangle size={14} />
-                {categoryError}
-              </div>
-            )}
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase mb-1.5">
-                  Category Name
-                </label>
-                <input
-                  type="text"
-                  value={newCategoryName}
-                  onChange={(e) => setNewCategoryName(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleAddCategory();
-                    }
-                  }}
-                  autoFocus
-                  className="w-full border border-[#C4BCB3]/60 rounded-none px-4 py-2.5 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
-                  placeholder="Enter category name..."
-                />
-              </div>
-              <div className="flex gap-3">
+            <div
+              className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl p-6 w-full max-w-sm"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
+                  Add Category
+                </h3>
                 <button
                   type="button"
                   onClick={() => setCategoryModalOpen(false)}
-                  disabled={createCategory.isPending}
-                  className="flex-1 py-2.5 text-[11px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase border border-[#C4BCB3]/40 hover:bg-[#f5f3f0] transition-colors"
+                  className="w-7 h-7 flex items-center justify-center text-[#1A1A1A]/30 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-full transition-all"
                 >
-                  Cancel
+                  <X size={16} />
                 </button>
-                <button
-                  type="button"
-                  onClick={handleAddCategory}
-                  disabled={createCategory.isPending || !newCategoryName.trim()}
-                  className="flex-1 py-2.5 text-[11px] font-extrabold text-white tracking-[0.1em] uppercase bg-[#D4AF37] hover:bg-[#c4a22e] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-                >
-                  {createCategory.isPending ? (
-                    <>
-                      <Loader2 size={14} className="animate-spin" />
-                      Adding...
-                    </>
-                  ) : (
-                    "Add Category"
-                  )}
-                </button>
+              </div>
+
+              {categoryError && (
+                <div className="flex items-center gap-2 px-3 py-2.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600 mb-3">
+                  <AlertTriangle size={14} />
+                  {categoryError}
+                </div>
+              )}
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase mb-1.5">
+                    Category Name
+                  </label>
+                  <input
+                    type="text"
+                    value={newCategoryName}
+                    onChange={(e) => setNewCategoryName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAddCategory();
+                      }
+                    }}
+                    autoFocus
+                    className="w-full border border-[#C4BCB3]/60 rounded-none px-4 py-2.5 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
+                    placeholder="Enter category name..."
+                  />
+                </div>
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setCategoryModalOpen(false)}
+                    disabled={createCategory.isPending}
+                    className="flex-1 py-2.5 text-[11px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase border border-[#C4BCB3]/40 hover:bg-[#f5f3f0] transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddCategory}
+                    disabled={createCategory.isPending || !newCategoryName.trim()}
+                    className="flex-1 py-2.5 text-[11px] font-extrabold text-white tracking-[0.1em] uppercase bg-[#D4AF37] hover:bg-[#c4a22e] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {createCategory.isPending ? (
+                      <>
+                        <Loader2 size={14} className="animate-spin" />
+                        Adding...
+                      </>
+                    ) : (
+                      "Add Category"
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </AdminPortal>
       )}
     </div>
   );

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import MediaLibrary from "@/components/admin/MediaLibrary";
+import AdminPortal from "@/components/admin/AdminPortal";
 import { toProxyUrl } from "@/lib/media-utils";
 import {
   usePortfolios,
@@ -499,171 +500,174 @@ export default function PortfoliosPage() {
 
       {/* Modal Create/Edit */}
       {showModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4"
-          onClick={() => setShowModal(false)}
-        >
+        <AdminPortal>
           <div
-            className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl w-full max-w-xs sm:max-w-md max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4"
+            onClick={() => setShowModal(false)}
           >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-[#C4BCB3]/10">
-              <h3 className="text-sm font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-                {editMode ? "Edit Portfolio" : "Tambah Portfolio"}
-              </h3>
-              <button
-                onClick={() => setShowModal(false)}
-                className="w-7 h-7 flex items-center justify-center text-[#1A1A1A]/40 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-full transition-all"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div className="px-4 sm:px-5 py-3 sm:py-4 space-y-3 sm:space-y-4">
-              {formError && (
-                <div className="flex items-center gap-2 px-3 py-2.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600">
-                  <AlertTriangle size={14} />
-                  {formError}
-                </div>
-              )}
-
-              {/* Title */}
-              <div>
-                <label className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 mb-1.5">
-                  Judul <span className="text-red-400">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={formTitle}
-                  onChange={(e) => setFormTitle(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleSave();
-                    }
-                  }}
-                  autoFocus
-                  placeholder="Masukkan judul portfolio"
-                  className="w-full px-3 py-2.5 text-[12px] bg-white border border-[#C4BCB3]/60 rounded-none focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors text-[#1A1A1A] placeholder:text-[#1A1A1A]/30"
-                />
+            <div
+              className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl w-full max-w-xs sm:max-w-md max-h-[90vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-[#C4BCB3]/10">
+                <h3 className="text-sm font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
+                  {editMode ? "Edit Portfolio" : "Tambah Portfolio"}
+                </h3>
+                <button
+                  onClick={() => setShowModal(false)}
+                  className="w-7 h-7 flex items-center justify-center text-[#1A1A1A]/40 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-full transition-all"
+                >
+                  <X size={16} />
+                </button>
               </div>
 
-              {/* Image */}
-              <div>
-                <label className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 mb-1.5">
-                  Gambar <span className="text-red-400">*</span>
-                </label>
-                <div className="flex gap-2">
+              {/* Modal Body */}
+              <div className="px-4 sm:px-5 py-3 sm:py-4 space-y-3 sm:space-y-4">
+                {formError && (
+                  <div className="flex items-center gap-2 px-3 py-2.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600">
+                    <AlertTriangle size={14} />
+                    {formError}
+                  </div>
+                )}
+
+                {/* Title */}
+                <div>
+                  <label className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 mb-1.5">
+                    Judul <span className="text-red-400">*</span>
+                  </label>
                   <input
                     type="text"
-                    value={formImage}
-                    onChange={(e) => setFormImage(e.target.value)}
-                    placeholder="https://..."
-                    className="flex-1 px-3 py-2.5 text-[12px] bg-white border border-[#C4BCB3]/60 rounded-none focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors text-[#1A1A1A] placeholder:text-[#1A1A1A]/30"
+                    value={formTitle}
+                    onChange={(e) => setFormTitle(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleSave();
+                      }
+                    }}
+                    autoFocus
+                    placeholder="Masukkan judul portfolio"
+                    className="w-full px-3 py-2.5 text-[12px] bg-white border border-[#C4BCB3]/60 rounded-none focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors text-[#1A1A1A] placeholder:text-[#1A1A1A]/30"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowMediaLibrary(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-[#D4AF37]/10 text-[#D4AF37] text-[11px] font-extrabold uppercase tracking-[0.05em] rounded-none hover:bg-[#D4AF37]/20 transition-all border border-[#D4AF37]/30 shrink-0"
-                  >
-                    <FolderOpen size={14} />
-                    Pustaka
-                  </button>
                 </div>
-                 {/* Preview */}
-                 {(() => {
-                   const proxyUrl = toProxyUrl(formImage);
-                   return proxyUrl ? (
-                     <div className="mt-2 w-full h-32 rounded-lg border border-[#C4BCB3]/20 overflow-hidden bg-[#f5f3f0]/50 relative">
-                       <Image
-                         src={proxyUrl}
-                         alt="Preview"
-                         fill
-                         sizes="400px"
-                         className="object-cover"
-                         unoptimized
-                         onError={(e) => {
-                           (e.target as HTMLImageElement).style.display = "none";
-                         }}
-                       />
-                     </div>
-                   ) : null;
-                 })()}
+
+                {/* Image */}
+                <div>
+                  <label className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 mb-1.5">
+                    Gambar <span className="text-red-400">*</span>
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={formImage}
+                      onChange={(e) => setFormImage(e.target.value)}
+                      placeholder="https://..."
+                      className="flex-1 px-3 py-2.5 text-[12px] bg-white border border-[#C4BCB3]/60 rounded-none focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors text-[#1A1A1A] placeholder:text-[#1A1A1A]/30"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowMediaLibrary(true)}
+                      className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-[#D4AF37]/10 text-[#D4AF37] text-[11px] font-extrabold uppercase tracking-[0.05em] rounded-none hover:bg-[#D4AF37]/20 transition-all border border-[#D4AF37]/30 shrink-0"
+                    >
+                      <FolderOpen size={14} />
+                      Pustaka
+                    </button>
+                  </div>
+                   {/* Preview */}
+                   {(() => {
+                     const proxyUrl = toProxyUrl(formImage);
+                     return proxyUrl ? (
+                       <div className="mt-2 w-full h-32 rounded-lg border border-[#C4BCB3]/20 overflow-hidden bg-[#f5f3f0]/50 relative">
+                         <Image
+                           src={proxyUrl}
+                           alt="Preview"
+                           fill
+                           sizes="400px"
+                           className="object-cover"
+                           unoptimized
+                           onError={(e) => {
+                             (e.target as HTMLImageElement).style.display = "none";
+                           }}
+                         />
+                       </div>
+                     ) : null;
+                   })()}
+                </div>
+
+                {/* Category */}
+                <div>
+                  <label className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 mb-1.5">
+                    Kategori
+                  </label>
+                  <select
+                    value={formCategoryId}
+                    onChange={(e) => setFormCategoryId(e.target.value)}
+                    className="w-full px-3 py-2.5 text-[12px] bg-white border border-[#C4BCB3]/60 rounded-none focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors text-[#1A1A1A]"
+                  >
+                    <option value="">Tanpa Kategori</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Artist */}
+                <div>
+                  <label className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 mb-1.5">
+                    Artist
+                  </label>
+                  <select
+                    value={formArtistId}
+                    onChange={(e) => setFormArtistId(e.target.value)}
+                    className="w-full px-3 py-2.5 text-[12px] bg-white border border-[#C4BCB3]/60 rounded-none focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors text-[#1A1A1A]"
+                  >
+                    <option value="">Auto (artist pertama)</option>
+                    {artists.map((artist: Artist) => (
+                      <option key={artist.id} value={artist.id}>
+                        {artist.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
-              {/* Category */}
-              <div>
-                <label className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 mb-1.5">
-                  Kategori
-                </label>
-                <select
-                  value={formCategoryId}
-                  onChange={(e) => setFormCategoryId(e.target.value)}
-                  className="w-full px-3 py-2.5 text-[12px] bg-white border border-[#C4BCB3]/60 rounded-none focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors text-[#1A1A1A]"
+              {/* Modal Footer */}
+              <div className="flex items-center justify-end gap-2 px-4 sm:px-5 py-3 sm:py-4 border-t border-[#C4BCB3]/10">
+                <button
+                  onClick={() => setShowModal(false)}
+                  className="px-4 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 hover:text-[#1A1A1A] hover:bg-[#f5f3f0] transition-colors"
                 >
-                  <option value="">Tanpa Kategori</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Artist */}
-              <div>
-                <label className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 mb-1.5">
-                  Artist
-                </label>
-                <select
-                  value={formArtistId}
-                  onChange={(e) => setFormArtistId(e.target.value)}
-                  className="w-full px-3 py-2.5 text-[12px] bg-white border border-[#C4BCB3]/60 rounded-none focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors text-[#1A1A1A]"
+                  Batal
+                </button>
+                <button
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#D4AF37] text-black text-[11px] font-extrabold uppercase tracking-[0.1em] hover:bg-[#c4a22e] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <option value="">Auto (artist pertama)</option>
-                  {artists.map((artist: Artist) => (
-                    <option key={artist.id} value={artist.id}>
-                      {artist.name}
-                    </option>
-                  ))}
-                </select>
+                  {saving ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : null}
+                  {editMode ? "Simpan" : "Tambah"}
+                </button>
               </div>
-            </div>
-
-            {/* Modal Footer */}
-            <div className="flex items-center justify-end gap-2 px-4 sm:px-5 py-3 sm:py-4 border-t border-[#C4BCB3]/10">
-              <button
-                onClick={() => setShowModal(false)}
-                className="px-4 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 hover:text-[#1A1A1A] hover:bg-[#f5f3f0] transition-colors"
-              >
-                Batal
-              </button>
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#D4AF37] text-black text-[11px] font-extrabold uppercase tracking-[0.1em] hover:bg-[#c4a22e] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {saving ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : null}
-                {editMode ? "Simpan" : "Tambah"}
-              </button>
             </div>
           </div>
-        </div>
+        </AdminPortal>
       )}
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmOpen && deleteTarget && (
-        <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
-          onClick={() => {
-            setDeleteConfirmOpen(false);
-            setDeleteTarget(null);
-          }}
-        >
+        <AdminPortal>
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+            onClick={() => {
+              setDeleteConfirmOpen(false);
+              setDeleteTarget(null);
+            }}
+          >
           <div
             className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl p-6 w-full max-w-sm"
             onClick={(e) => e.stopPropagation()}
@@ -720,7 +724,8 @@ export default function PortfoliosPage() {
             </div>
           </div>
         </div>
-      )}
+      </AdminPortal>
+    )}
 
       {/* Media Library */}
       <MediaLibrary

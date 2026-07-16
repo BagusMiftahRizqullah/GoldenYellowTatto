@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Search, ChevronLeft, ChevronRight, Plus, Eye, Pencil, Trash2, Tag } from "lucide-react";
 import { useBlogs, useDeleteBlog } from "@/hooks/useAdminQueries";
 import Loading from "@/components/Loading";
+import AdminPortal from "@/components/admin/AdminPortal";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -268,8 +269,9 @@ export default function BlogsPage() {
 
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
+        <AdminPortal>
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] p-3 sm:p-4"
           onClick={() => setDeleteTarget(null)}
         >
           <div
@@ -300,6 +302,7 @@ export default function BlogsPage() {
             </div>
           </div>
         </div>
+        </AdminPortal>
       )}
     </div>
   );

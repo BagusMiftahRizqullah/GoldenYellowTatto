@@ -5,6 +5,7 @@ import { Plus, Pencil, Trash2, Users, Globe, Calendar, X, Mail, ImageIcon } from
 import Image from "next/image";
 import MediaLibrary from "@/components/admin/MediaLibrary";
 import { useArtists, useCreateArtist, useUpdateArtist, useDeleteArtist, type Artist } from "@/hooks/useAdminQueries";
+import AdminPortal from "@/components/admin/AdminPortal";
 
 interface ArtistForm {
   name: string;
@@ -248,98 +249,100 @@ export default function ArtistsPage() {
 
       {/* Modal */}
       {modal.open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50" onClick={closeModal} />
-          <div className="relative bg-white rounded-2xl border border-[#ba8426]/20 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-base font-bold text-[#0f0b0a]">
-                {modal.artist ? "Edit Artist" : "Add Artist"}
-              </h2>
-              <button
-                onClick={closeModal}
-                className="w-8 h-8 flex items-center justify-center rounded-lg text-[#0f0b0a]/40 hover:text-[#0f0b0a] hover:bg-[#ba8426]/10 transition-all"
-              >
-                <X size={18} />
-              </button>
-            </div>
+        <AdminPortal>
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+            <div className="absolute inset-0 bg-black/50" onClick={closeModal} />
+            <div className="relative bg-white rounded-2xl border border-[#ba8426]/20 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 animate-in fade-in zoom-in-95">
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="text-base font-bold text-[#0f0b0a]">
+                  {modal.artist ? "Edit Artist" : "Add Artist"}
+                </h2>
+                <button
+                  onClick={closeModal}
+                  className="w-8 h-8 flex items-center justify-center rounded-lg text-[#0f0b0a]/40 hover:text-[#0f0b0a] hover:bg-[#ba8426]/10 transition-all"
+                >
+                  <X size={18} />
+                </button>
+              </div>
 
-            {error && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600">{error}</div>
-            )}
+              {error && (
+                <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600">{error}</div>
+              )}
 
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">Name *</label>
+                    <input type="text" value={form.name} onChange={(e) => setField("name", e.target.value)} placeholder="Artist name" className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">Email *</label>
+                    <input type="email" value={form.email} onChange={(e) => setField("email", e.target.value)} placeholder="artist@email.com" className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
+                  </div>
+                </div>
+
                 <div>
-                  <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">Name *</label>
-                  <input type="text" value={form.name} onChange={(e) => setField("name", e.target.value)} placeholder="Artist name" className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
+                  <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">Specialty</label>
+                  <input type="text" value={form.specialty} onChange={(e) => setField("specialty", e.target.value)} placeholder="e.g. Realism, Traditional, Fineline" className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
                 </div>
+
                 <div>
-                  <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">Email *</label>
-                  <input type="email" value={form.email} onChange={(e) => setField("email", e.target.value)} placeholder="artist@email.com" className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
+                  <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">Bio</label>
+                  <textarea value={form.bio} onChange={(e) => setField("bio", e.target.value)} placeholder="Brief description about the artist..." rows={3} className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all resize-none" />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">Photo URL</label>
+                  <div className="flex items-stretch gap-2">
+                    <input type="url" value={form.image} onChange={(e) => setField("image", e.target.value)} placeholder="https://..." className="flex-1 px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
+                    <button type="button" onClick={() => setMediaLibraryOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-[#ba8426]/10 text-[#ba8426] text-xs font-semibold rounded-lg hover:bg-[#ba8426]/20 transition-all border border-[#ba8426]/20 shrink-0">
+                      <ImageIcon size={14} />
+                      Select
+                    </button>
+                  </div>
+                  {form.image && (
+                    <div className="mt-2 w-16 h-16 rounded-xl overflow-hidden bg-[#ba8426]/5">
+                      <Image src={form.image} alt="Preview" width={64} height={64} className="object-cover w-full h-full" unoptimized onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+                    </div>
+                  )}
+                </div>
+
+                <div className="border-t border-[#ba8426]/10 pt-4">
+                  <p className="text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-3">Social Media</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="flex items-center gap-1 text-[10px] font-semibold text-[#0f0b0a]/50 mb-1"><InstagramIcon /> Instagram</label>
+                      <input type="url" value={form.instagram} onChange={(e) => setField("instagram", e.target.value)} placeholder="https://instagram.com/..." className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
+                    </div>
+                    <div>
+                      <label className="flex items-center gap-1 text-[10px] font-semibold text-[#0f0b0a]/50 mb-1"><TikTokIcon /> TikTok</label>
+                      <input type="url" value={form.tiktok} onChange={(e) => setField("tiktok", e.target.value)} placeholder="https://tiktok.com/@" className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
+                    </div>
+                    <div>
+                      <label className="flex items-center gap-1 text-[10px] font-semibold text-[#0f0b0a]/50 mb-1"><Globe size={12} /> Website</label>
+                      <input type="url" value={form.website} onChange={(e) => setField("website", e.target.value)} placeholder="https://..." className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">
+                    <Calendar size={12} className="inline mr-1" />
+                    Google Calendar ID
+                  </label>
+                  <input type="text" value={form.googleCalendarId} onChange={(e) => setField("googleCalendarId", e.target.value)} placeholder="Calendar ID for booking sync..." className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">Specialty</label>
-                <input type="text" value={form.specialty} onChange={(e) => setField("specialty", e.target.value)} placeholder="e.g. Realism, Traditional, Fineline" className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
+              <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-[#ba8426]/10">
+                <button onClick={closeModal} className="px-4 py-2.5 text-xs font-semibold text-[#0f0b0a]/50 hover:text-[#0f0b0a] hover:bg-[#ba8426]/5 rounded-lg transition-all">Cancel</button>
+                <button onClick={handleSubmit} disabled={isSubmitting} className="px-5 py-2.5 bg-[#ba8426] text-white text-xs font-semibold rounded-lg hover:bg-[#c9952f] transition-all disabled:opacity-50 shadow-sm">
+                  {isSubmitting ? "Saving..." : modal.artist ? "Save Changes" : "Add Artist"}
+                </button>
               </div>
-
-              <div>
-                <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">Bio</label>
-                <textarea value={form.bio} onChange={(e) => setField("bio", e.target.value)} placeholder="Brief description about the artist..." rows={3} className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all resize-none" />
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">Photo URL</label>
-                <div className="flex items-stretch gap-2">
-                  <input type="url" value={form.image} onChange={(e) => setField("image", e.target.value)} placeholder="https://..." className="flex-1 px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
-                  <button type="button" onClick={() => setMediaLibraryOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-[#ba8426]/10 text-[#ba8426] text-xs font-semibold rounded-lg hover:bg-[#ba8426]/20 transition-all border border-[#ba8426]/20 shrink-0">
-                    <ImageIcon size={14} />
-                    Select
-                  </button>
-                </div>
-                {form.image && (
-                  <div className="mt-2 w-16 h-16 rounded-xl overflow-hidden bg-[#ba8426]/5">
-                    <Image src={form.image} alt="Preview" width={64} height={64} className="object-cover w-full h-full" unoptimized onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
-                  </div>
-                )}
-              </div>
-
-              <div className="border-t border-[#ba8426]/10 pt-4">
-                <p className="text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-3">Social Media</p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="flex items-center gap-1 text-[10px] font-semibold text-[#0f0b0a]/50 mb-1"><InstagramIcon /> Instagram</label>
-                    <input type="url" value={form.instagram} onChange={(e) => setField("instagram", e.target.value)} placeholder="https://instagram.com/..." className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
-                  </div>
-                  <div>
-                    <label className="flex items-center gap-1 text-[10px] font-semibold text-[#0f0b0a]/50 mb-1"><TikTokIcon /> TikTok</label>
-                    <input type="url" value={form.tiktok} onChange={(e) => setField("tiktok", e.target.value)} placeholder="https://tiktok.com/@" className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
-                  </div>
-                  <div>
-                    <label className="flex items-center gap-1 text-[10px] font-semibold text-[#0f0b0a]/50 mb-1"><Globe size={12} /> Website</label>
-                    <input type="url" value={form.website} onChange={(e) => setField("website", e.target.value)} placeholder="https://..." className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-bold text-[#0f0b0a]/60 uppercase tracking-wider mb-1">
-                  <Calendar size={12} className="inline mr-1" />
-                  Google Calendar ID
-                </label>
-                <input type="text" value={form.googleCalendarId} onChange={(e) => setField("googleCalendarId", e.target.value)} placeholder="Calendar ID for booking sync..." className="w-full px-3 py-2.5 border border-[#ba8426]/20 rounded-lg text-xs focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426] transition-all" />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-[#ba8426]/10">
-              <button onClick={closeModal} className="px-4 py-2.5 text-xs font-semibold text-[#0f0b0a]/50 hover:text-[#0f0b0a] hover:bg-[#ba8426]/5 rounded-lg transition-all">Cancel</button>
-              <button onClick={handleSubmit} disabled={isSubmitting} className="px-5 py-2.5 bg-[#ba8426] text-white text-xs font-semibold rounded-lg hover:bg-[#c9952f] transition-all disabled:opacity-50 shadow-sm">
-                {isSubmitting ? "Saving..." : modal.artist ? "Save Changes" : "Add Artist"}
-              </button>
             </div>
           </div>
-        </div>
+        </AdminPortal>
       )}
     </div>
   );

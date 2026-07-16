@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useUsers, useDeleteUser, useCreateUser, useUpdateUser } from "@/hooks/useAdminQueries";
 import Loading from "@/components/Loading";
+import AdminPortal from "@/components/admin/AdminPortal";
 
 interface UserFormData {
   name: string;
@@ -277,8 +278,9 @@ export default function UsersPage() {
 
       {/* Create / Edit Modal */}
       {modalOpen && (
+        <AdminPortal>
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 p-0 sm:p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center z-[100] p-0 sm:p-4"
           onClick={closeModal}
         >
           <div
@@ -383,12 +385,14 @@ export default function UsersPage() {
             </div>
           </div>
         </div>
+        </AdminPortal>
       )}
 
       {/* Confirm Delete Modal */}
       {confirmDelete && (
+        <AdminPortal>
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] p-3 sm:p-4"
           onClick={() => setConfirmDelete(null)}
         >
           <div
@@ -422,6 +426,7 @@ export default function UsersPage() {
             </div>
           </div>
         </div>
+        </AdminPortal>
       )}
     </div>
   );

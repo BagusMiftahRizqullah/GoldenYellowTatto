@@ -11,12 +11,12 @@ import {
   AlertTriangle,
   ArrowLeft,
 } from "lucide-react";
+import AdminPortal from "@/components/admin/AdminPortal";
 import {
   useBlogCategories,
   useCreateBlogCategory,
   useUpdateBlogCategory,
   useDeleteBlogCategory,
-  type BlogCategory,
 } from "@/hooks/useAdminQueries";
 
 export default function BlogCategoriesPage() {
@@ -26,13 +26,10 @@ export default function BlogCategoriesPage() {
   const updateCategory = useUpdateBlogCategory();
   const deleteCategory = useDeleteBlogCategory();
 
-  // Modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [editing, setEditing] = useState<BlogCategory | null>(null);
-  const [deleting, setDeleting] = useState<BlogCategory | null>(null);
-
-  // Form state
+  const [editing, setEditing] = useState<any>(null);
+  const [deleting, setDeleting] = useState<any>(null);
   const [form, setForm] = useState({ name: "", slug: "" });
   const [error, setError] = useState("");
 
@@ -54,14 +51,14 @@ export default function BlogCategoriesPage() {
     setModalOpen(true);
   };
 
-  const openEdit = (cat: BlogCategory) => {
+  const openEdit = (cat: any) => {
     setEditing(cat);
     setForm({ name: cat.name, slug: cat.slug });
     setError("");
     setModalOpen(true);
   };
 
-  const openDelete = (cat: BlogCategory) => {
+  const openDelete = (cat: any) => {
     setDeleting(cat);
     setDeleteModalOpen(true);
   };
@@ -72,7 +69,6 @@ export default function BlogCategoriesPage() {
       return;
     }
     setError("");
-
     try {
       if (editing) {
         await updateCategory.mutateAsync({
@@ -109,7 +105,6 @@ export default function BlogCategoriesPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <button
@@ -121,7 +116,7 @@ export default function BlogCategoriesPage() {
           </button>
           <div>
             <h1 className="text-2xl font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-              Blog Categories
+              Kategori Blog
             </h1>
             <p className="text-[11px] text-[#1A1A1A]/40 mt-1 tracking-[0.05em]">
               Kelola kategori blog
@@ -137,7 +132,6 @@ export default function BlogCategoriesPage() {
         </button>
       </div>
 
-      {/* Table & Card View */}
       {loading ? (
         <div className="text-center py-16 text-[11px] text-[#1A1A1A]/30 tracking-[0.05em] uppercase">
           Memuat...
@@ -145,12 +139,11 @@ export default function BlogCategoriesPage() {
       ) : categories.length === 0 ? (
         <div className="text-center py-16 border border-[#C4BCB3]/20 rounded-lg">
           <p className="text-[11px] text-[#1A1A1A]/30 tracking-[0.05em] uppercase">
-            Belum ada blog kategori
+            Belum ada kategori blog
           </p>
         </div>
       ) : (
         <div className="border border-[#C4BCB3]/20 overflow-hidden rounded-xl bg-white shadow-sm">
-          {/* Desktop Table */}
           <div className="hidden lg:block overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -161,23 +154,23 @@ export default function BlogCategoriesPage() {
                   <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
                     Slug
                   </th>
-                  <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
-                    Blog
-                  </th>
                   <th className="text-right p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
                     Aksi
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {categories.map((cat) => (
+                {categories.map((cat: any) => (
                   <tr
                     key={cat.id}
                     className="border-b border-[#C4BCB3]/10 hover:bg-[#f5f3f0]/30 transition-colors"
                   >
-                    <td className="p-4 text-sm text-[#1A1A1A] font-semibold">{cat.name}</td>
-                    <td className="p-4 text-[11px] text-[#1A1A1A]/50 font-mono">{cat.slug}</td>
-                    <td className="p-4 text-[11px] text-[#1A1A1A]/40">{(cat as any)._count?.blogs ?? 0}</td>
+                    <td className="p-4 text-sm text-[#1A1A1A] font-semibold">
+                      {cat.name}
+                    </td>
+                    <td className="p-4 text-[11px] text-[#1A1A1A]/50 font-mono">
+                      {cat.slug}
+                    </td>
                     <td className="p-4 text-right">
                       <div className="flex gap-1 justify-end">
                         <button
@@ -202,28 +195,35 @@ export default function BlogCategoriesPage() {
             </table>
           </div>
 
-          {/* Mobile/Tablet Card View */}
           <div className="lg:hidden divide-y divide-[#C4BCB3]/20">
-            {categories.map((cat) => (
-              <div key={cat.id} className="p-4 hover:bg-[#f5f3f0]/30 transition-colors">
+            {categories.map((cat: any) => (
+              <div
+                key={cat.id}
+                className="p-4 hover:bg-[#f5f3f0]/30 transition-colors"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="font-extrabold text-[#1A1A1A] text-sm">{cat.name}</p>
-                    <p className="text-[10px] text-[#1A1A1A]/50 font-mono mt-0.5">{cat.slug}</p>
-                    <p className="text-[10px] text-[#1A1A1A]/40 mt-1">{(cat as any)._count?.blogs ?? 0} blog</p>
+                    <p className="font-extrabold text-[#1A1A1A] text-sm">
+                      {cat.name}
+                    </p>
+                    <p className="text-[11px] text-[#1A1A1A]/50 font-mono mt-0.5">
+                      {cat.slug}
+                    </p>
                   </div>
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex gap-1 shrink-0">
                     <button
                       onClick={() => openEdit(cat)}
-                      className="flex items-center gap-1 text-[11px] font-extrabold text-[#D4AF37] uppercase tracking-[0.05em]"
+                      className="p-2 text-[#1A1A1A]/40 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-lg transition-all"
+                      title="Edit"
                     >
-                      <Pencil size={13} /> Edit
+                      <Pencil size={14} />
                     </button>
                     <button
                       onClick={() => openDelete(cat)}
-                      className="flex items-center gap-1 text-[11px] font-extrabold text-red-500 uppercase tracking-[0.05em]"
+                      className="p-2 text-[#1A1A1A]/40 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                      title="Hapus"
                     >
-                      <Trash2 size={13} /> Hapus
+                      <Trash2 size={14} />
                     </button>
                   </div>
                 </div>
@@ -233,87 +233,24 @@ export default function BlogCategoriesPage() {
         </div>
       )}
 
-      {/* Create / Edit Modal */}
       {modalOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4"
-          onClick={() => {
-            setModalOpen(false);
-            setEditing(null);
-            setError("");
-          }}
-        >
+        <AdminPortal>
           <div
-            className="bg-white border border-[#C4BCB3]/40 rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 w-full max-w-xs sm:max-w-sm"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+            onClick={() => {
+              setModalOpen(false);
+              setEditing(null);
+              setError("");
+            }}
           >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base sm:text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-                {editing ? "Edit Kategori" : "Tambah Kategori"}
-              </h3>
-              <button
-                type="button"
-                onClick={() => {
-                  setModalOpen(false);
-                  setEditing(null);
-                  setError("");
-                }}
-                className="w-7 h-7 flex items-center justify-center text-[#1A1A1A]/30 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-full transition-all"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            {error && (
-              <div className="flex items-center gap-2 px-3 py-2.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600 mb-3">
-                <AlertTriangle size={14} />
-                {error}
-              </div>
-            )}
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase mb-1.5">
-                  Nama Kategori
-                </label>
-                <input
-                  type="text"
-                  value={form.name}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setForm({
-                      name: val,
-                      slug: editing ? form.slug : generateSlug(val),
-                    });
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleSave();
-                    }
-                  }}
-                  autoFocus
-                  className="w-full border border-[#C4BCB3]/60 rounded-none px-4 py-2.5 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
-                  placeholder="Contoh: Tips & Tricks"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase mb-1.5">
-                  Slug
-                </label>
-                <input
-                  type="text"
-                  value={form.slug}
-                  onChange={(e) =>
-                    setForm({ ...form, slug: e.target.value })
-                  }
-                  className="w-full border border-[#C4BCB3]/60 rounded-none px-4 py-2.5 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
-                  placeholder="Auto-generated dari nama"
-                />
-              </div>
-
-              <div className="flex gap-3 pt-2">
+            <div
+              className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl p-6 w-full max-w-sm"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
+                  {editing ? "Edit Kategori" : "Tambah Kategori"}
+                </h3>
                 <button
                   type="button"
                   onClick={() => {
@@ -321,106 +258,161 @@ export default function BlogCategoriesPage() {
                     setEditing(null);
                     setError("");
                   }}
-                  disabled={saving}
+                  className="w-7 h-7 flex items-center justify-center text-[#1A1A1A]/30 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-full transition-all"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              {error && (
+                <div className="flex items-center gap-2 px-3 py-2.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600 mb-3">
+                  <AlertTriangle size={14} />
+                  {error}
+                </div>
+              )}
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase mb-1.5">
+                    Nama Kategori
+                  </label>
+                  <input
+                    type="text"
+                    value={form.name}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setForm({
+                        name: val,
+                        slug: editing ? form.slug : generateSlug(val),
+                      });
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleSave();
+                      }
+                    }}
+                    autoFocus
+                    className="w-full border border-[#C4BCB3]/60 rounded-none px-4 py-2.5 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
+                    placeholder="Contoh: Tips & Trik"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase mb-1.5">
+                    Slug
+                  </label>
+                  <input
+                    type="text"
+                    value={form.slug}
+                    onChange={(e) =>
+                      setForm({ ...form, slug: e.target.value })
+                    }
+                    className="w-full border border-[#C4BCB3]/60 rounded-none px-4 py-2.5 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
+                    placeholder="Auto-generated dari nama"
+                  />
+                </div>
+
+                <div className="flex gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModalOpen(false);
+                      setEditing(null);
+                      setError("");
+                    }}
+                    disabled={saving}
+                    className="flex-1 py-2.5 text-[11px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase border border-[#C4BCB3]/40 hover:bg-[#f5f3f0] transition-colors"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={saving || !form.name.trim()}
+                    className="flex-1 py-2.5 text-[11px] font-extrabold text-white tracking-[0.1em] uppercase bg-[#D4AF37] hover:bg-[#c4a22e] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {saving ? (
+                      <>
+                        <Loader2 size={14} className="animate-spin" />
+                        Menyimpan...
+                      </>
+                    ) : editing ? (
+                      "Update"
+                    ) : (
+                      "Simpan"
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </AdminPortal>
+      )}
+
+      {deleteModalOpen && deleting && (
+        <AdminPortal>
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+            onClick={() => {
+              setDeleteModalOpen(false);
+              setDeleting(null);
+            }}
+          >
+            <div
+              className="bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl p-6 w-full max-w-sm"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-9 h-9 rounded-full bg-red-50 flex items-center justify-center text-red-500">
+                  <AlertTriangle size={18} />
+                </div>
+                <div>
+                  <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
+                    Hapus Kategori
+                  </h3>
+                  <p className="text-[11px] text-[#1A1A1A]/50 mt-0.5">
+                    Tindakan ini tidak dapat dibatalkan.
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-sm text-[#1A1A1A] mb-4">
+                Anda yakin ingin menghapus kategori{" "}
+                <strong className="text-[#D4AF37]">{deleting.name}</strong>?
+              </p>
+
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeleteModalOpen(false);
+                    setDeleting(null);
+                  }}
+                  disabled={deletingState}
                   className="flex-1 py-2.5 text-[11px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase border border-[#C4BCB3]/40 hover:bg-[#f5f3f0] transition-colors"
                 >
                   Batal
                 </button>
                 <button
                   type="button"
-                  onClick={handleSave}
-                  disabled={saving || !form.name.trim()}
-                  className="flex-1 py-2.5 text-[11px] font-extrabold text-white tracking-[0.1em] uppercase bg-[#D4AF37] hover:bg-[#c4a22e] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                  onClick={handleDelete}
+                  disabled={deletingState}
+                  className="flex-1 py-2.5 text-[11px] font-extrabold text-white tracking-[0.1em] uppercase bg-red-500 hover:bg-red-600 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                 >
-                  {saving ? (
+                  {deletingState ? (
                     <>
                       <Loader2 size={14} className="animate-spin" />
-                      Menyimpan...
+                      Menghapus...
                     </>
-                  ) : editing ? (
-                    "Update"
                   ) : (
-                    "Simpan"
+                    "Hapus"
                   )}
                 </button>
               </div>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Delete Confirmation Modal */}
-      {deleteModalOpen && deleting && (
-        <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4"
-          onClick={() => {
-            setDeleteModalOpen(false);
-            setDeleting(null);
-          }}
-        >
-          <div
-            className="bg-white border border-[#C4BCB3]/40 rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 w-full max-w-xs sm:max-w-sm"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-9 h-9 rounded-full bg-red-50 flex items-center justify-center text-red-500 shrink-0">
-                <AlertTriangle size={18} />
-              </div>
-              <div>
-                <h3 className="text-base sm:text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-                  Hapus Kategori
-                </h3>
-                <p className="text-[11px] text-[#1A1A1A]/50 mt-0.5">
-                  Tindakan ini tidak dapat dibatalkan.
-                </p>
-              </div>
-            </div>
-
-            <p className="text-sm text-[#1A1A1A] mb-1">
-              Anda yakin ingin menghapus kategori{" "}
-              <strong className="text-[#D4AF37]">{deleting.name}</strong>?
-            </p>
-            {(deleting as any)._count?.blogs ? (
-              <p className="text-[11px] text-red-500 mb-4">
-                Kategori ini memiliki {(deleting as any)._count.blogs} blog terkait.
-                Menghapus kategori akan melepas relasi blog.
-              </p>
-            ) : (
-              <p className="text-[11px] text-[#1A1A1A]/40 mb-4">
-                Kategori ini tidak memiliki blog terkait.
-              </p>
-            )}
-
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setDeleteModalOpen(false);
-                  setDeleting(null);
-                }}
-                disabled={deletingState}
-                className="flex-1 py-2.5 text-[11px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase border border-[#C4BCB3]/40 hover:bg-[#f5f3f0] transition-colors"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={deletingState}
-                className="flex-1 py-2.5 text-[11px] font-extrabold text-white tracking-[0.1em] uppercase bg-red-500 hover:bg-red-600 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {deletingState ? (
-                  <>
-                    <Loader2 size={14} className="animate-spin" />
-                    Menghapus...
-                  </>
-                ) : (
-                  "Hapus"
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
+        </AdminPortal>
       )}
     </div>
   );
