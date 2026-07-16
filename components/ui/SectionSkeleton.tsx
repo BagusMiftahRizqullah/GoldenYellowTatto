@@ -1146,22 +1146,37 @@ export function BlogsPageSkeleton() {
 }
 
 // ============================================================
-// ABOUT CTA SKELETON
+// ABOUT CTA SKELETON — mengikuti struktur CTASection di about/page.tsx
 // ============================================================
 
 export function AboutCTASkeleton() {
   return (
-    <section className="py-8 md:py-10 lg:py-6 bg-[#0f0b0a]">
-      <div className="container mx-auto px-4 lg:px-12 flex flex-row justify-between items-center gap-4">
-        <div className="hidden lg:block lg:w-1/4">
-          <SkeletonBlock className="w-44 h-8 mb-1 bg-[#2a2522]" />
-          <SkeletonBlock className="w-36 h-4 bg-[#2a2522]" />
+    <section className="py-20 md:py-32 bg-[#0f0b0a] relative overflow-hidden">
+      {/* Decorative corner borders */}
+      <div className="absolute top-0 left-0 w-40 h-40 border-l border-t border-[#ba8426]/15 pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-40 h-40 border-r border-b border-[#ba8426]/15 pointer-events-none" />
+
+      {/* Glow orb */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#ba8426]/[0.04] rounded-full blur-3xl pointer-events-none" />
+
+      <div className="container mx-auto px-4 lg:px-12 text-center relative z-10">
+        {/* Heading */}
+        <SkeletonBlock className="w-3/4 max-w-2xl h-10 md:h-12 lg:h-14 mx-auto bg-[#2a2522]" />
+
+        {/* Description */}
+        <SkeletonBlock className="w-full max-w-lg h-4 mx-auto mt-6 bg-[#2a2522]" />
+
+        {/* Gold divider */}
+        <div className="flex items-center justify-center gap-3 py-6">
+          <SkeletonBlock className="w-8 h-px bg-[#2a2522]" />
+          <SkeletonBlock className="w-1.5 h-1.5 bg-[#2a2522] rotate-45" />
+          <SkeletonBlock className="w-8 h-px bg-[#2a2522]" />
         </div>
-        <div className="lg:w-2/4 shrink-0">
-          <SkeletonBlock className="w-64 md:w-96 h-8 mx-auto bg-[#2a2522]" />
-        </div>
-        <div className="lg:w-1/4 shrink-0 flex justify-end">
-          <SkeletonBlock className="w-28 md:w-36 h-10 md:h-14 bg-[#2a2522]" />
+
+        {/* Buttons */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-4">
+          <SkeletonBlock className="w-52 h-12 bg-[#2a2522]" />
+          <SkeletonBlock className="w-52 h-12 bg-[#2a2522]" />
         </div>
       </div>
     </section>
