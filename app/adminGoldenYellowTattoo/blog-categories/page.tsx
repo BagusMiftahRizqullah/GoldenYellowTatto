@@ -12,6 +12,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import AdminPortal from "@/components/admin/AdminPortal";
+import Loading from "@/components/Loading";
 import {
   useBlogCategories,
   useCreateBlogCategory,
@@ -133,9 +134,7 @@ export default function BlogCategoriesPage() {
       </div>
 
       {loading ? (
-        <div className="text-center py-16 text-[11px] text-[#1A1A1A]/30 tracking-[0.05em] uppercase">
-          Memuat...
-        </div>
+        <Loading message="Memuat kategori blog..." />
       ) : categories.length === 0 ? (
         <div className="text-center py-16 border border-[#C4BCB3]/20 rounded-lg">
           <p className="text-[11px] text-[#1A1A1A]/30 tracking-[0.05em] uppercase">
