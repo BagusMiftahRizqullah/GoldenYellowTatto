@@ -6,17 +6,17 @@ import {
   FrameImageSkeleton,
   StorySectionSkeleton,
   AwardsSectionSkeleton,
-  CTABannerSkeleton,
+  AboutCTASkeleton,
 } from "@/components/ui/SectionSkeleton";
 
 export default function AboutLoading() {
   return (
-    <main className="min-h-screen bg-[#f4efed]">
+    <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512]">
       <AboutHeroSkeleton />
       <FrameImageSkeleton />
       <StorySectionSkeleton />
       <AwardsSectionSkeleton />
-      <CTABannerSkeleton />
+      <AboutCTASkeleton />
     </main>
   );
 }

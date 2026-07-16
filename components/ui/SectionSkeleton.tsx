@@ -655,44 +655,262 @@ export function StudioPageSkeleton() {
 }
 
 // ============================================================
-// PORTFOLIO PAGE SKELETON
+// PORTFOLIO HERO SKELETON — fullscreen cinematic skeleton
 // ============================================================
 
-export function PortfolioPageSkeleton() {
+export function PortfolioHeroSkeleton() {
   return (
-    <main className="min-h-screen bg-[#f4efed]">
-      {/* Hero */}
-      <section className="relative h-[50vh] min-h-[400px] bg-[#0f0b0a] flex items-center justify-center">
-        <div className="text-center flex flex-col items-center gap-4">
-          <SkeletonBlock className="w-32 h-4 bg-[#2a1f1a]" />
-          <SkeletonBlock className="w-80 md:w-[500px] h-14 bg-[#2a1f1a]" />
-          <SkeletonBlock className="w-72 h-5 bg-[#2a1f1a]" />
-        </div>
-      </section>
+    <section className="relative w-full h-screen min-h-[700px] max-h-[1080px] overflow-hidden bg-[#0f0b0a]">
+      {/* Background placeholder */}
+      <div className="absolute inset-0 bg-[#0f0b0a]" />
+      {/* Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0f0b0a]/90 via-[#0f0b0a]/75 to-[#1a1512]/85" />
 
-      {/* Filter */}
-      <section className="py-8 bg-[#f4efed] border-b border-[#C4BCB3]/20">
-        <div className="container mx-auto px-4 lg:px-12 flex justify-center gap-4 flex-wrap">
-          {[...Array(5)].map((_, i) => (
-            <SkeletonBlock key={i} className="w-20 h-8 rounded-full" />
+      {/* Decorative lines — left */}
+      <div className="absolute left-0 top-1/2 -translate-y-1/2 hidden lg:flex flex-col gap-3 pl-10 xl:pl-16">
+        <SkeletonBlock className="w-[1px] h-20 bg-[#2a2522]" />
+        <SkeletonBlock className="w-[1px] h-32 bg-[#2a2522]" />
+        <SkeletonBlock className="w-[1px] h-20 bg-[#2a2522]" />
+      </div>
+
+      {/* Decorative lines — right */}
+      <div className="absolute right-0 top-1/2 -translate-y-1/2 hidden lg:flex flex-col gap-3 pr-10 xl:pr-16">
+        <SkeletonBlock className="w-[1px] h-20 bg-[#2a2522] ml-auto" />
+        <SkeletonBlock className="w-[1px] h-32 bg-[#2a2522] ml-auto" />
+        <SkeletonBlock className="w-[1px] h-20 bg-[#2a2522] ml-auto" />
+      </div>
+
+      {/* Central Content */}
+      <div className="relative z-10 container mx-auto px-4 lg:px-14 h-full flex flex-col items-center justify-center text-center">
+        {/* Label */}
+        <SkeletonBlock className="w-48 h-4 bg-[#2a2522] mb-6" />
+        {/* Title — large */}
+        <SkeletonBlock className="w-[280px] sm:w-[400px] md:w-[560px] lg:w-[720px] xl:w-[880px] h-16 sm:h-20 md:h-28 lg:h-36 xl:h-44 bg-[#2a2522]" />
+        {/* Decorative line */}
+        <div className="mt-8 flex items-center gap-4">
+          <SkeletonBlock className="w-16 h-px bg-[#2a2522]" />
+          <SkeletonBlock className="w-4 h-4 rounded-full bg-[#2a2522]" />
+          <SkeletonBlock className="w-16 h-px bg-[#2a2522]" />
+        </div>
+        {/* Description */}
+        <SkeletonBlock className="mt-6 w-64 md:w-96 h-5 bg-[#2a2522]" />
+      </div>
+
+      {/* Scroll indicator */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2">
+        <SkeletonBlock className="w-16 h-2 bg-[#2a2522]" />
+        <SkeletonBlock className="w-[1px] h-10 bg-[#2a2522]" />
+      </div>
+
+      {/* Gradient transition */}
+      <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-b from-transparent via-[#f4efed]/60 to-[#f4efed]" />
+    </section>
+  );
+}
+
+// ============================================================
+// PORTFOLIO FEATURED MASTERPIECES SKELETON
+// ============================================================
+
+export function PortfolioFeaturedMasterpiecesSkeleton() {
+  return (
+    <section className="py-16 bg-[#ede8e1] overflow-hidden">
+      <div className="container mx-auto px-4 lg:px-12 max-w-7xl">
+        {/* Section header */}
+        <div className="mb-12">
+          <SkeletonBlock className="w-64 md:w-80 h-8 md:h-10 mb-2" />
+          <SkeletonBlock className="w-48 md:w-64 h-3" />
+        </div>
+
+        {/* Masterpieces list — 3 items */}
+        <div className="space-y-16">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-center">
+              {/* Image — 3/5 width on desktop */}
+              <div className="w-full lg:w-3/5">
+                <div className="relative aspect-[16/9] md:aspect-[21/9] lg:aspect-[16/9] overflow-hidden bg-[#2a2522]">
+                  <SkeletonBlock className="absolute inset-0 bg-[#2a2522]" />
+                </div>
+              </div>
+
+              {/* Content — 2/5 width on desktop */}
+              <div className="w-full lg:w-2/5 flex flex-col gap-2">
+                {/* Title */}
+                <SkeletonBlock className="w-48 md:w-64 h-8" />
+                {/* Style */}
+                <SkeletonBlock className="w-36 h-2.5 mb-4" />
+                {/* Stats row */}
+                <div className="flex gap-8 border-y border-[#C4BCB3]/30 py-4 mb-4">
+                  <div className="flex flex-col gap-1">
+                    <SkeletonBlock className="w-16 h-1.5" />
+                    <SkeletonBlock className="w-20 h-4" />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <SkeletonBlock className="w-16 h-1.5" />
+                    <SkeletonBlock className="w-20 h-4" />
+                  </div>
+                </div>
+                {/* Story */}
+                <SkeletonBlock className="w-full h-3" />
+                <SkeletonBlock className="w-full h-3" />
+                <SkeletonBlock className="w-2/3 h-3" />
+              </div>
+            </div>
           ))}
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      {/* Gallery Grid */}
-      <section className="py-16 bg-[#f4efed]">
-        <div className="container mx-auto px-4 lg:px-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[...Array(9)].map((_, i) => (
-              <div key={i} className="flex flex-col gap-3">
-                <SkeletonBlock className="w-full aspect-[3/4] rounded" />
-                <SkeletonBlock className="w-3/4 h-5" />
-                <SkeletonBlock className="w-1/2 h-4" />
-              </div>
+// ============================================================
+// PORTFOLIO FILTER SKELETON — Search + Category Filter
+// ============================================================
+
+export function PortfolioFilterSkeleton() {
+  return (
+    <>
+      {/* Gold divider */}
+      <div className="container mx-auto px-5 lg:px-12 my-4 md:my-6">
+        <div className="flex items-center gap-4">
+          <SkeletonBlock className="h-px flex-1" />
+          <SkeletonBlock className="w-1 h-1 rounded-full" />
+          <SkeletonBlock className="h-px flex-1" />
+        </div>
+      </div>
+
+      {/* Search + Filter Section */}
+      <section className="relative z-10 bg-[#faf8f5]/95 border-b border-[#c9a84c]/10">
+        <div className="container mx-auto px-5 lg:px-12 py-5">
+          {/* Top row: search bar + results count */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-4">
+            {/* Search input */}
+            <div className="relative flex-1 max-w-md">
+              <SkeletonBlock className="w-full h-12" />
+            </div>
+            {/* Results count */}
+            <SkeletonBlock className="w-32 h-3" />
+          </div>
+
+          {/* Category filter tabs */}
+          <div className="flex items-center gap-2 overflow-x-auto">
+            {[...Array(6)].map((_, i) => (
+              <SkeletonBlock key={i} className="w-24 md:w-28 h-10 shrink-0" />
             ))}
           </div>
         </div>
       </section>
+    </>
+  );
+}
+
+// ============================================================
+// PORTFOLIO MASONRY GALLERY SKELETON
+// ============================================================
+
+export function PortfolioMasonryGallerySkeleton() {
+  return (
+    <section className="py-12 md:py-20">
+      <div className="container mx-auto px-5 lg:px-12">
+        {/* Masonry grid — 4 columns desktop */}
+        <div className="columns-2 md:columns-3 lg:columns-4 gap-4 md:gap-5 space-y-4 md:space-y-5">
+          {[...Array(12)].map((_, i) => {
+            const aspectClasses = [
+              'aspect-[4/5]',
+              'aspect-[3/4]',
+              'aspect-[4/5]',
+              'aspect-[1/1]',
+              'aspect-[3/4]',
+              'aspect-[4/5]',
+              'aspect-[4/5]',
+              'aspect-[3/4]',
+              'aspect-[1/1]',
+              'aspect-[4/5]',
+              'aspect-[3/4]',
+              'aspect-[1/1]',
+            ];
+            const aspect = aspectClasses[i];
+            return (
+              <div key={i} className={`break-inside-avoid relative ${aspect} bg-[#1a1512] overflow-hidden`}>
+                <SkeletonBlock className="absolute inset-0 bg-[#2a2522]" />
+                {/* Category tag */}
+                <SkeletonBlock className="absolute top-2.5 left-2.5 w-14 h-3 bg-[#1a1512]/50" />
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Pagination */}
+        <div className="flex items-center justify-center gap-2 mt-16 md:mt-20">
+          <SkeletonBlock className="w-10 h-10" />
+          {[...Array(4)].map((_, i) => (
+            <SkeletonBlock key={i} className="w-10 h-10" />
+          ))}
+          <SkeletonBlock className="w-10 h-10" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ============================================================
+// PORTFOLIO CTA SKELETON
+// ============================================================
+
+export function PortfolioCTASkeleton() {
+  return (
+    <>
+      {/* Gold ornate divider */}
+      <div className="container mx-auto px-5 lg:px-12">
+        <div className="flex items-center gap-6">
+          <SkeletonBlock className="h-px flex-1" />
+          <SkeletonBlock className="w-4 h-4 rounded-full" />
+          <SkeletonBlock className="h-px flex-1" />
+        </div>
+      </div>
+
+      {/* CTA Section */}
+      <section className="py-20 md:py-28 relative">
+        <div className="container mx-auto px-5 lg:px-12 relative z-10">
+          <div className="max-w-2xl mx-auto text-center flex flex-col items-center gap-6">
+            {/* Label */}
+            <SkeletonBlock className="w-40 h-3 mb-2" />
+            {/* Title */}
+            <SkeletonBlock className="w-64 md:w-80 h-10 md:h-14" />
+            <SkeletonBlock className="w-48 md:w-64 h-10 md:h-14" />
+            {/* Divider */}
+            <div className="flex items-center gap-4 max-w-[180px] mx-auto mt-2">
+              <SkeletonBlock className="h-px flex-1" />
+              <SkeletonBlock className="w-1 h-1 rounded-full" />
+              <SkeletonBlock className="h-px flex-1" />
+            </div>
+            {/* Description */}
+            <SkeletonBlock className="w-full max-w-lg h-4" />
+            <SkeletonBlock className="w-3/4 h-4" />
+            {/* Buttons */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-4">
+              <SkeletonBlock className="w-52 h-12" />
+              <SkeletonBlock className="w-52 h-12" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+// ============================================================
+// PORTFOLIO PAGE SKELETON — composite, mengikuti struktur page.tsx
+// ============================================================
+
+export function PortfolioPageSkeleton() {
+  return (
+    <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512]">
+      <PortfolioHeroSkeleton />
+      <PortfolioFeaturedMasterpiecesSkeleton />
+      <PortfolioFilterSkeleton />
+      <PortfolioMasonryGallerySkeleton />
+      <PortfolioCTASkeleton />
     </main>
   );
 }
@@ -924,6 +1142,29 @@ export function BlogsPageSkeleton() {
         </div>
       </section>
     </main>
+  );
+}
+
+// ============================================================
+// ABOUT CTA SKELETON
+// ============================================================
+
+export function AboutCTASkeleton() {
+  return (
+    <section className="py-8 md:py-10 lg:py-6 bg-[#0f0b0a]">
+      <div className="container mx-auto px-4 lg:px-12 flex flex-row justify-between items-center gap-4">
+        <div className="hidden lg:block lg:w-1/4">
+          <SkeletonBlock className="w-44 h-8 mb-1 bg-[#2a2522]" />
+          <SkeletonBlock className="w-36 h-4 bg-[#2a2522]" />
+        </div>
+        <div className="lg:w-2/4 shrink-0">
+          <SkeletonBlock className="w-64 md:w-96 h-8 mx-auto bg-[#2a2522]" />
+        </div>
+        <div className="lg:w-1/4 shrink-0 flex justify-end">
+          <SkeletonBlock className="w-28 md:w-36 h-10 md:h-14 bg-[#2a2522]" />
+        </div>
+      </div>
+    </section>
   );
 }
 

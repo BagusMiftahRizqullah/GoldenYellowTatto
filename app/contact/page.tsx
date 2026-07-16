@@ -428,7 +428,7 @@ const staggerContainer = {
 // ────────────────────────────────────────────────────────────────
 
 export default function ContactPage() {
-  const { data: apiData, isLoading } = usePublicLandingPageSection("page_contact");
+  const { data: apiData } = usePublicLandingPageSection("page_contact");
 
   const data: ContactPageData = useMemo(() => {
     const merged = { ...defaultData, ...(apiData as Partial<ContactPageData> | undefined) };
@@ -488,14 +488,6 @@ ${form.message || '-'}
     }
     return data.locationCtaUrl || 'https://maps.google.com/?q=Golden+Yellow+Tattoo+Seminyak+Bali';
   };
-
-  if (isLoading) {
-    return (
-      <main className="min-h-screen bg-[#f4efed] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#ba8426] border-t-transparent rounded-full animate-spin" />
-      </main>
-    );
-  }
 
   return (
     <main className="min-h-screen bg-[#f4efed] overflow-x-hidden">

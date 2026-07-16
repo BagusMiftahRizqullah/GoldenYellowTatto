@@ -424,12 +424,12 @@ export default function PortfolioPage() {
   const featuredRef = useRef<HTMLDivElement>(null);
 
   // ── Fetch page data & portfolios via React Query ─────
-  const { data: landingData, isLoading: pageLoading } = usePublicLandingPageSection("page_portfolio");
+  const { data: landingData } = usePublicLandingPageSection("page_portfolio");
   const pageData: PortfolioPageData = (landingData as Record<string, unknown> | undefined)
     ? { ...defaultPageData, ...(landingData as Partial<PortfolioPageData>) }
     : defaultPageData;
 
-  const { data: portfoliosData, isLoading: portfoliosLoading } = usePublicPortfolios({ limit: 500 });
+  const { data: portfoliosData } = usePublicPortfolios({ limit: 500 });
 
   const allItems: PortfolioItem[] = useMemo(() => {
     if (!portfoliosData?.portfolios) return [];
@@ -446,8 +446,6 @@ export default function PortfolioPage() {
       )
     );
   }, [portfoliosData]);
-
-  const loading = pageLoading || portfoliosLoading;
 
   // Featured items — first 5 items
   const featuredItems = useMemo(() => {
@@ -535,25 +533,8 @@ export default function PortfolioPage() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [lightboxIndex, prevImage, nextImage]);
 
-  // ── Loading State ──────────────────────────────────────
-  if (loading) {
-    return (
-      <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512]">
-        <HeroSection data={pageData} />
-        <div className="flex items-center justify-center py-40">
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-8 h-8 border-2 border-[#c9a84c]/30 border-t-[#c9a84c] rounded-full animate-spin" />
-            <p className="text-[10px] font-bold tracking-[0.25em] uppercase text-[#1a1512]/30 font-sans">
-              Loading masterpieces...
-            </p>
-          </div>
-        </div>
-      </main>
-    );
-  }
-
   // ── Empty State ────────────────────────────────────────
-  if (!loading && allItems.length === 0) {
+  if (allItems.length === 0) {
     return (
       <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512]">
         <HeroSection data={pageData} />

@@ -1,20 +1,10 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
-import {
-  AboutHeroSkeleton,
-  FrameImageSkeleton,
-  StorySectionSkeleton,
-  AwardsSectionSkeleton,
-  CTABannerSkeleton,
-} from "@/components/ui/SectionSkeleton";
-
-// ─── Types ───────────────────────────────────────────────────────────────────
-
 interface AwardItem {
   id: string;
   title: string;
@@ -718,21 +708,11 @@ function CTASection() {
 export default function AboutPage() {
   const { data: apiData, isLoading } = usePublicLandingPageSection("page_about");
 
-  const data: AboutPageData = useMemo(() => {
-    return { ...defaultData, ...(apiData as Partial<AboutPageData> | undefined) };
-  }, [apiData]);
-
-  if (isLoading) {
-    return (
-      <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512]">
-        <AboutHeroSkeleton />
-        <FrameImageSkeleton />
-        <StorySectionSkeleton />
-        <AwardsSectionSkeleton />
-        <CTABannerSkeleton />
-      </main>
-    );
+  if (isLoading || !apiData) {
+    return null;
   }
+
+  const data = apiData as unknown as AboutPageData;
 
   return (
     <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512]">

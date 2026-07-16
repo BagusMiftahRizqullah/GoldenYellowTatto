@@ -6,13 +6,6 @@ import { motion } from "framer-motion";
 import { usePublicArtists, usePublicPortfolios } from "@/hooks/usePublicQueries";
 import { resolveImageUrl } from "@/lib/media-utils";
 import type { Artist as ApiArtist } from "@/lib/api-client";
-import {
-  ArtistsHeroSkeleton,
-  ArtistsGridSkeleton,
-  GallerySectionSkeleton,
-  ArtistsCTASkeleton,
-} from "@/components/ui/SectionSkeleton";
-
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 interface Artist {
@@ -106,7 +99,7 @@ function HeroSection({ data }: { data: ArtistsPageData }) {
       />
 
       {/* Gold accent decorative lines — left */}
-      <div className="absolute left-0 top-1/2 -translate-y-1/2 hidden lg:flex flex-col gap-3 pl-10 xl:pl-16 pointer-events-none">
+      <div className="absolute left-0 top-1/2 -translate-y-1/2 hidden lg:flex flex-col gap-3 pl-10 xl:pr-16 pointer-events-none">
         <motion.div
           initial={{ scaleY: 0 }}
           animate={{ scaleY: 1 }}
@@ -403,7 +396,7 @@ function ArtistsGridSection({ data }: { data: ArtistsPageData }) {
 // ─── Gallery Section ─────────────────────────────────────────────────────────
 
 function GallerySection({ artistNames }: { artistNames: string[] }) {
-  const { data: portfolioData, isLoading } = usePublicPortfolios({
+  const { data: portfolioData } = usePublicPortfolios({
     limit: 12,
   });
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -465,16 +458,7 @@ function GallerySection({ artistNames }: { artistNames: string[] }) {
           </div>
         </motion.div>
 
-        {isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={i}
-                className="aspect-square bg-[#2a2522] animate-pulse rounded-sm"
-              />
-            ))}
-          </div>
-        ) : filteredPortfolios.length > 0 ? (
+        {filteredPortfolios.length > 0 ? (
           <>
             {/* Masonry-style grid */}
             <motion.div
@@ -629,7 +613,7 @@ function CTASection() {
 // ─── Page Entry ─────────────────────────────────────────────────────────────
 
 export default function ArtistsPage() {
-  const { data: apiArtists, isLoading } = usePublicArtists();
+  const { data: apiArtists } = usePublicArtists();
 
   const data: ArtistsPageData = useMemo(() => {
     if (apiArtists && Array.isArray(apiArtists)) {
@@ -649,12 +633,10 @@ export default function ArtistsPage() {
     return defaults;
   }, [apiArtists]);
 
-  if (isLoading) {
-    return (
-      <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512]">
-        <ArtistsHeroSkeleton />
-      </main>
-    );
+  // Loading state didelegasikan ke loading.tsx
+  // Jika data belum tersedia, return null untuk memicu loading.tsx
+  if (!apiArtists) {
+    return null;
   }
 
   return (

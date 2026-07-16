@@ -4,7 +4,6 @@ import React, { useState, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { StudioPageSkeleton } from '@/components/ui/SectionSkeleton';
 import { toPublicProxyUrl } from '@/lib/media-utils';
 import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
 
@@ -287,7 +286,7 @@ const cardVariant = {
 // Main Page Component
 // ────────────────────────────────────────────────────────────────
 export default function StudioPage() {
-  const { data: apiData, isLoading } = usePublicLandingPageSection("page_studio");
+  const { data: apiData } = usePublicLandingPageSection("page_studio");
   const data = apiData as unknown as StudioPageData | null | undefined;
   const [lightboxImage, setLightboxImage] = useState<GalleryImage | null>(null);
 
@@ -327,8 +326,8 @@ export default function StudioPage() {
     return { prefix: '', italic: title };
   }, [data?.experienceTitle]);
 
-  if (isLoading || !data) {
-    return <StudioPageSkeleton />;
+  if (!data) {
+    return null;
   }
 
   return (
