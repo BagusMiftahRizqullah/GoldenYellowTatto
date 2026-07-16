@@ -55,13 +55,12 @@ export async function POST(req: NextRequest) {
     return response;
   } catch (error) {
     console.error("Login error:", error);
-    const isDev = process.env.NODE_ENV === "development";
+    console.error("Login error stack:", error instanceof Error ? error.stack : "No stack");
     return NextResponse.json(
       {
         error: "Terjadi kesalahan server",
-        ...(isDev && {
-          details: error instanceof Error ? error.message : String(error),
-        }),
+        details: error instanceof Error ? error.message : String(error),
+        stack: process.env.NODE_ENV === "development" ? (error instanceof Error ? error.stack : undefined) : undefined,
       },
       { status: 500 }
     );
