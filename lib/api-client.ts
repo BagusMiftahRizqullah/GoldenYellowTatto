@@ -204,7 +204,8 @@ export async function fetchPublicSettings(): Promise<SettingValue> {
 }
 
 export async function fetchAdminSettings(): Promise<SettingValue> {
-  return request("/api/admin/settings");
+  const res = await request<{ settings: SettingValue }>("/api/admin/settings");
+  return (res.settings ?? {}) as SettingValue;
 }
 
 export async function updateAdminSettings(
