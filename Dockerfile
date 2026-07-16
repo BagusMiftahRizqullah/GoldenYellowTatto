@@ -29,6 +29,28 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ARG DATABASE_URL
 ENV DATABASE_URL=${DATABASE_URL}
+ARG JWT_SECRET
+ENV JWT_SECRET=${JWT_SECRET}
+ARG GOOGLE_CLIENT_EMAIL
+ENV GOOGLE_CLIENT_EMAIL=${GOOGLE_CLIENT_EMAIL}
+ARG GOOGLE_PRIVATE_KEY
+ENV GOOGLE_PRIVATE_KEY=${GOOGLE_PRIVATE_KEY}
+ARG GOOGLE_CALENDAR_ID
+ENV GOOGLE_CALENDAR_ID=${GOOGLE_CALENDAR_ID}
+ARG MINIO_ENDPOINT
+ENV MINIO_ENDPOINT=${MINIO_ENDPOINT}
+ARG MINIO_PORT
+ENV MINIO_PORT=${MINIO_PORT}
+ARG MINIO_USE_SSL
+ENV MINIO_USE_SSL=${MINIO_USE_SSL}
+ARG MINIO_ACCESS_KEY
+ENV MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+ARG MINIO_SECRET_KEY
+ENV MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+ARG MINIO_BUCKET
+ENV MINIO_BUCKET=${MINIO_BUCKET}
+ARG NEXT_PUBLIC_BASE_URL
+ENV NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL}
 
 RUN --mount=type=cache,target=/root/.npm \
     npm config set fetch-retries 5 --global && \
@@ -47,7 +69,7 @@ RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
 
 # Instead of running npm ci in production which can fail without full source,
 # we copy node_modules directly from the deps phase. The deps phase already
-# contains all dependencies needed.
+# contains all dependencies needed (including devDependencies for Prisma).
 COPY --from=deps /app/node_modules ./node_modules
 # Also copy package.json so Next.js and npm can read versions/metadata
 COPY package.json ./
@@ -70,5 +92,5 @@ EXPOSE 3005
 ENV PORT=3005
 ENV HOSTNAME="0.0.0.0"
 
-# Running npx prisma from the fully intact node_modules copied from deps
+# Prisma client sudah digenerate di postinstall, jadi langsung migrate & start
 CMD ["sh", "-c", "npx prisma migrate deploy && node server.js"]
