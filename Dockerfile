@@ -15,9 +15,7 @@ RUN --mount=type=cache,target=/root/.npm \
     npm config set fetch-retries 5 --global && \
     npm config set fetch-retry-maxtimeout 120000 --global && \
     npm config set fetch-retry-mintimeout 10000 --global && \
-    for i in 1 2 3; do npm install --ignore-scripts && break || sleep 10; done
-
-RUN npx --no-install prisma generate
+    for i in 1 2 3; do npm install && break || sleep 10; done
 
 # ============================
 # Build application
