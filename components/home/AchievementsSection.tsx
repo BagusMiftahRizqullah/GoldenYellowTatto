@@ -1,19 +1,22 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 
-const achievements = [
-  { year: "2018", title: "THE BEST STUDIO", subtitle: "Local Tattoo Expo" },
-  { year: "2019", title: "BEST OF SHOW", subtitle: "International Convention" },
-  { year: "2020", title: "FIRST BEST TATTOO", subtitle: "Asian Ink Festival" },
-  { year: "2021", title: "BEST OF DAY", subtitle: "Thailand Tattoo Expo" },
-  { year: "2022", title: "AND MORE", subtitle: "Multiple Awards" },
-  { year: "2023", title: "MASTER CRAFT", subtitle: "European Tattoo Show" },
-  { year: "2024", title: "BEST REALISM", subtitle: "Global Ink Masters" }
-];
+interface Achievement {
+  year: string;
+  title: string;
+  subtitle: string;
+}
 
-const AwardItem = ({ award }: { award: typeof achievements[0] }) => (
+interface AchievementsData {
+  sectionTitle: string;
+  sectionTitleColor: string;
+  sectionTitleFont: string;
+  items: Achievement[];
+}
+
+const AwardItem = ({ award }: { award: Achievement }) => (
   <div className="flex items-center justify-center relative w-[28%] max-w-[200px] aspect-[4/3] shrink-0">
     <Image 
       src="/arch-left.webp" 
@@ -42,11 +45,23 @@ const AwardItem = ({ award }: { award: typeof achievements[0] }) => (
 );
 
 export default function AchievementsSection() {
+  const [data, setData] = useState<AchievementsData | null>(null);
   const [expanded, setExpanded] = useState(false);
 
+  useEffect(() => {
+    fetch("/api/admin/landing-page/achievements")
+      .then((res) => res.json())
+      .then((json) => setData(json))
+      .catch(() => {});
+  }, []);
+
+  if (!data?.items?.length) return null;
+
+  const achievements = data.items;
+
   // Group items into rows of 3
-  const groupIntoRows = (items: typeof achievements) => {
-    const result: typeof achievements[] = [];
+  const groupIntoRows = (items: Achievement[]) => {
+    const result: Achievement[][] = [];
     for (let i = 0; i < items.length; i += 3) {
       result.push(items.slice(i, i + 3));
     }
@@ -61,8 +76,11 @@ export default function AchievementsSection() {
   return (
     <section className="pt-16 pb-8 bg-[#f4efed] border-t border-[#C4BCB3]/30 overflow-hidden relative">
       <div className="container mx-auto px-4 lg:px-12 text-center relative z-10">
-        <h2 className="text-xl md:text-2xl font-serif font-bold uppercase text-[#ba8426] mb-3">
-          AWARD-WINNING STUDIO
+        <h2
+          className={`text-xl md:text-2xl font-bold uppercase mb-3 ${data.sectionTitleFont}`}
+          style={{ color: data.sectionTitleColor }}
+        >
+          {data.sectionTitle}
         </h2>
       </div>
 

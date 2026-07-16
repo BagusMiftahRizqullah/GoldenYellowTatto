@@ -1,9 +1,7 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
-import { HeroSectionSkeleton } from "@/components/ui/SectionSkeleton";
-import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
+import React, { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 interface HeroData {
   backgroundType: string;
@@ -26,35 +24,23 @@ interface HeroData {
   secondaryButtonLink: string;
 }
 
-const defaults: HeroData = {
-  backgroundType: "video",
-  backgroundVideo: "/hero-video.mp4",
-  backgroundImage: "/hero-bg.webp",
-  label: "MORE THAN INK",
-  labelColor: "#ba8426",
-  labelFont: "font-serif",
-  headingLine1: "TIMELESS ART,",
-  headingLine2: "MADE FOR YOU.",
-  headingColor: "#F5EFE6",
-  headingFont: "font-serif",
-  descriptionLine1: "Custom tattoos with meaning, precision, and care.",
-  descriptionLine2: "Every piece is unique—just like you.",
-  descriptionColor: "#A89F91",
-  descriptionFont: "font-sans",
-  primaryButtonText: "Book Consultation",
-  primaryButtonLink: "/booking",
-  secondaryButtonText: "View Portofolio",
-  secondaryButtonLink: "/portfolio",
-};
-
 export default function HeroSection() {
-  const { data: heroData, isLoading } = usePublicLandingPageSection("hero");
+  const router = useRouter();
+  const [hero, setHero] = useState<HeroData | null>(null);
 
-  const hero: HeroData = { ...defaults, ...(heroData ? (heroData as unknown as HeroData) : {}) };
+  const navigateTo = useCallback((url: string) => {
+    router.push(url);
+  }, [router]);
 
-  if (isLoading) {
-    return <HeroSectionSkeleton />;
-  }
+  useEffect(() => {
+    fetch("/api/admin/landing-page/hero")
+      .then((res) => res.json())
+      .then((data) => setHero(data))
+      .catch(() => {});
+  }, []);
+
+  // Tidak menampilkan apapun jika belum ada data dari database
+  if (!hero) return null;
 
   return (
     <section className="relative w-full h-screen min-h-[650px] max-h-[900px] overflow-hidden">
@@ -123,20 +109,24 @@ export default function HeroSection() {
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row items-start gap-4">
-            <Link
-              href={hero.primaryButtonLink}
-              className="group inline-flex items-center gap-3 bg-[#ba8426] hover:bg-[#d4a03c] text-[#F5EFE6] text-[11px] font-bold tracking-[0.2em] uppercase py-4 px-10 rounded-md transition-all duration-300"
-            >
-              {hero.primaryButtonText}
-              <span className="group-hover:translate-x-1 transition-transform duration-300">→</span>
-            </Link>
+            {hero.primaryButtonLink && hero.primaryButtonText ? (
+              <button
+                onClick={() => navigateTo(hero.primaryButtonLink)}
+                className="group inline-flex items-center gap-3 bg-[#ba8426] hover:bg-[#d4a03c] text-[#F5EFE6] text-[11px] font-bold tracking-[0.2em] uppercase py-4 px-10 rounded-md transition-all duration-300"
+              >
+                {hero.primaryButtonText}
+                <span className="group-hover:translate-x-1 transition-transform duration-300">→</span>
+              </button>
+            ) : null}
 
-            <Link
-              href={hero.secondaryButtonLink}
-              className="inline-flex items-center gap-3 text-[11px] font-bold tracking-[0.2em] uppercase text-[#F5EFE6] hover:text-[#C9A74B] py-4 px-10 transition-colors border border-[#F5EFE6]/20 hover:border-[#C9A74B]/40"
-            >
-              {hero.secondaryButtonText}
-            </Link>
+            {hero.secondaryButtonLink && hero.secondaryButtonText ? (
+              <button
+                onClick={() => navigateTo(hero.secondaryButtonLink)}
+                className="inline-flex items-center gap-3 text-[11px] font-bold tracking-[0.2em] uppercase text-[#F5EFE6] hover:text-[#C9A74B] py-4 px-10 transition-colors border border-[#F5EFE6]/20 hover:border-[#C9A74B]/40"
+              >
+                {hero.secondaryButtonText}
+              </button>
+            ) : null}
           </div>
         </div>
       </div>

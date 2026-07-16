@@ -1,22 +1,53 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
-import Link from 'next/link';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+
+interface AboutData {
+  title: string;
+  titleColor: string;
+  titleFont: string;
+  description: string;
+  descriptionColor: string;
+  descriptionFont: string;
+  linkText: string;
+  linkUrl: string;
+  imageUrl: string;
+  rating: number;
+  reviewsLabel: string;
+  reviewsText: string;
+  reviewsLinkText: string;
+  reviewsLinkUrl: string;
+}
 
 export default function AboutUsSection() {
+  const router = useRouter();
+  const [data, setData] = useState<AboutData | null>(null);
   const [rating, setRating] = useState(0);
   const [visibleStars, setVisibleStars] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
   const [hasAnimated, setHasAnimated] = useState(false);
 
+  const navigateTo = useCallback((url: string) => {
+    router.push(url);
+  }, [router]);
+
   useEffect(() => {
+    fetch("/api/admin/landing-page/about")
+      .then((res) => res.json())
+      .then((json) => setData(json))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!data || hasAnimated) return;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !hasAnimated) {
+        if (entry.isIntersecting) {
           setHasAnimated(true);
 
-          // Animate rating counting from 0 to 5.0
-          const target = 5.0;
+          const target = data.rating;
           const duration = 1200;
           const steps = 50;
           const increment = target / steps;
@@ -32,7 +63,6 @@ export default function AboutUsSection() {
             }
           }, stepTime);
 
-          // Animate stars appearing one by one
           let star = 0;
           const starTimer = setInterval(() => {
             star++;
@@ -54,7 +84,9 @@ export default function AboutUsSection() {
     }
 
     return () => observer.disconnect();
-  }, [hasAnimated]);
+  }, [data, hasAnimated]);
+
+  if (!data) return null;
 
   return (
     <section ref={sectionRef} className="pt-16 md:pt-24 pb-8 md:pb-12 bg-[#f4efed]">
@@ -64,20 +96,28 @@ export default function AboutUsSection() {
         <div className="flex flex-col-reverse lg:flex-row items-center gap-12 lg:gap-16 mb-16">
           {/* Left: Content */}
           <div className="w-full lg:w-5/12 flex flex-col justify-center">
-            <h2 className="text-xl md:text-2xl font-serif font-bold text-[#ba8426] uppercase mb-6">
-              ABOUT US
+            <h2
+              className={`text-xl md:text-2xl font-bold uppercase mb-6 ${data.titleFont}`}
+              style={{ color: data.titleColor }}
+            >
+              {data.title}
             </h2>
-            <p className="text-[16px] md:text-[18px] text-foreground/80 leading-[1.8] mb-8 max-w-md">
-              Since 2018, Golden Yellow Tattoo has created original artwork with premium craftsmanship, strict hygiene, and a friendly experience trusted by clients from around the world.
+            <p
+              className={`text-[16px] md:text-[18px] leading-[1.8] mb-8 max-w-md ${data.descriptionFont}`}
+              style={{ color: data.descriptionColor }}
+            >
+              {data.description}
             </p>
             <div>
-              <Link
-                href="/about"
-                className="group inline-flex items-center gap-2 text-[14px] font-bold tracking-[0.1em] uppercase text-foreground hover:text-black transition-colors"
-              >
-                READ OUR STORY
-                <span className="text-lg leading-none group-hover:translate-x-1 transition-transform duration-300">→</span>
-              </Link>
+              {data.linkUrl ? (
+                <button
+                  onClick={() => navigateTo(data.linkUrl)}
+                  className="group inline-flex items-center gap-2 text-[14px] font-bold tracking-[0.1em] uppercase text-foreground hover:text-black transition-colors"
+                >
+                  {data.linkText}
+                  <span className="text-lg leading-none group-hover:translate-x-1 transition-transform duration-300">→</span>
+                </button>
+              ) : null}
             </div>
           </div>
 
@@ -86,7 +126,7 @@ export default function AboutUsSection() {
             <div className="relative overflow-hidden rounded-2xl shadow-xl aspect-[16/9]">
               <div
                 className="absolute inset-0 bg-cover bg-center hover:scale-105 transition-transform duration-700"
-                style={{ backgroundImage: `url(/about-us.webp)` }}
+                style={{ backgroundImage: `url(${data.imageUrl})` }}
               />
             </div>
           </div>
@@ -118,23 +158,25 @@ export default function AboutUsSection() {
               ))}
             </div>
             <span className="text-xl font-serif font-bold text-foreground uppercase tracking-widest">
-              GOOGLE REVIEWS
+              {data.reviewsLabel}
             </span>
           </div>
           
           <p className="text-[15px] md:text-base text-foreground/70 mb-6">
-            Trusted by thousands of happy clients from around the world.
+            {data.reviewsText}
           </p>
 
-          <a
-            href="https://g.page/goldenyellowtattoo/review"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2 text-[14px] font-bold tracking-[0.1em] uppercase text-foreground hover:text-black transition-colors"
-          >
-            VIEW ALL REVIEWS
-            <span className="text-lg leading-none group-hover:translate-x-1 transition-transform duration-300">→</span>
-          </a>
+          {data.reviewsLinkUrl ? (
+            <a
+              href={data.reviewsLinkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-2 text-[14px] font-bold tracking-[0.1em] uppercase text-foreground hover:text-black transition-colors"
+            >
+              {data.reviewsLinkText}
+              <span className="text-lg leading-none group-hover:translate-x-1 transition-transform duration-300">→</span>
+            </a>
+          ) : null}
         </div>
         
       </div>

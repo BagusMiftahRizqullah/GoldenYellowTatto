@@ -144,6 +144,45 @@ export function ConsultationBannerSkeleton() {
 }
 
 // ============================================================
+// STUDIO SKELETON
+// ============================================================
+
+export function StudioSectionSkeleton() {
+  return (
+    <section className="py-20 md:py-28 bg-[#f4efed]">
+      <div className="container mx-auto px-4 lg:px-12">
+        <div className="flex flex-col lg:flex-row items-start gap-12 lg:gap-20">
+          {/* Left */}
+          <div className="w-full lg:w-1/2">
+            <div className="flex items-center gap-3 mb-6">
+              <SkeletonBlock className="w-8 h-[1px]" />
+              <SkeletonBlock className="w-32 h-4" />
+            </div>
+            <SkeletonBlock className="w-3/4 h-10 md:h-14 mb-4" />
+            <SkeletonBlock className="w-2/3 h-10 md:h-14 mb-6" />
+            <SkeletonBlock className="w-full max-w-lg h-5 mb-2" />
+            <SkeletonBlock className="w-5/6 max-w-lg h-5 mb-2" />
+            <SkeletonBlock className="w-3/4 max-w-lg h-5" />
+          </div>
+
+          {/* Right: Stats */}
+          <div className="w-full lg:w-1/2">
+            <div className="grid grid-cols-3 gap-6 md:gap-10">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="text-center">
+                  <SkeletonBlock className="w-20 h-10 mx-auto mb-2" />
+                  <SkeletonBlock className="w-16 h-4 mx-auto" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ============================================================
 // PORTFOLIO SKELETON
 // ============================================================
 
@@ -1228,6 +1267,81 @@ export function BlogDetailSkeleton() {
           </div>
         </div>
       </section>
+    </main>
+  );
+}
+
+// ============================================================
+// BOOKING PAGE SKELETON — mengikuti struktur booking/page.tsx
+// ============================================================
+
+export function BookingPageSkeleton() {
+  return (
+    <main className="min-h-screen bg-[#f4efed]">
+      {/* Hero Header — dark section */}
+      <section className="relative bg-[#0f0b0a] text-center py-20 md:py-28 px-4 overflow-hidden">
+        {/* Decorative corner accents */}
+        <div className="absolute top-0 left-0 w-32 h-32 border-l border-t border-[#ba8426]/15 pointer-events-none" />
+        <div className="absolute bottom-0 right-0 w-32 h-32 border-r border-b border-[#ba8426]/15 pointer-events-none" />
+
+        {/* Gold glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-[#ba8426]/[0.03] rounded-full blur-3xl pointer-events-none" />
+
+        <div className="relative z-10">
+          {/* Label */}
+          <SkeletonBlock className="w-40 h-4 bg-[#2a1f1a] mx-auto mb-4" />
+          {/* Heading */}
+          <SkeletonBlock className="w-[300px] sm:w-[400px] md:w-[480px] h-14 md:h-20 mx-auto bg-[#2a1f1a]" />
+          {/* Divider */}
+          <div className="flex items-center justify-center gap-4 mt-6">
+            <SkeletonBlock className="w-10 h-px bg-[#2a1f1a]" />
+            <SkeletonBlock className="w-3 h-3 rounded-full bg-[#2a1f1a]" />
+            <SkeletonBlock className="w-10 h-px bg-[#2a1f1a]" />
+          </div>
+          {/* Description */}
+          <SkeletonBlock className="w-72 md:w-96 h-4 bg-[#2a1f1a] mx-auto mt-6" />
+        </div>
+
+        {/* Gradient transition */}
+        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-b from-transparent to-[#f4efed] pointer-events-none" />
+      </section>
+
+      {/* Main content area */}
+      <div className="max-w-4xl mx-auto px-4 py-10 sm:py-16">
+        {/* Stepper */}
+        <div className="flex items-center justify-center gap-0 mb-10">
+          {[...Array(4)].map((_, i) => (
+            <React.Fragment key={i}>
+              <div className="flex flex-col items-center gap-2">
+                <SkeletonBlock className="w-10 h-10 rounded-full" />
+                <SkeletonBlock className="w-14 h-2.5" />
+              </div>
+              {i < 3 && <SkeletonBlock className="w-12 sm:w-20 h-px mt-[-6px]" />}
+            </React.Fragment>
+          ))}
+        </div>
+
+        {/* Form Card */}
+        <div className="bg-white border border-[#ba8426]/10 shadow-[0_2px_20px_rgba(0,0,0,0.04)] p-6 sm:p-8">
+          {/* Calendar / Form placeholder */}
+          <div className="space-y-4">
+            <SkeletonBlock className="w-48 h-5" />
+            <div className="flex gap-3">
+              <SkeletonBlock className="w-full h-12" />
+              <SkeletonBlock className="w-full h-12" />
+            </div>
+            <SkeletonBlock className="w-full h-12" />
+            <SkeletonBlock className="w-full h-12" />
+            <SkeletonBlock className="w-full h-28" />
+          </div>
+        </div>
+
+        {/* Navigation Buttons */}
+        <div className="flex justify-between mt-6">
+          <SkeletonBlock className="w-24 h-12" />
+          <SkeletonBlock className="w-24 h-12" />
+        </div>
+      </div>
     </main>
   );
 }

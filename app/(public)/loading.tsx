@@ -2,7 +2,6 @@
 
 import React from "react";
 import {
-  HeroSectionSkeleton,
   AchievementsSectionSkeleton,
   StatsBannerSkeleton,
   ConsultationBannerSkeleton,
@@ -14,7 +13,6 @@ import {
 export default function HomeLoading() {
   return (
     <main className="min-h-screen bg-[#f4efed]">
-      <HeroSectionSkeleton />
       <AchievementsSectionSkeleton />
       <StatsBannerSkeleton />
       <ConsultationBannerSkeleton />

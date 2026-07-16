@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 interface PortfolioItem {
   id: string;
@@ -10,115 +10,46 @@ interface PortfolioItem {
   style: string;
 }
 
-const portfolioItems: PortfolioItem[] = [
-  {
-    id: '01',
-    image: '/1tatoexample.webp',
-    title: 'Japanese Dragon',
-    style: 'Irezumi',
-  },
-  {
-    id: '02',
-    image: '/2tatoexample.webp',
-    title: 'Sacred Geometry',
-    style: 'Geometric',
-  },
-  {
-    id: '03',
-    image: '/3tatoexample.webp',
-    title: 'Botanical Study',
-    style: 'Realism',
-  },
-  {
-    id: '04',
-    image: '/4tatoexample.webp',
-    title: 'Mandala Lotus',
-    style: 'Dotwork',
-  },
-  {
-    id: '05',
-    image: '/5tatoexample.webp',
-    title: 'Neo-Traditional Rose',
-    style: 'Neo-Traditional',
-  },
-  {
-    id: '06',
-    image: '/6tatoexample.webp',
-    title: 'Abstract Noir',
-    style: 'Blackwork',
-  },
-   {
-    id: '07',
-    image: '/6tatoexample.webp',
-    title: 'Abstract Noir',
-    style: 'Blackwork',
-  },
-   {
-    id: '08',
-    image: '/6tatoexample.webp',
-    title: 'Abstract Noir',
-    style: 'Blackwork',
-  },
-   {
-    id: '09',
-    image: '/6tatoexample.webp',
-    title: 'Abstract Noir',
-    style: 'Blackwork',
-  },
-   {
-    id: '10',
-    image: '/6tatoexample.webp',
-    title: 'Abstract Noir',
-    style: 'Blackwork',
-  },
-   {
-    id: '11',
-    image: '/1tatoexample.webp',
-    title: 'Japanese Dragon',
-    style: 'Irezumi',
-  },
-  {
-    id: '12',
-    image: '/2tatoexample.webp',
-    title: 'Sacred Geometry',
-    style: 'Geometric',
-  },
-  {
-    id: '13',
-    image: '/3tatoexample.webp',
-    title: 'Botanical Study',
-    style: 'Realism',
-  },
-  {
-    id: '14',
-    image: '/4tatoexample.webp',
-    title: 'Mandala Lotus',
-    style: 'Dotwork',
-  },
-  {
-    id: '15',
-    image: '/5tatoexample.webp',
-    title: 'Neo-Traditional Rose',
-    style: 'Neo-Traditional',
-  },
-  {
-    id: '16',
-    image: '/6tatoexample.webp',
-    title: 'Abstract Noir',
-    style: 'Blackwork',
-  },
-];
-
-const categories = ['ALL', 'REALISM', 'BLACK & GREY', 'JAPANESE', 'FINE LINE', 'MORE'];
+interface PortfolioSectionData {
+  sectionTitle: string;
+  sectionTitleColor: string;
+  sectionTitleFont: string;
+  linkText: string;
+  linkUrl: string;
+  items: PortfolioItem[];
+  categories: string[];
+}
 
 export default function PortfolioSection() {
+  const router = useRouter();
+  const [data, setData] = useState<PortfolioSectionData | null>(null);
+
+  const navigateTo = useCallback((url: string) => {
+    router.push(url);
+  }, [router]);
+
+  useEffect(() => {
+    fetch("/api/admin/landing-page/portfolio")
+      .then((res) => res.json())
+      .then((json) => setData(json))
+      .catch(() => {});
+  }, []);
+
+  if (!data?.items?.length) return null;
+
+  const portfolioItems = data.items;
+  const categories = data.categories;
+
   return (
     <section className="py-20 md:py-28 bg-[#f4efed] relative overflow-hidden">
       <div className="container mx-auto px-4 lg:px-12">
         {/* Section Header */}
         <div className="text-center mb-10">
-          <h2 className="text-2xl md:text-3xl font-serif font-bold text-[#ba8426] tracking-widest mb-8 uppercase">
-            OUR WORK
+          <h2
+            className={`text-2xl md:text-3xl font-bold tracking-widest mb-8 uppercase ${data.sectionTitleFont}`}
+            style={{ color: data.sectionTitleColor }}
+          >
+            {data.sectionTitle}
           </h2>
           
           {/* Categories */}
@@ -256,13 +187,15 @@ export default function PortfolioSection() {
 
         {/* View Full Portfolio Button */}
         <div className="text-center mt-12">
-          <Link
-            href="/portfolio"
-            className="inline-flex items-center justify-center gap-3 px-8 py-3.5 text-xs md:text-sm font-bold tracking-[0.1em] uppercase text-foreground bg-transparent border border-black/10 hover:border-black/30 rounded-full transition-colors group min-w-[240px]"
-          >
-            VIEW FULL PORTFOLIO
-            <span className="text-lg leading-none group-hover:translate-x-1 transition-transform duration-300">→</span>
-          </Link>
+          {data.linkUrl ? (
+            <button
+              onClick={() => navigateTo(data.linkUrl)}
+              className="inline-flex items-center justify-center gap-3 px-8 py-3.5 text-xs md:text-sm font-bold tracking-[0.1em] uppercase text-foreground bg-transparent border border-black/10 hover:border-black/30 rounded-full transition-colors group min-w-[240px]"
+            >
+              {data.linkText}
+              <span className="text-lg leading-none group-hover:translate-x-1 transition-transform duration-300">→</span>
+            </button>
+          ) : null}
         </div>
       </div>
     </section>

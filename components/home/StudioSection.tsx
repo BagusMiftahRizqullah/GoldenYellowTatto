@@ -1,12 +1,36 @@
-import React from 'react';
+'use client';
 
-const stats = [
-  { value: "12k+", label: "Happy Clients" },
-  { value: "500+", label: "Custom Designs" },
-  { value: "10+", label: "Years Experience" },
-];
+import React, { useEffect, useState } from 'react';
+
+interface Stat {
+  value: string;
+  label: string;
+}
+
+interface StudioData {
+  labelText: string;
+  labelTextColor: string;
+  heading: string;
+  headingColor: string;
+  headingFont: string;
+  description: string;
+  descriptionColor: string;
+  stats: Stat[];
+  accentColor: string;
+}
 
 export default function StudioSection() {
+  const [data, setData] = useState<StudioData | null>(null);
+
+  useEffect(() => {
+    fetch("/api/admin/landing-page/studio")
+      .then((res) => res.json())
+      .then((json) => setData(json))
+      .catch(() => {});
+  }, []);
+
+  if (!data?.heading) return null;
+
   return (
     <section className="py-20 md:py-28 bg-[#f4efed] relative overflow-hidden">
       {/* Background decorative */}
@@ -19,31 +43,39 @@ export default function StudioSection() {
             {/* Label */}
             <div className="flex items-center gap-3 mb-6">
               <div className="w-8 h-[1px] bg-[#C9A74B]/60" />
-              <p className="text-[10px] font-bold tracking-[0.25em] uppercase text-[#C9A74B]">
-                Craft & Philosophy
+              <p
+                className="text-[10px] font-bold tracking-[0.25em] uppercase"
+                style={{ color: data.labelTextColor }}
+              >
+                {data.labelText}
               </p>
             </div>
 
             {/* Heading */}
-            <h2 className="text-[2rem] md:text-[2.8rem] lg:text-[3.2rem] font-serif font-bold text-[#1a1512] leading-tight mb-6">
-              WHY GOLDEN <span className="italic font-normal">Yellow</span>
-            </h2>
+            <h2
+              className={`text-[2rem] md:text-[2.8rem] lg:text-[3.2rem] font-serif font-bold leading-tight mb-6 ${data.headingFont}`}
+              style={{ color: data.headingColor }}
+              dangerouslySetInnerHTML={{ __html: data.heading }}
+            />
 
             {/* Description */}
-            <p className="text-sm md:text-base text-[#6b6560] leading-relaxed max-w-lg">
-              We believe a tattoo is not just ink on skin — it's a story, a memory, 
-              a piece of art that lives with you forever. Our studio in Canggu, Bali 
-              combines world-class craftsmanship with a deeply personal approach to 
-              every design.
+            <p
+              className="text-sm md:text-base leading-relaxed max-w-lg"
+              style={{ color: data.descriptionColor }}
+            >
+              {data.description}
             </p>
           </div>
 
           {/* Right: Stats */}
           <div className="w-full lg:w-1/2">
             <div className="grid grid-cols-3 gap-6 md:gap-10">
-              {stats.map((stat, i) => (
+              {(data.stats || []).map((stat, i) => (
                 <div key={i} className="text-center group">
-                  <div className="text-[2.2rem] md:text-[2.8rem] font-serif font-bold text-[#C9A74B] mb-2 group-hover:scale-105 transition-transform duration-300">
+                  <div
+                    className="text-[2.2rem] md:text-[2.8rem] font-serif font-bold mb-2 group-hover:scale-105 transition-transform duration-300"
+                    style={{ color: data.accentColor }}
+                  >
                     {stat.value}
                   </div>
                   <p className="text-[10px] md:text-[11px] font-bold tracking-[0.15em] uppercase text-[#6b6560]">

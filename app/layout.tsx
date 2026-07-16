@@ -1,71 +1,89 @@
 import type { Metadata } from "next";
-import { Inter, Cormorant_Garamond } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
-import PublicShell from "@/components/PublicShell";
-import { prisma } from "@/lib/prisma";
-import { resolveImageUrl } from "@/lib/media-utils";
+import { SiteSettingsProvider } from "@/lib/settings-context";
+import { getSiteSettings, type SiteSettings } from "@/lib/queries";
 
-const inter = Inter({ subsets: ["latin"], variable: '--font-inter' });
-const cormorant = Cormorant_Garamond({
+// ─── Fonts ────────────────────────────────────────────
+const inter = Inter({
   subsets: ["latin"],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-cormorant'
+  variable: "--font-inter",
+  display: "swap",
 });
 
-async function getSiteSettings(): Promise<Record<string, string>> {
-  try {
-    const settings = await prisma.siteSetting.findMany();
-    const map: Record<string, string> = {};
-    for (const s of settings) {
-      map[s.key] = s.value;
-    }
-    return map;
-  } catch {
-    return {};
-  }
-}
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair",
+  display: "swap",
+});
 
+// ─── Dynamic Metadata ─────────────────────────────────
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings();
+  const settings: SiteSettings = await getSiteSettings();
 
-  const title = settings.site_title || "Golden Yellow Tattoo | Premium Studio in Canggu, Bali";
-  const description = settings.site_description || "Experience premium tattoo artistry at Golden Yellow Tattoo in Canggu, Bali. Specializing in fine line, realism, and custom designs since 2015.";
-  const keywords = settings.site_keywords || "";
-  const favicon = resolveImageUrl(settings.favicon, "/icon.webp");
-
-  const meta: Metadata = {
-    title,
-    description,
-    metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"),
-    alternates: {
-      canonical: '/',
+  return {
+    title: {
+      default: settings.site_title,
+      template: `%s | ${settings.site_title}`,
     },
+    description: settings.site_description,
+    keywords: settings.site_keywords || undefined,
+    metadataBase: new URL(
+      process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"
+    ),
     icons: {
-      icon: favicon,
-      apple: favicon,
+      icon: settings.favicon,
+    },
+    openGraph: {
+      title: settings.site_title,
+      description: settings.site_description,
+      type: "website",
+      locale: "en_US",
+      siteName: "Golden Yellow Tattoo",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: settings.site_title,
+      description: settings.site_description,
     },
   };
-
-  if (keywords) {
-    (meta as Record<string, unknown>).keywords = keywords;
-  }
-
-  return meta;
 }
 
-export default function RootLayout({
+// ─── Root Layout ──────────────────────────────────────
+/**
+ * Root Layout — HANYA berisi elemen global.
+ *
+ * ❌ JANGAN pasang Navbar, Footer, atau PublicShell di sini.
+ *    Itu tugas layout route group masing-masing:
+ *    - app/(public)/layout.tsx  → Navbar + Footer publik
+ *    - app/adminGoldenYellowTattoo/layout.tsx → Sidebar admin
+ *
+ * ✅ Site Settings difetch SEKALI dan di-inject via React Context
+ *    (SiteSettingsProvider). Dengan begitu komponen client seperti
+ *    Navbar bisa membaca settings tanpa client-side fetch.
+ *
+ * ✅ React cache() via deduplicate() di lib/queries.ts mencegah
+ *    double-fetch saat generateMetadata() juga panggil getSiteSettings().
+ */
+export default async function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
+  const settings: SiteSettings = await getSiteSettings();
+
   return (
-    <html lang="en" className="scroll-smooth">
-      <body suppressHydrationWarning className={`${inter.variable} ${cormorant.variable} font-sans bg-[#ede8e1] text-[#1A1A1A] antialiased`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${playfair.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="bg-[#12100E] text-[#F5EFE6] antialiased" suppressHydrationWarning>
         <Providers>
-          <PublicShell>
+          <SiteSettingsProvider settings={settings}>
             {children}
-          </PublicShell>
+          </SiteSettingsProvider>
         </Providers>
       </body>
     </html>
