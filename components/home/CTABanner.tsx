@@ -1,10 +1,15 @@
-import React from 'react';
+"use client";
+
+import React from "react";
+import { useUIStore } from "@/stores/uiStore";
 
 export default function CTABanner() {
+  const { openSocialMediaModal } = useUIStore();
+
   return (
     <section className="relative py-12 bg-[#2a2a2a] text-[#ede8e1] overflow-hidden">
       {/* Background Image with Overlay */}
-      <div 
+      <div
         role="img"
         aria-label="Black and grey back tattoo masterpiece"
         className="absolute inset-0 bg-cover bg-center mix-blend-luminosity opacity-40"
@@ -19,15 +24,24 @@ export default function CTABanner() {
         <p className="text-sm md:text-[24px] font-sans text-gray-400 mb-6 lowercase tracking-wide">
           Let's create something timeless together.
         </p>
-        <a
-          href="/booking"
-          className="inline-flex items-center gap-2 bg-[#ba8426] hover:bg-[#d4a03c] text-white text-[9px] font-bold uppercase tracking-[0.2em] py-3 px-8 transition-colors"
+        <button
+          onClick={openSocialMediaModal}
+          className="inline-flex items-center gap-2 bg-[#ba8426] hover:bg-[#d4a03c] text-white text-[9px] font-bold uppercase tracking-[0.2em] py-3 px-8 transition-colors cursor-pointer"
         >
           BOOK CONSULTATION
-          <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 12h14M12 5l7 7-7 7"/>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-3.5 h-3.5 md:hidden"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M5 12h14M12 5l7 7-7 7" />
           </svg>
-        </a>
+        </button>
       </div>
     </section>
   );

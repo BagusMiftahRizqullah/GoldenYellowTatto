@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
+import { useUIStore } from "@/stores/uiStore";
 
 interface HeroData {
   backgroundType: string;
@@ -48,6 +49,7 @@ const defaults: HeroData = {
 
 export default function HeroSection() {
   const { data: heroData, isLoading } = usePublicLandingPageSection("hero");
+  const { openSocialMediaModal } = useUIStore();
 
   const hero: HeroData = { ...defaults, ...(heroData ? (heroData as unknown as HeroData) : {}) };
 
@@ -136,13 +138,13 @@ export default function HeroSection() {
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row items-start gap-4">
-            <Link
-              href={hero.primaryButtonLink}
-              className="group inline-flex items-center gap-3 bg-[#ba8426] hover:bg-[#d4a03c] text-[#F5EFE6] text-[11px] font-bold tracking-[0.2em] uppercase py-4 px-10 rounded-md transition-all duration-300"
+            <button
+              onClick={openSocialMediaModal}
+              className="group inline-flex items-center gap-3 bg-[#ba8426] hover:bg-[#d4a03c] text-[#F5EFE6] text-[11px] font-bold tracking-[0.2em] uppercase py-4 px-10 rounded-md transition-all duration-300 cursor-pointer"
             >
               {hero.primaryButtonText}
               <span className="group-hover:translate-x-1 transition-transform duration-300">→</span>
-            </Link>
+            </button>
 
             <Link
               href={hero.secondaryButtonLink}
