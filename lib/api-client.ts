@@ -620,7 +620,15 @@ export async function fetchCalendarSlots(
 // ─── Booking Settings ────────────────────────────────
 
 export async function fetchBookingSettings(): Promise<Record<string, string>> {
-  return request("/api/admin/booking-settings");
+  const res = await request<{ settings: Record<string, string> }>("/api/settings");
+  const all = res.settings ?? {};
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(all)) {
+    if (key.startsWith("booking_")) {
+      result[key] = value;
+    }
+  }
+  return result;
 }
 
 export async function updateBookingSettingsApi(
