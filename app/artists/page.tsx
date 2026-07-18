@@ -322,7 +322,7 @@ function ArtistsGridSection({ data }: { data: ArtistsPageData }) {
                 <div className="relative flex-shrink-0 w-20 h-24 sm:w-32 sm:h-40 md:w-36 md:h-44 lg:w-40 lg:h-48 overflow-hidden rounded-sm">
                   {artist.photo ? (
                     <Image
-                      src={artist.photo}
+                      src={resolveImageUrl(artist.photo)}
                       alt={artist.name}
                       fill
                       className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"

@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Image from "next/image";
 import React from "react";
 import { resolveImageUrl } from "@/lib/media-utils";
+import SocialMediaModal from "@/components/ui/SocialMediaModal";
 import { useSettings } from "@/hooks/usePublicQueries";
 
 export default function PublicShell({ children }: { children: React.ReactNode }) {
@@ -31,6 +32,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
     <>
       <Navbar />
       <main className="min-h-screen">{children}</main>
+      <SocialMediaModal />
       <footer className="bg-[#0f0b0a] pt-16 pb-8 border-t border-white/20">
         <div className="container mx-auto px-4 lg:px-12">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8 mb-16">

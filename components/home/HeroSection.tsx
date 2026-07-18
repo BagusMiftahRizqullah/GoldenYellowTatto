@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { HeroSectionSkeleton } from "@/components/ui/SectionSkeleton";
 import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
+import { useUIStore } from "@/stores/uiStore";
 
 interface HeroData {
   backgroundType: string;
@@ -49,32 +49,47 @@ const defaults: HeroData = {
 
 export default function HeroSection() {
   const { data: heroData, isLoading } = usePublicLandingPageSection("hero");
+  const { openSocialMediaModal } = useUIStore();
 
   const hero: HeroData = { ...defaults, ...(heroData ? (heroData as unknown as HeroData) : {}) };
 
+  // State untuk melacak status video
+  const [videoReady, setVideoReady] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+
+  // Data sudah di-fetch di level page, tidak perlu skeleton lagi
   if (isLoading) {
-    return <HeroSectionSkeleton />;
+    return null;
   }
+
+  // Tentukan apakah kita menampilkan mode video (bukan image only)
+  const isVideoMode = hero.backgroundType === "video" && !videoError;
 
   return (
     <section className="relative w-full h-screen min-h-[650px] max-h-[900px] overflow-hidden">
-      {/* Background: Video or Image */}
-      {hero.backgroundType === "video" ? (
+      {/* Background: Fallback Image — selalu tampil sebagai layer dasar */}
+      <div
+        className="absolute inset-0 w-full h-full bg-cover bg-center transition-opacity duration-700"
+        style={{
+          backgroundImage: `url('${hero.backgroundImage}')`,
+          opacity: isVideoMode && videoReady ? 0 : 1,
+        }}
+      />
+
+      {/* Background: Video — tampil di atas image saat sudah siap */}
+      {isVideoMode && (
         <video
           autoPlay
           muted
           loop
           playsInline
-          poster={hero.backgroundImage}
-          className="absolute inset-0 w-full h-full object-cover"
+          onLoadedData={() => setVideoReady(true)}
+          onError={() => setVideoError(true)}
+          className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
+          style={{ opacity: videoReady ? 1 : 0 }}
         >
           <source src={hero.backgroundVideo} type="video/mp4" />
         </video>
-      ) : (
-        <div
-          className="absolute inset-0 w-full h-full bg-cover bg-center"
-          style={{ backgroundImage: `url('${hero.backgroundImage}')` }}
-        />
       )}
 
       {/* Dark Overlay with gradient */}
@@ -123,13 +138,13 @@ export default function HeroSection() {
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row items-start gap-4">
-            <Link
-              href={hero.primaryButtonLink}
-              className="group inline-flex items-center gap-3 bg-[#ba8426] hover:bg-[#d4a03c] text-[#F5EFE6] text-[11px] font-bold tracking-[0.2em] uppercase py-4 px-10 rounded-md transition-all duration-300"
+            <button
+              onClick={openSocialMediaModal}
+              className="group inline-flex items-center gap-3 bg-[#ba8426] hover:bg-[#d4a03c] text-[#F5EFE6] text-[11px] font-bold tracking-[0.2em] uppercase py-4 px-10 rounded-md transition-all duration-300 cursor-pointer"
             >
               {hero.primaryButtonText}
               <span className="group-hover:translate-x-1 transition-transform duration-300">→</span>
-            </Link>
+            </button>
 
             <Link
               href={hero.secondaryButtonLink}

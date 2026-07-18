@@ -54,6 +54,17 @@ interface AboutPageData {
   awardsDescriptionFont: string;
   stats: StatItem[];
   awards: AwardItem[];
+  // CTA
+  ctaTitle: string;
+  ctaTitleColor: string;
+  ctaTitleFont: string;
+  ctaDescription: string;
+  ctaDescriptionColor: string;
+  ctaDescriptionFont: string;
+  ctaButtonText: string;
+  ctaButtonLink: string;
+  ctaSecondaryButtonText: string;
+  ctaSecondaryButtonLink: string;
 }
 
 // ─── Default fallback data ────────────────────────────────────────────────────
@@ -127,6 +138,17 @@ const defaultData: AboutPageData = {
     { id: "11", title: "Best Biggest Black and Grey Bekasi Ink Fest", year: "2024", location: "Bekasi, Indonesia", category: "Black & Grey" },
     { id: "12", title: "Winner Top Point Realism Black and Grey 20th Anniversary", year: "2025", location: "Indonesia", category: "Realism" },
   ],
+  // CTA
+  ctaTitle: "Ready to Bring Your Vision to Life?",
+  ctaTitleColor: "#F5EFE6",
+  ctaTitleFont: "font-serif",
+  ctaDescription: "Whether you already have a design or are starting with just an idea, our artists are here to create a tattoo that's uniquely yours. Book a consultation and let's create something unforgettable.",
+  ctaDescriptionColor: "#A89F91",
+  ctaDescriptionFont: "font-sans",
+  ctaButtonText: "Book Your Session",
+  ctaButtonLink: "/booking",
+  ctaSecondaryButtonText: "View Our Portfolio",
+  ctaSecondaryButtonLink: "/portfolio",
 };
 
 // ─── Animation Variants ─────────────────────────────────────────────────────
@@ -643,7 +665,7 @@ function AwardsSection({ data }: { data: AboutPageData }) {
 
 // ─── CTA Section ──────────────────────────────────────────────────────────
 
-function CTASection() {
+function CTASection({ data }: { data: AboutPageData }) {
   return (
     <section className="py-20 md:py-32 bg-[#0f0b0a] relative overflow-hidden">
       <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-[#f4efed] to-transparent pointer-events-none" />
@@ -660,14 +682,18 @@ function CTASection() {
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
         >
-          <h2 className="text-[1.8rem] md:text-[2.6rem] lg:text-[3.2rem] font-serif font-bold text-[#F5EFE6] leading-tight max-w-3xl mx-auto">
-            Ready to Bring Your Vision to Life?
+          <h2
+            className="text-[1.8rem] md:text-[2.6rem] lg:text-[3.2rem] font-bold leading-tight max-w-3xl mx-auto"
+            style={{ color: data.ctaTitleColor, fontFamily: data.ctaTitleFont === "font-serif" ? "serif" : "sans-serif" }}
+          >
+            {data.ctaTitle}
           </h2>
 
-          <p className="text-sm md:text-base font-sans text-[#A89F91] mt-6 max-w-xl mx-auto leading-relaxed">
-            Whether you already have a design or are starting with just an idea,
-            our artists are here to create a tattoo that's uniquely yours. Book
-            a consultation and let's create something unforgettable.
+          <p
+            className="text-sm md:text-base mt-6 max-w-xl mx-auto leading-relaxed"
+            style={{ color: data.ctaDescriptionColor, fontFamily: data.ctaDescriptionFont === "font-serif" ? "serif" : "sans-serif" }}
+          >
+            {data.ctaDescription}
           </p>
 
           <div className="flex items-center justify-center gap-3 py-6">
@@ -678,20 +704,20 @@ function CTASection() {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
-              href="/booking"
+              href={data.ctaButtonLink}
               className="inline-flex items-center gap-3 bg-[#ba8426] hover:bg-[#D4AF37] text-white text-[11px] md:text-[12px] font-extrabold uppercase tracking-[0.2em] py-4 px-10 transition-colors font-sans"
             >
-              Book Your Session
+              {data.ctaButtonText}
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
             </Link>
 
             <Link
-              href="/portfolio"
+              href={data.ctaSecondaryButtonLink}
               className="inline-flex items-center gap-3 border border-[#ba8426]/40 hover:border-[#ba8426] text-[#ba8426] hover:text-[#D4AF37] text-[11px] md:text-[12px] font-extrabold uppercase tracking-[0.2em] py-4 px-10 transition-colors font-sans"
             >
-              View Our Portfolio
+              {data.ctaSecondaryButtonText}
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
@@ -720,7 +746,7 @@ export default function AboutPage() {
       <FrameImageSection frameImageUrl={data.frameImageUrl} />
       <StorySection data={data} />
       <AwardsSection data={data} />
-      <CTASection />
+      <CTASection data={data} />
     </main>
   );
 }

@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { LogIn, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
 import { loginApi } from "@/lib/api-client";
+import { useSettings } from "@/hooks/usePublicQueries";
+import { resolveImageUrl } from "@/lib/media-utils";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -13,6 +15,15 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+
+  const { data } = useSettings();
+  const defaultLogo = "/icon.webp";
+  const navbarLogo = useMemo(() => {
+    if (data && typeof data === "object" && "navbar_logo" in data && data.navbar_logo) {
+      return resolveImageUrl(data.navbar_logo as string);
+    }
+    return defaultLogo;
+  }, [data]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,7 +79,7 @@ export default function LoginPage() {
             <div className="relative inline-block">
               <div className="absolute -inset-8 bg-[#ba8426]/10 rounded-full blur-3xl" />
               <Image
-                src="/icon.webp"
+                src={navbarLogo}
                 alt="Golden Yellow Tattoo"
                 width={160}
                 height={50}
@@ -110,7 +121,7 @@ export default function LoginPage() {
           {/* Mobile logo (visible only on small screens) */}
           <div className="lg:hidden text-center mb-10">
             <Image
-              src="/icon.webp"
+              src={navbarLogo}
               alt="Golden Yellow Tattoo"
               width={56}
               height={56}

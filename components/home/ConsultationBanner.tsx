@@ -1,20 +1,95 @@
-import React from 'react';
+"use client";
+
+import React from "react";
+import { useUIStore } from "@/stores/uiStore";
+import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
+
+// Helper: ambil URL proxy dari path Minio (untuk public)
+function getPublicProxyUrl(p: string | undefined) {
+  if (!p || typeof p !== "string" || p.trim().length === 0) return undefined;
+  const path = p.replace(/^\/+/, "");
+  // Gunakan public media proxy, bukan admin
+  return `/api/media/proxy/${path}`;
+}
 
 export default function ConsultationBanner() {
+  const { openSocialMediaModal } = useUIStore();
+  const { data } = usePublicLandingPageSection("consultation");
+
+  const sectionData = (data as Record<string, string>) ?? {};
+
+  // ── Teks ──────────────────────────────────────────────
+  const leftTitle = sectionData?.leftTitle ?? "Ready to Wear\nYour Story?";
+  const leftSubtitle = sectionData?.leftSubtitle ?? "Let's create something timeless\ntogether.";
+  const centerText = sectionData?.centerText ?? "LET'S DO CONSULTATION";
+  const buttonText = sectionData?.buttonText ?? "BOOK NOW";
+
+  // ── Warna ─────────────────────────────────────────────
+  const leftTitleColor = sectionData?.leftTitleColor ?? "#ba8426";
+  const leftSubtitleColor = sectionData?.leftSubtitleColor ?? "#ffffff";
+  const centerTextColor = sectionData?.centerTextColor ?? "#ba8426";
+  const buttonBgColor = sectionData?.buttonBgColor ?? "#ba8426";
+  const buttonTextColor = sectionData?.buttonTextColor ?? "#ffffff";
+  const backgroundColor = sectionData?.backgroundColor ?? "#0f0b0a";
+
+  // ── Font ──────────────────────────────────────────────
+  const leftTitleFont = sectionData?.leftTitleFont ?? "font-serif";
+  const centerTextFont = sectionData?.centerTextFont ?? "font-serif";
+
+  // ── Background Image ──────────────────────────────────
+  const bgImagePath = sectionData?.bgImagePath ?? "";
+  const bgImageUrl = getPublicProxyUrl(bgImagePath);
+
   return (
-    <section className="py-8 md:py-10 lg:py-6 bg-[#0f0b0a]">
-      <div className="container mx-auto px-4 lg:px-12 flex flex-row justify-between items-center gap-1.5 md:gap-4 lg:gap-0">
+    <section
+      className="relative py-8 md:py-10 lg:py-6 overflow-hidden"
+      style={{ backgroundColor: backgroundColor }}
+    >
+      {/* Background Image Overlay */}
+      {bgImageUrl && (
+        <img
+          src={bgImageUrl}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover opacity-30"
+        />
+      )}
+
+      <div className="relative container mx-auto px-4 lg:px-12 flex flex-row justify-between items-center gap-1.5 md:gap-4 lg:gap-0">
+        {/* Left — Judul + Subtitle */}
         <div className="hidden lg:block lg:w-1/4">
-          <h3 className="text-[1.9rem] font-serif-bold text-[#ba8426] leading-tight mb-1">Ready to Wear<br/>Your Story?</h3>
-          <p className="text-[12px] font-sans text-white/60 lowercase tracking-wide">Let's create something timeless<br/>together.</p>
+          <h3
+            className={`text-[1.9rem] ${leftTitleFont} leading-tight mb-1 whitespace-pre-line`}
+            style={{ color: leftTitleColor }}
+          >
+            {leftTitle}
+          </h3>
+          <p
+            className="text-[12px] font-sans lowercase tracking-wide whitespace-pre-line"
+            style={{ color: leftSubtitleColor }}
+          >
+            {leftSubtitle}
+          </p>
         </div>
+
+        {/* Center — Teks Tengah */}
         <div className="text-left lg:text-center lg:w-2/4 shrink-0">
-          <h2 className="text-[0.85rem] md:text-[2rem] lg:text-[2.5rem] font-serif text-[#ba8426] tracking-wider uppercase whitespace-nowrap">LET'S DO CONSULTATION</h2>
+          <h2
+            className={`text-[0.85rem] md:text-[2rem] lg:text-[2.5rem] ${centerTextFont} tracking-wider uppercase whitespace-nowrap`}
+            style={{ color: centerTextColor }}
+          >
+            {centerText}
+          </h2>
         </div>
+
+        {/* Right — Tombol */}
         <div className="flex justify-end lg:justify-end lg:w-1/4 shrink-0">
-          <a href="/booking" className="bg-[#ba8426] hover:bg-[#a37320] text-white text-[8px] md:text-[10px] font-bold uppercase tracking-[0.15em] py-2 md:py-4 px-4 md:px-9 transition-colors inline-block whitespace-nowrap">
-            BOOK NOW
-          </a>
+          <button
+            onClick={openSocialMediaModal}
+            className="text-[8px] md:text-[10px] font-bold uppercase tracking-[0.15em] py-2 md:py-4 px-4 md:px-9 transition-colors inline-block whitespace-nowrap cursor-pointer hover:opacity-90"
+            style={{ backgroundColor: buttonBgColor, color: buttonTextColor }}
+          >
+            {buttonText}
+          </button>
         </div>
       </div>
     </section>

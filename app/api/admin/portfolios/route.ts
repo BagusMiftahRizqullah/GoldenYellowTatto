@@ -26,6 +26,7 @@ export async function GET(req: NextRequest) {
         where,
         include: {
           artist: { select: { id: true, name: true } },
+          portfolioCategory: { select: { id: true, name: true, slug: true } },
         },
         orderBy: { updatedAt: "desc" },
         skip: (page - 1) * limit,
@@ -53,9 +54,34 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { title, imageUrl, category, artistId } = await req.json();
-    if (!title || !imageUrl || !category) {
-      return NextResponse.json({ error: "Title, imageUrl, dan category wajib diisi" }, { status: 400 });
+    const { title, imageUrl, category, categoryId, artistId } = await req.json();
+
+    // Validasi: category (string, backward compat) atau categoryId (relasi baru)
+    let finalCategory = category || "";
+    let finalCategoryId = categoryId || null;
+
+    if (!title || !imageUrl || (!finalCategory && !finalCategoryId)) {
+      return NextResponse.json(
+        { error: "Title, imageUrl, dan category/kategori wajib diisi" },
+        { status: 400 }
+      );
+    }
+
+    // Jika categoryId diberikan, cari nama kategorinya untuk mengisi field `category` (backward compat)
+    if (finalCategoryId && !finalCategory) {
+      const cat = await prisma.portfolioCategory.findUnique({ where: { id: finalCategoryId } });
+      if (!cat) {
+        return NextResponse.json({ error: "Kategori tidak ditemukan" }, { status: 400 });
+      }
+      finalCategory = cat.name;
+    }
+
+    // Jika hanya `category` string yang diberikan (tanpa categoryId), coba cari ID-nya
+    if (!finalCategoryId && finalCategory) {
+      const cat = await prisma.portfolioCategory.findFirst({ where: { name: finalCategory } });
+      if (cat) {
+        finalCategoryId = cat.id;
+      }
     }
 
     // Jika artistId tidak dikirim, cari artist pertama
@@ -72,11 +98,13 @@ export async function POST(req: NextRequest) {
       data: {
         title,
         imageUrl,
-        category,
+        category: finalCategory,
+        categoryId: finalCategoryId,
         artistId: finalArtistId,
       },
       include: {
         artist: { select: { id: true, name: true } },
+        portfolioCategory: { select: { id: true, name: true, slug: true } },
       },
     });
 
@@ -95,7 +123,7 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { id, title, imageUrl, category, artistId } = await req.json();
+    const { id, title, imageUrl, category, categoryId, artistId } = await req.json();
     if (!id) {
       return NextResponse.json({ error: "ID portofolio wajib diisi" }, { status: 400 });
     }
@@ -106,11 +134,24 @@ export async function PUT(req: NextRequest) {
     if (category !== undefined) updateData.category = category;
     if (artistId !== undefined) updateData.artistId = artistId;
 
+    // Tangani categoryId: update relasi ke PortfolioCategory
+    if (categoryId !== undefined) {
+      updateData.categoryId = categoryId || null;
+      // Isi field `category` string untuk backward compat
+      if (categoryId) {
+        const cat = await prisma.portfolioCategory.findUnique({ where: { id: categoryId } });
+        if (cat) {
+          updateData.category = cat.name;
+        }
+      }
+    }
+
     const portfolio = await prisma.portfolioItem.update({
       where: { id },
       data: updateData,
       include: {
         artist: { select: { id: true, name: true } },
+        portfolioCategory: { select: { id: true, name: true, slug: true } },
       },
     });
 

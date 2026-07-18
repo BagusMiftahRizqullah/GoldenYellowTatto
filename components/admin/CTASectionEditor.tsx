@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { Save, RotateCcw, Loader2, ArrowLeft } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Save, RotateCcw, Loader2, Upload, X } from "lucide-react";
+import MediaLibrary from "@/components/admin/MediaLibrary";
 import ColorPicker from "@/components/admin/ColorPicker";
 import FontSelector from "@/components/admin/FontSelector";
+import { toProxyUrl } from "@/lib/media-utils";
 import {
   useLandingPageSection,
   useUpdateLandingPageSection,
@@ -19,19 +21,20 @@ interface CTAData {
   linkText: string;
   linkUrl: string;
   bgColor: string;
+  bgImagePath: string;
 }
 
 const defaults: CTAData = {
-  title: "READY TO START YOUR JOURNEY?",
-  titleColor: "#1a1a1a",
+  title: "READY TO GET INKED?",
+  titleColor: "#ede8e1",
   titleFont: "font-serif",
-  description:
-    "Book your consultation today and let us bring your vision to life.",
-  descriptionColor: "#1a1a1a",
+  description: "Let's create something timeless together.",
+  descriptionColor: "#9ca3af",
   descriptionFont: "font-sans",
-  linkText: "INQUIRE NOW",
+  linkText: "BOOK CONSULTATION",
   linkUrl: "/contact",
-  bgColor: "#f9f9f9",
+  bgColor: "#2a2a2a",
+  bgImagePath: "",
 };
 
 interface Props {
@@ -39,30 +42,59 @@ interface Props {
 }
 
 export default function CTASectionEditor({ onBack }: Props) {
-  const [message, setMessage] = useState("");
-
-  const { data: fetchedData, isLoading } = useLandingPageSection("cta");
+  const { data, isLoading } = useLandingPageSection("cta");
   const saveMutation = useUpdateLandingPageSection();
 
-  const resolvedData: CTAData = { ...defaults, ...(fetchedData as Partial<CTAData>) };
-  const [data, setData] = useState<CTAData>(resolvedData);
-
+  const [cta, setCta] = useState<CTAData>(defaults);
+  const [message, setMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+  const [mediaOpen, setMediaOpen] = useState(false);
   const [initialized, setInitialized] = useState(false);
-  if (!initialized && fetchedData) {
-    setInitialized(true);
-    setData({ ...defaults, ...(fetchedData as Partial<CTAData>) });
-  }
+
+  // ── Init dari data tersimpan ──────────────────────────
+  useEffect(() => {
+    if (data && !initialized) {
+      const d = data as Record<string, string>;
+      setCta({
+        title: d?.title ?? defaults.title,
+        titleColor: d?.titleColor ?? defaults.titleColor,
+        titleFont: d?.titleFont ?? defaults.titleFont,
+        description: d?.description ?? defaults.description,
+        descriptionColor: d?.descriptionColor ?? defaults.descriptionColor,
+        descriptionFont: d?.descriptionFont ?? defaults.descriptionFont,
+        linkText: d?.linkText ?? defaults.linkText,
+        linkUrl: d?.linkUrl ?? defaults.linkUrl,
+        bgColor: d?.bgColor ?? defaults.bgColor,
+        bgImagePath: d?.bgImagePath ?? "",
+      });
+      setInitialized(true);
+    }
+  }, [data, initialized]);
+
+  const updateCta = (field: keyof CTAData, value: string) => {
+    setCta((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleMediaSelect = (url: string) => {
+    updateCta("bgImagePath", url);
+  };
 
   const handleSave = async () => {
-    setMessage("");
+    setMessage(null);
     try {
-      await saveMutation.mutateAsync({ section: "cta", data: data as unknown as Record<string, unknown> });
-      setMessage("✅ CTA berhasil disimpan");
+      await saveMutation.mutateAsync({ section: "cta", data: cta as unknown as Record<string, unknown> });
+      setMessage({ type: "success", text: "CTA section berhasil disimpan!" });
     } catch {
-      setMessage("❌ Gagal menyimpan");
+      setMessage({ type: "error", text: "Gagal menyimpan data" });
     } finally {
-      setTimeout(() => setMessage(""), 3000);
+      setTimeout(() => setMessage(null), 3000);
     }
+  };
+
+  const handleReset = () => {
+    setCta(defaults);
   };
 
   if (isLoading) {
@@ -73,105 +105,222 @@ export default function CTASectionEditor({ onBack }: Props) {
     );
   }
 
+  const bgPreviewUrl = toProxyUrl(cta.bgImagePath);
+
   return (
     <div className="max-w-3xl mx-auto">
-      {onBack && (
-        <button
-          onClick={onBack}
-          className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50 hover:text-[#ba8426] mb-6 transition-colors"
+      {/* Message */}
+      {message && (
+        <div
+          className={`mb-6 px-4 py-3 rounded-lg text-sm font-medium ${
+            message.type === "success"
+              ? "bg-green-50 text-green-700 border border-green-200"
+              : "bg-red-50 text-red-700 border border-red-200"
+          }`}
         >
-          <ArrowLeft size={14} />
-          Kembali ke Menu Appearance
-        </button>
+          {message.text}
+        </div>
       )}
 
-      <div className="bg-white rounded-xl border border-[#ba8426]/10 p-6 space-y-6">
-        <h2 className="text-lg font-bold text-[#0f0b0a]">CTA Section</h2>
-
-        {/* Title */}
-        <div className="space-y-2">
-          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Judul</label>
-          <input
-            type="text"
-            value={data.title}
-            onChange={(e) => setData({ ...data, title: e.target.value })}
-            className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
-          />
-          <div className="flex gap-4">
-            <ColorPicker value={data.titleColor} onChange={(v) => setData({ ...data, titleColor: v })} label="Warna" />
-            <FontSelector value={data.titleFont} onChange={(v) => setData({ ...data, titleFont: v })} label="Font" />
-          </div>
+      {/* CTA Section Editor */}
+      <div className="bg-white rounded-xl border border-[#ba8426]/10 shadow-sm overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#ba8426]/10 bg-[#0f0b0a] flex items-center gap-2">
+          <span className="text-[11px] font-bold tracking-[0.15em] uppercase text-[#ba8426]">
+            CTA Section Settings
+          </span>
         </div>
 
-        {/* Description */}
-        <div className="space-y-2">
-          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Deskripsi</label>
-          <textarea
-            value={data.description}
-            onChange={(e) => setData({ ...data, description: e.target.value })}
-            rows={3}
-            className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426] resize-none"
-          />
-          <div className="flex gap-4">
-            <ColorPicker value={data.descriptionColor} onChange={(v) => setData({ ...data, descriptionColor: v })} label="Warna" />
-            <FontSelector value={data.descriptionFont} onChange={(v) => setData({ ...data, descriptionFont: v })} label="Font" />
+        <div className="p-6 space-y-6">
+          {/* Background Image */}
+          <div>
+            <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
+              Background Image
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={cta.bgImagePath}
+                onChange={(e) => updateCta("bgImagePath", e.target.value)}
+                placeholder="/about-us.webp"
+                className="flex-1 px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-sm text-[#0f0b0a] placeholder:text-[#0f0b0a]/30 focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all"
+              />
+              <button
+                type="button"
+                onClick={() => setMediaOpen(true)}
+                className="flex items-center gap-1.5 px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-[11px] font-bold text-[#0f0b0a]/60 hover:text-[#ba8426] hover:border-[#ba8426]/40 transition-all shrink-0"
+              >
+                <Upload size={14} />
+                Browse
+              </button>
+            </div>
+            {/* Preview Background Image */}
+            {bgPreviewUrl && (
+              <div className="mt-3 relative rounded-lg overflow-hidden border border-[#ba8426]/20">
+                <img
+                  src={bgPreviewUrl}
+                  alt="Preview background"
+                  className="w-full h-32 object-cover"
+                />
+                <button
+                  onClick={() => updateCta("bgImagePath", "")}
+                  className="absolute top-2 right-2 bg-black/60 hover:bg-black/80 text-white p-1.5 rounded-full transition-colors cursor-pointer"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            )}
+            {cta.bgImagePath && (
+              <div className="mt-1 text-[10px] text-[#0f0b0a]/40 truncate">
+                Path tersimpan: <span className="font-mono text-[#ba8426]/60">{cta.bgImagePath}</span>
+              </div>
+            )}
+            {!cta.bgImagePath && (
+              <p className="mt-2 text-[11px] text-[#0f0b0a]/40">
+                Gunakan gambar dari Media Library atau masukkan path manual. Jika kosong, akan menggunakan warna solid.
+              </p>
+            )}
           </div>
-        </div>
 
-        {/* Link */}
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Teks Tombol</label>
+          {/* Divider */}
+          <div className="border-t border-[#ba8426]/10" />
+
+          {/* Title */}
+          <div className="space-y-3">
+            <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60">
+              Judul
+            </label>
             <input
               type="text"
-              value={data.linkText}
-              onChange={(e) => setData({ ...data, linkText: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
+              value={cta.title}
+              onChange={(e) => updateCta("title", e.target.value)}
+              className="w-full px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-sm text-[#0f0b0a] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all"
             />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-lg border border-[#ba8426]/10 bg-[#f4efed]/30">
+              <ColorPicker label="Warna Judul" value={cta.titleColor} onChange={(v) => updateCta("titleColor", v)} />
+              <FontSelector label="Font Judul" value={cta.titleFont} onChange={(v) => updateCta("titleFont", v)} />
+            </div>
           </div>
-          <div className="space-y-2">
-            <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">URL Tombol</label>
-            <input
-              type="text"
-              value={data.linkUrl}
-              onChange={(e) => setData({ ...data, linkUrl: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
+
+          {/* Description */}
+          <div className="space-y-3">
+            <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60">
+              Deskripsi
+            </label>
+            <textarea
+              value={cta.description}
+              onChange={(e) => updateCta("description", e.target.value)}
+              rows={2}
+              className="w-full px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-sm text-[#0f0b0a] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all resize-none"
             />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-lg border border-[#ba8426]/10 bg-[#f4efed]/30">
+              <ColorPicker label="Warna Deskripsi" value={cta.descriptionColor} onChange={(v) => updateCta("descriptionColor", v)} />
+              <FontSelector label="Font Deskripsi" value={cta.descriptionFont} onChange={(v) => updateCta("descriptionFont", v)} />
+            </div>
           </div>
-        </div>
 
-        {/* Background */}
-        <div className="space-y-2">
-          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Background Color</label>
-          <ColorPicker value={data.bgColor} onChange={(v) => setData({ ...data, bgColor: v })} label="Warna" />
-        </div>
+          {/* Divider */}
+          <div className="border-t border-[#ba8426]/10" />
 
-        {/* Actions */}
-        <div className="flex items-center justify-between pt-4 border-t border-[#0f0b0a]/5">
-          <button
-            onClick={() => setData(defaults)}
-            className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/40 hover:text-[#ba8426] transition-colors"
+          {/* Link */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
+                Teks Tombol
+              </label>
+              <input
+                type="text"
+                value={cta.linkText}
+                onChange={(e) => updateCta("linkText", e.target.value)}
+                className="w-full px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-sm text-[#0f0b0a] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
+                URL Tombol
+              </label>
+              <input
+                type="text"
+                value={cta.linkUrl}
+                onChange={(e) => updateCta("linkUrl", e.target.value)}
+                className="w-full px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-sm text-[#0f0b0a] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all"
+              />
+            </div>
+          </div>
+
+          {/* Background Color */}
+          <div>
+            <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
+              Background Color
+            </label>
+            <ColorPicker label="" value={cta.bgColor} onChange={(v) => updateCta("bgColor", v)} />
+          </div>
+
+          {/* ── Preview ─────────────────────────────────────── */}
+          <div
+            className="rounded-xl p-5 space-y-2 relative overflow-hidden"
+            style={{ backgroundColor: cta.bgColor }}
           >
-            <RotateCcw size={14} />
-            Reset ke Default
-          </button>
-          <div className="flex items-center gap-4">
-            {message && <span className="text-xs text-[#0f0b0a]/60">{message}</span>}
+            {bgPreviewUrl && (
+              <img
+                src={bgPreviewUrl}
+                alt=""
+                className="absolute inset-0 w-full h-full object-cover opacity-30"
+              />
+            )}
+            <p className="relative text-[8px] font-bold uppercase tracking-[0.15em] text-white/50 mb-2">Preview</p>
+            <div className="relative container mx-auto px-4 lg:px-12 flex flex-col items-center text-center">
+              <p
+                className={`text-[1rem] md:text-[1.5rem] ${cta.titleFont} font-bold leading-tight tracking-wide`}
+                style={{ color: cta.titleColor }}
+              >
+                {cta.title || "READY TO GET INKED?"}
+              </p>
+              <p
+                className="text-[10px] lowercase tracking-wide mt-1"
+                style={{ color: cta.descriptionColor, fontFamily: cta.descriptionFont === "font-sans" ? "sans-serif" : "serif" }}
+              >
+                {cta.description || "Let's create something timeless together."}
+              </p>
+              <span className="text-[7px] font-bold uppercase tracking-[0.15em] py-1.5 px-4 mt-2 bg-[#ba8426] text-white inline-block">
+                {cta.linkText || "BOOK CONSULTATION"}
+              </span>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-3 pt-4 border-t border-[#ba8426]/10">
             <button
               onClick={handleSave}
               disabled={saveMutation.isPending}
-              className="flex items-center gap-2 bg-[#ba8426] hover:bg-[#d4a03c] text-white text-[11px] font-bold tracking-[0.1em] uppercase py-2.5 px-6 rounded-lg transition-all duration-300 disabled:opacity-50"
+              className="flex items-center gap-2 bg-[#ba8426] hover:bg-[#d4a03c] text-white text-[11px] font-bold tracking-[0.1em] uppercase px-6 py-2.5 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saveMutation.isPending ? (
                 <Loader2 size={14} className="animate-spin" />
               ) : (
                 <Save size={14} />
               )}
-              Simpan
+              {saveMutation.isPending ? "Menyimpan..." : "Simpan"}
+            </button>
+            <button
+              onClick={handleReset}
+              disabled={saveMutation.isPending}
+              className="flex items-center gap-2 border border-[#0f0b0a]/10 hover:border-[#ba8426]/40 text-[#0f0b0a]/60 hover:text-[#ba8426] text-[11px] font-bold tracking-[0.1em] uppercase px-6 py-2.5 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <RotateCcw size={14} />
+              Reset Default
             </button>
           </div>
         </div>
       </div>
+
+      {/* Media Library Modal */}
+      <MediaLibrary
+        open={mediaOpen}
+        onClose={() => setMediaOpen(false)}
+        onSelect={handleMediaSelect}
+        title="Pilih Background CTA"
+        prefix="landing/"
+      />
     </div>
   );
 }

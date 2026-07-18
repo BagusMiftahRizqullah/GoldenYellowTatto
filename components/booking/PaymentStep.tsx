@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useEffect, useMemo } from "react";
+import React, { useRef, useState, useMemo } from "react";
 import { usePublicBookingSettings } from "@/hooks/usePublicQueries";
 
 interface PaymentMethod {
@@ -30,14 +30,14 @@ export default function PaymentStep({
 
   const paymentMethods = useMemo<PaymentMethod[]>(() => {
     const raw = (bookingSettings as Record<string, unknown> | null)?.booking_payment_methods;
-    if (!raw) return defaultMethods;
+    if (!raw) return [];
     try {
       const methods = JSON.parse(raw as string);
       if (Array.isArray(methods) && methods.length > 0) return methods;
     } catch {
-      // fallback
+      // fallback ke array kosong
     }
-    return defaultMethods;
+    return [];
   }, [bookingSettings]);
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -118,10 +118,10 @@ export default function PaymentStep({
                 ))}
               </div>
             ) : (
-              <div className="bg-white p-2 sm:p-3 md:p-4 border border-[#ba8426]/10 rounded-sm">
-                <p className="font-semibold text-[11px] sm:text-sm md:text-base">Bank BCA</p>
-                <p className="text-sm sm:text-lg md:text-xl font-bold text-[#1a1512]">123 456 7890</p>
-                <p className="text-[10px] sm:text-xs md:text-sm text-[#1a1512]/50">a.n. Golden Yellow Tattoo</p>
+              <div className="bg-white p-3 md:p-4 border border-[#ba8426]/10 rounded-sm">
+                <p className="text-[11px] sm:text-sm text-[#1a1512]/50 italic">
+                  Belum ada metode pembayaran yang tersedia. Silakan hubungi studio untuk informasi lebih lanjut.
+                </p>
               </div>
             )}
 
@@ -192,18 +192,3 @@ export default function PaymentStep({
     </div>
   );
 }
-
-const defaultMethods: PaymentMethod[] = [
-  {
-    id: "default-1",
-    bank: "Bank BCA",
-    accountNumber: "123 456 7890",
-    accountName: "Golden Yellow Tattoo",
-  },
-  {
-    id: "default-2",
-    bank: "Wise (IDR)",
-    accountNumber: "goldenyellowtattoo@gmail.com",
-    accountName: "Golden Yellow Tattoo",
-  },
-];

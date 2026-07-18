@@ -78,11 +78,19 @@ export default function ArtistsPage() {
       return;
     }
 
-    const payload: Partial<Artist> = {
+    const socialLinks: Record<string, string> = {};
+    if (form.instagram.trim()) socialLinks.instagram = form.instagram.trim();
+    if (form.tiktok.trim()) socialLinks.tiktok = form.tiktok.trim();
+    if (form.website.trim()) socialLinks.website = form.website.trim();
+
+    const payload: Record<string, unknown> = {
       name: form.name.trim(),
+      email: form.email.trim(),
       bio: form.bio.trim() || undefined,
       specialty: form.specialty.trim() || undefined,
       image: form.image.trim() || undefined,
+      googleCalendarId: form.googleCalendarId.trim() || undefined,
+      socialLinks: Object.keys(socialLinks).length > 0 ? socialLinks : undefined,
     };
 
     try {

@@ -91,7 +91,8 @@ export interface PortfolioItem {
   artistId?: string;
   artist?: Artist;
   categoryId?: string;
-  category?: { id: string; name: string; slug: string };
+  category?: string;
+  portfolioCategory?: { id: string; name: string; slug: string };
   published: boolean;
   createdAt: string;
   updatedAt: string;
@@ -375,6 +376,24 @@ export async function fetchBlog(slug: string): Promise<Blog> {
   return request(`/api/admin/blogs/${slug}`);
 }
 
+/** Public: ambil satu blog yang published=true berdasarkan slug */
+export async function fetchPublicBlog(slug: string): Promise<Blog> {
+  return request(`/api/blogs/${slug}`);
+}
+
+/** Public: ambil daftar blog yang published=true */
+export async function fetchPublicBlogs(params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+}): Promise<{ blogs: Blog[]; total: number; page: number; totalPages: number }> {
+  const sp = new URLSearchParams();
+  if (params.page) sp.set("page", String(params.page));
+  if (params.limit) sp.set("limit", String(params.limit));
+  if (params.search) sp.set("search", params.search);
+  return request(`/api/blogs?${sp.toString()}`);
+}
+
 export async function createBlogApi(data: Partial<Blog>): Promise<Blog> {
   return request("/api/admin/blogs", {
     method: "POST",
@@ -442,6 +461,7 @@ export async function fetchPortfolios(params: {
   limit?: number;
   search?: string;
   category?: string;
+  categoryId?: string;
   artistId?: string;
 }): Promise<{ portfolios: PortfolioItem[]; total: number; page: number; totalPages: number }> {
   const sp = new URLSearchParams();
@@ -449,6 +469,7 @@ export async function fetchPortfolios(params: {
   if (params.limit) sp.set("limit", String(params.limit));
   if (params.search) sp.set("search", params.search);
   if (params.category) sp.set("category", params.category);
+  if (params.categoryId) sp.set("categoryId", params.categoryId);
   if (params.artistId) sp.set("artistId", params.artistId);
   return request(`/api/admin/portfolios?${sp.toString()}`);
 }
@@ -524,7 +545,10 @@ export async function deletePortfolioCategoryApi(id: string): Promise<void> {
 export async function fetchLandingPageSection(
   section: string
 ): Promise<LandingPageSection> {
-  return request(`/api/admin/landing-page/${section}`);
+  const res = await request<{ success: boolean; data: LandingPageSection }>(
+    `/api/landing-page/${section}`
+  );
+  return res.data ?? {};
 }
 
 export async function updateLandingPageSection(
@@ -620,7 +644,15 @@ export async function fetchCalendarSlots(
 // ─── Booking Settings ────────────────────────────────
 
 export async function fetchBookingSettings(): Promise<Record<string, string>> {
-  return request("/api/admin/booking-settings");
+  const res = await request<{ settings: Record<string, string> }>("/api/settings");
+  const all = res.settings ?? {};
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(all)) {
+    if (key.startsWith("booking_")) {
+      result[key] = value;
+    }
+  }
+  return result;
 }
 
 export async function updateBookingSettingsApi(

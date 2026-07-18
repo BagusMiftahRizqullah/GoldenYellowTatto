@@ -15,10 +15,14 @@ import PortfolioPageEditor from "@/components/admin/PortfolioPageEditor";
 import ContactSectionEditor from "@/components/admin/ContactSectionEditor";
 import ContactPageEditor from "@/components/admin/ContactPageEditor";
 import BlogSectionEditor from "@/components/admin/BlogSectionEditor";
+import StatsBannerSectionEditor from "@/components/admin/StatsBannerSectionEditor";
+import ConsultationSectionEditor from "@/components/admin/ConsultationSectionEditor";
+import PortfolioSectionEditor from "@/components/admin/PortfolioSectionEditor";
+import FAQSectionEditor from "@/components/admin/FAQSectionEditor";
 
 // ── Types ──────────────────────────────────────────────
 type PageKey = "landing" | "about" | "process" | "studio" | "artists" | "portfolio" | "contact" | "blog" | "booking";
-type SectionKey = "hero" | "about" | "about_page" | "achievements" | "process" | "studio" | "studio_page" | "cta" | "artists" | "portfolio" | "portfolio_page" | "contact" | "contact_page" | "blog";
+type SectionKey = "hero" | "about" | "about_page" | "achievements" | "stats" | "process" | "studio" | "studio_page" | "cta" | "artists" | "portfolio" | "portfolio_page" | "contact" | "contact_page" | "blog" | "consultation" | "landing_portfolio" | "faq";
 
 interface SectionDef {
   key: SectionKey;
@@ -50,6 +54,10 @@ const sectionEditors: Record<SectionKey, React.ComponentType> = {
   contact: ContactSectionEditor,
   contact_page: ContactPageEditor,
   blog: BlogSectionEditor,
+  stats: StatsBannerSectionEditor,
+  consultation: ConsultationSectionEditor,
+  landing_portfolio: PortfolioSectionEditor,
+  faq: FAQSectionEditor,
 };
 
 const sectionLabels: Record<SectionKey, { label: string; description: string }> = {
@@ -67,6 +75,10 @@ const sectionLabels: Record<SectionKey, { label: string; description: string }> 
   contact: { label: "Contact Page", description: "Atur konten halaman Contact" },
   contact_page: { label: "Contact Page Editor", description: "Edit halaman /contact — Hero, Info Cards, Form, Location, FAQ & CTA" },
   blog: { label: "Blog Page", description: "Atur konten halaman Blog" },
+  stats: { label: "Stats Banner", description: "Atur judul, deskripsi, dan item statistik" },
+  consultation: { label: "Consultation Banner", description: "Atur teks kiri, teks tengah, dan tombol konsultasi" },
+  landing_portfolio: { label: "Portfolio Section (Landing)", description: "Atur item portofolio yang tampil di landing page" },
+  faq: { label: "FAQ Section", description: "Atur judul, deskripsi, dan daftar pertanyaan-jawaban FAQ" },
 };
 
 const pages: PageDef[] = [
@@ -75,7 +87,7 @@ const pages: PageDef[] = [
     label: "Landing Page",
     path: "/",
     description: "Halaman utama website",
-    sections: ["hero", "about", "achievements", "studio", "cta"],
+      sections: ["hero", "about", "achievements", "stats", "consultation", "studio", "cta", "landing_portfolio", "faq"],
   },
   {
     key: "about",

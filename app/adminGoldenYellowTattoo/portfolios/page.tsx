@@ -318,11 +318,11 @@ export default function PortfoliosPage() {
                     <td className="px-4 py-3 text-[12px] font-semibold text-[#1A1A1A] max-w-[200px] truncate">
                       {item.title}
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-block px-2.5 py-1 text-[10px] font-extrabold rounded-full bg-[#D4AF37]/10 text-[#D4AF37]">
-                        {item.category?.name || "—"}
-                      </span>
-                    </td>
+                     <td className="px-4 py-3">
+                       <span className="inline-block px-2.5 py-1 text-[10px] font-extrabold rounded-full bg-[#D4AF37]/10 text-[#D4AF37]">
+                         {item.portfolioCategory?.name || "—"}
+                       </span>
+                     </td>
                     <td className="px-4 py-3 text-[11px] text-[#1A1A1A]/60">
                       {item.artist?.name || "—"}
                     </td>
@@ -439,10 +439,10 @@ export default function PortfoliosPage() {
                         </button>
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                      <span className="inline-block px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-[#D4AF37]/10 text-[#D4AF37]">
-                        {item.category?.name || "—"}
-                      </span>
+                     <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                       <span className="inline-block px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-[#D4AF37]/10 text-[#D4AF37]">
+                         {item.portfolioCategory?.name || "—"}
+                       </span>
                       {item.artist?.name && (
                         <span className="text-[10px] text-[#1A1A1A]/50">
                           {item.artist.name}
@@ -502,7 +502,7 @@ export default function PortfoliosPage() {
       {showModal && (
         <AdminPortal>
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4"
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4"
             onClick={() => setShowModal(false)}
           >
             <div
@@ -662,7 +662,7 @@ export default function PortfoliosPage() {
       {deleteConfirmOpen && deleteTarget && (
         <AdminPortal>
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[90] p-4"
             onClick={() => {
               setDeleteConfirmOpen(false);
               setDeleteTarget(null);
@@ -727,17 +727,21 @@ export default function PortfoliosPage() {
       </AdminPortal>
     )}
 
-      {/* Media Library */}
-      <MediaLibrary
-        open={showMediaLibrary}
-        onClose={() => setShowMediaLibrary(false)}
-        onSelect={(url: string) => {
-          setFormImage(url);
-          setShowMediaLibrary(false);
-        }}
-        title="Pilih Gambar Portfolio"
-        prefix="portfolio/"
-      />
+      {/* Media Library — dibungkus AdminPortal agar tampil di atas modal Tambah Portfolio */}
+      {showMediaLibrary && (
+        <AdminPortal>
+          <MediaLibrary
+            open={showMediaLibrary}
+            onClose={() => setShowMediaLibrary(false)}
+            onSelect={(url: string) => {
+              setFormImage(url);
+              setShowMediaLibrary(false);
+            }}
+            title="Pilih Gambar Portfolio"
+            prefix="portfolio/"
+          />
+        </AdminPortal>
+      )}
     </div>
   );
 }

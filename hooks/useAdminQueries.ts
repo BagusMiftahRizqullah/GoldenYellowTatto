@@ -512,7 +512,10 @@ export function useDeleteMedia() {
   return useMutation({
     mutationFn: (objectName: string) => deleteMediaApi(objectName),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.media("") });
+      qc.invalidateQueries({
+        queryKey: ["admin", "media"],
+        exact: false,
+      });
     },
   });
 }
@@ -522,7 +525,10 @@ export function useUploadMedia() {
   return useMutation({
     mutationFn: (formData: FormData) => uploadMediaApi(formData),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.media("") });
+      qc.invalidateQueries({
+        queryKey: ["admin", "media"],
+        exact: false,
+      });
     },
   });
 }
