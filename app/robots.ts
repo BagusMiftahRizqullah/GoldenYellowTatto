@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://goldenyellowtattoo.com";
+  process.env.NEXT_PUBLIC_BASE_URL || "https://www.goldenyellowtattoo.com";
 
 export default function robots(): MetadataRoute.Robots {
   return {

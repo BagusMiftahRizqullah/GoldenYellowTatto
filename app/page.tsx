@@ -141,9 +141,6 @@ export default function Home() {
         <AboutUsSection />
       </FadeInSection>
 
-      {/* 8. GOOGLE REVIEWS */}
-      {/* Placeholder — komponen review akan ditambahkan */}
-
       {/* 9. FAQ */}
       <FadeInSection delay={0.15} yOffset={40}>
         <FAQSection />
