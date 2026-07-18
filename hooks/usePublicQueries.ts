@@ -120,6 +120,36 @@ export function usePublicBookingSettings() {
   });
 }
 
+// ─── Google Reviews ──────────────────────────────────
+
+export interface GoogleReviewsData {
+  rating: number;
+  totalReviews: number;
+  reviewsUrl: string;
+  recentReviews: {
+    author: string;
+    rating: number;
+    text: string;
+    timeDescription: string;
+    timestamp: number;
+  }[];
+}
+
+export function useGoogleReviews() {
+  return useQuery({
+    queryKey: [...publicKeys.all, "googleReviews"] as const,
+    queryFn: async (): Promise<GoogleReviewsData | null> => {
+      const res = await fetch("/api/google-reviews");
+      const json = await res.json();
+      if (!json.success) return null;
+      return json.data;
+    },
+    staleTime: 60 * 60 * 1000, // 1 jam
+    gcTime: 2 * 60 * 60 * 1000, // 2 jam
+    retry: 1,
+  });
+}
+
 // ─── Blog (Public) ───────────────────────────────────
 
 export function usePublicBlogs(params: {

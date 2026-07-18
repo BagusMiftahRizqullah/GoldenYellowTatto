@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
-import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
+import { usePublicLandingPageSection, useGoogleReviews } from '@/hooks/usePublicQueries';
 
 interface AboutData {
   title: string;
@@ -41,11 +41,16 @@ const defaults: AboutData = {
 
 export default function AboutUsSection() {
   const { data: fetchedData, isLoading } = usePublicLandingPageSection('about');
+  const { data: googleReviews } = useGoogleReviews();
 
   const about: AboutData = {
     ...defaults,
     ...(fetchedData ? (fetchedData as unknown as AboutData) : {}),
   };
+
+  // Gunakan rating dari Google Places API jika tersedia, fallback ke data dari database
+  const displayRating = googleReviews?.rating ?? about.rating;
+  const totalReviews = googleReviews?.totalReviews;
 
   const [animatedRating, setAnimatedRating] = useState(0);
   const [visibleStars, setVisibleStars] = useState(0);
@@ -59,7 +64,7 @@ export default function AboutUsSection() {
           setHasAnimated(true);
 
           // Animate rating counting from 0 to target rating
-          const target = about.rating;
+          const target = displayRating;
           const duration = 1200;
           const steps = 50;
           const increment = target / steps;
@@ -97,7 +102,7 @@ export default function AboutUsSection() {
     }
 
     return () => observer.disconnect();
-  }, [hasAnimated, about.rating]);
+  }, [hasAnimated, displayRating]);
 
   if (isLoading) {
     return null;
@@ -176,12 +181,20 @@ export default function AboutUsSection() {
             </span>
           </div>
           
-          <p className="text-[15px] md:text-base text-foreground/70 mb-6">
+          <p className="text-[15px] md:text-base text-foreground/70 mb-2">
             {about.reviewsText}
           </p>
 
+          {totalReviews !== undefined && (
+            <p className="text-sm text-foreground/50 mb-4">
+              Berdasarkan {totalReviews.toLocaleString('id-ID')} ulasan Google
+            </p>
+          )}
+
+          {totalReviews === undefined && <div className="mb-6" />}
+
           <a
-            href={about.reviewsLinkUrl}
+            href={googleReviews?.reviewsUrl || about.reviewsLinkUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="group inline-flex items-center gap-2 text-[14px] font-bold tracking-[0.1em] uppercase text-foreground hover:text-black transition-colors"
