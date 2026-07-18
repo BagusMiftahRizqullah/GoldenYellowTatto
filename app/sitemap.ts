@@ -1,8 +1,11 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 
+// Gunakan SITE_URL (tanpa NEXT_PUBLIC_) agar di-read di runtime, bukan build time
 const SITE_URL =
-  process.env.NEXT_PUBLIC_BASE_URL || "https://www.goldenyellowtattoo.com";
+  process.env.SITE_URL ||
+  process.env.NEXT_PUBLIC_BASE_URL ||
+  "https://www.goldenyellowtattoo.com";
 
 // Static halaman yang selalu ada
 const staticPages: MetadataRoute.Sitemap = [
@@ -64,8 +67,6 @@ const staticPages: MetadataRoute.Sitemap = [
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let blogUrls: MetadataRoute.Sitemap = [];
-  let artistUrls: MetadataRoute.Sitemap = [];
-  let portfolioUrls: MetadataRoute.Sitemap = [];
 
   try {
     const blogs = await prisma.blog.findMany({
@@ -84,35 +85,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.warn("Gagal fetch blogs untuk sitemap, lewati.");
   }
 
-  try {
-    const artists = await prisma.artist.findMany({
-      select: { id: true, updatedAt: true },
-      orderBy: { updatedAt: "desc" },
-    });
-    artistUrls = artists.map((artist) => ({
-      url: `${SITE_URL}/artists/${artist.id}`,
-      lastModified: artist.updatedAt,
-      changeFrequency: "monthly" as const,
-      priority: 0.5,
-    }));
-  } catch {
-    console.warn("Gagal fetch artists untuk sitemap, lewati.");
-  }
+  // Artist & portfolio individual pages tidak ada (hanya halaman list),
+  // jadi tidak perlu dimasukkan ke sitemap.
 
-  try {
-    const portfolios = await prisma.portfolioItem.findMany({
-      select: { id: true, updatedAt: true },
-      orderBy: { updatedAt: "desc" },
-    });
-    portfolioUrls = portfolios.map((item) => ({
-      url: `${SITE_URL}/portfolio/${item.id}`,
-      lastModified: item.updatedAt,
-      changeFrequency: "monthly" as const,
-      priority: 0.5,
-    }));
-  } catch {
-    console.warn("Gagal fetch portfolios untuk sitemap, lewati.");
-  }
-
-  return [...staticPages, ...blogUrls, ...artistUrls, ...portfolioUrls];
+  return [...staticPages, ...blogUrls];
 }

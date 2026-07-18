@@ -51,6 +51,8 @@ ARG MINIO_BUCKET
 ENV MINIO_BUCKET=${MINIO_BUCKET}
 ARG NEXT_PUBLIC_BASE_URL
 ENV NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL}
+ARG SITE_URL
+ENV SITE_URL=${SITE_URL}
 
 RUN --mount=type=cache,target=/root/.npm \
     npm config set fetch-retries 5 --global && \
