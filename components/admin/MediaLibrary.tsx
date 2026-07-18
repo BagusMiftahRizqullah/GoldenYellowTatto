@@ -124,7 +124,7 @@ export default function MediaLibrary({
 
   return (
     <div
-      className="fixed inset-0 bg-[#1A1A1A]/50 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+      className="fixed inset-0 bg-[#1A1A1A]/50 backdrop-blur-sm flex items-center justify-center z-[200] p-4"
       onClick={onClose}
     >
       <div

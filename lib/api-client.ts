@@ -91,7 +91,8 @@ export interface PortfolioItem {
   artistId?: string;
   artist?: Artist;
   categoryId?: string;
-  category?: { id: string; name: string; slug: string };
+  category?: string;
+  portfolioCategory?: { id: string; name: string; slug: string };
   published: boolean;
   createdAt: string;
   updatedAt: string;
