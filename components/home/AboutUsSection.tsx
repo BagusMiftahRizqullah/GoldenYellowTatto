@@ -2,9 +2,52 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
+import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
+
+interface AboutData {
+  title: string;
+  titleColor: string;
+  titleFont: string;
+  description: string;
+  descriptionColor: string;
+  descriptionFont: string;
+  linkText: string;
+  linkUrl: string;
+  imageUrl: string;
+  rating: number;
+  reviewsLabel: string;
+  reviewsText: string;
+  reviewsLinkText: string;
+  reviewsLinkUrl: string;
+}
+
+const defaults: AboutData = {
+  title: 'ABOUT US',
+  titleColor: '#ba8426',
+  titleFont: 'font-serif',
+  description:
+    'Since 2018, Golden Yellow Tattoo has created original artwork with premium craftsmanship, strict hygiene, and a friendly experience trusted by clients from around the world.',
+  descriptionColor: '#1a1a1a',
+  descriptionFont: 'font-sans',
+  linkText: 'READ OUR STORY',
+  linkUrl: '/about',
+  imageUrl: '/about-us.webp',
+  rating: 5.0,
+  reviewsLabel: 'GOOGLE REVIEWS',
+  reviewsText: 'Trusted by thousands of happy clients from around the world.',
+  reviewsLinkText: 'VIEW ALL REVIEWS',
+  reviewsLinkUrl: 'https://g.page/goldenyellowtattoo/review',
+};
 
 export default function AboutUsSection() {
-  const [rating, setRating] = useState(0);
+  const { data: fetchedData, isLoading } = usePublicLandingPageSection('about');
+
+  const about: AboutData = {
+    ...defaults,
+    ...(fetchedData ? (fetchedData as unknown as AboutData) : {}),
+  };
+
+  const [animatedRating, setAnimatedRating] = useState(0);
   const [visibleStars, setVisibleStars] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
   const [hasAnimated, setHasAnimated] = useState(false);
@@ -15,8 +58,8 @@ export default function AboutUsSection() {
         if (entry.isIntersecting && !hasAnimated) {
           setHasAnimated(true);
 
-          // Animate rating counting from 0 to 5.0
-          const target = 5.0;
+          // Animate rating counting from 0 to target rating
+          const target = about.rating;
           const duration = 1200;
           const steps = 50;
           const increment = target / steps;
@@ -25,10 +68,10 @@ export default function AboutUsSection() {
           const timer = setInterval(() => {
             current += increment;
             if (current >= target) {
-              setRating(target);
+              setAnimatedRating(target);
               clearInterval(timer);
             } else {
-              setRating(Math.round(current * 10) / 10);
+              setAnimatedRating(Math.round(current * 10) / 10);
             }
           }, stepTime);
 
@@ -54,7 +97,11 @@ export default function AboutUsSection() {
     }
 
     return () => observer.disconnect();
-  }, [hasAnimated]);
+  }, [hasAnimated, about.rating]);
+
+  if (isLoading) {
+    return null;
+  }
 
   return (
     <section ref={sectionRef} className="pt-16 md:pt-24 pb-8 md:pb-12 bg-[#f4efed]">
@@ -64,18 +111,24 @@ export default function AboutUsSection() {
         <div className="flex flex-col-reverse lg:flex-row items-center gap-12 lg:gap-16 mb-16">
           {/* Left: Content */}
           <div className="w-full lg:w-5/12 flex flex-col justify-center">
-            <h2 className="text-xl md:text-2xl font-serif font-bold text-[#ba8426] uppercase mb-6">
-              ABOUT US
+            <h2
+              className={`text-xl md:text-2xl font-bold uppercase mb-6 ${about.titleFont}`}
+              style={{ color: about.titleColor }}
+            >
+              {about.title}
             </h2>
-            <p className="text-[16px] md:text-[18px] text-foreground/80 leading-[1.8] mb-8 max-w-md">
-              Since 2018, Golden Yellow Tattoo has created original artwork with premium craftsmanship, strict hygiene, and a friendly experience trusted by clients from around the world.
+            <p
+              className={`text-[16px] md:text-[18px] leading-[1.8] mb-8 max-w-md ${about.descriptionFont}`}
+              style={{ color: about.descriptionColor }}
+            >
+              {about.description}
             </p>
             <div>
               <Link
-                href="/about"
+                href={about.linkUrl}
                 className="group inline-flex items-center gap-2 text-[14px] font-bold tracking-[0.1em] uppercase text-foreground hover:text-black transition-colors"
               >
-                READ OUR STORY
+                {about.linkText}
                 <span className="text-lg leading-none group-hover:translate-x-1 transition-transform duration-300">→</span>
               </Link>
             </div>
@@ -86,7 +139,7 @@ export default function AboutUsSection() {
             <div className="relative overflow-hidden rounded-2xl shadow-xl aspect-[16/9]">
               <div
                 className="absolute inset-0 bg-cover bg-center hover:scale-105 transition-transform duration-700"
-                style={{ backgroundImage: `url(/about-us.webp)` }}
+                style={{ backgroundImage: `url(${about.imageUrl})` }}
               />
             </div>
           </div>
@@ -99,17 +152,18 @@ export default function AboutUsSection() {
         <div className="flex flex-col items-center justify-center text-center pb-10 border-b border-black/10">
           <div className="flex items-center gap-4 mb-3">
             <span className="text-3xl font-serif font-bold text-foreground">
-              {rating.toFixed(1)}
+              {animatedRating.toFixed(1)}
             </span>
             <div className="flex items-center gap-1">
               {[...Array(5)].map((_, i) => (
                 <svg
                   key={i}
-                  className={`w-5 h-5 text-[#ba8426] transition-all duration-500 ${
+                  className={`w-5 h-5 transition-all duration-500 ${
                     i < visibleStars
                       ? 'opacity-100 scale-100'
                       : 'opacity-0 scale-50'
                   }`}
+                  style={{ color: about.titleColor }}
                   fill="currentColor"
                   viewBox="0 0 20 20"
                 >
@@ -118,21 +172,21 @@ export default function AboutUsSection() {
               ))}
             </div>
             <span className="text-xl font-serif font-bold text-foreground uppercase tracking-widest">
-              GOOGLE REVIEWS
+              {about.reviewsLabel}
             </span>
           </div>
           
           <p className="text-[15px] md:text-base text-foreground/70 mb-6">
-            Trusted by thousands of happy clients from around the world.
+            {about.reviewsText}
           </p>
 
           <a
-            href="https://g.page/goldenyellowtattoo/review"
+            href={about.reviewsLinkUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="group inline-flex items-center gap-2 text-[14px] font-bold tracking-[0.1em] uppercase text-foreground hover:text-black transition-colors"
           >
-            VIEW ALL REVIEWS
+            {about.reviewsLinkText}
             <span className="text-lg leading-none group-hover:translate-x-1 transition-transform duration-300">→</span>
           </a>
         </div>

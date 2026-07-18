@@ -130,10 +130,11 @@ export default function Home() {
         <PortfolioSection />
       </FadeInSection>
 
-      {/* 6. THE STUDIO */}
-      <FadeInSection delay={0.15} yOffset={40}>
-        <StudioSection />
+      {/* 6. Consultation Banner */}
+      <FadeInSection delay={0.2} yOffset={40}>
+        <ConsultationBanner />
       </FadeInSection>
+
 
       {/* 7. ABOUT US */}
       <FadeInSection delay={0.15} yOffset={40}>

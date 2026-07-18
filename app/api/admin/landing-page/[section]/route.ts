@@ -41,6 +41,17 @@ const defaultData: Record<string, Record<string, unknown>> = {
     reviewsLinkText: "VIEW ALL REVIEWS",
     reviewsLinkUrl: "https://g.page/goldenyellowtattoo/review",
   },
+  landing_portfolio: {
+    title: "OUR PORTFOLIO",
+    titleColor: "#1a1a1a",
+    titleFont: "font-serif",
+    description: "Explore our collection of stunning tattoo artworks.",
+    descriptionColor: "#1a1a1a",
+    descriptionFont: "font-sans",
+    items: [],
+    primaryButtonText: "View Full Portfolio",
+    primaryButtonLink: "/portfolio",
+  },
   portfolio: {
     title: "FEATURED MASTERPIECES",
     titleColor: "#1a1a1a",

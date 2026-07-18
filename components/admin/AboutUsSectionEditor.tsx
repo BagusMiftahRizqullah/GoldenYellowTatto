@@ -20,11 +20,6 @@ interface AboutData {
   linkText: string;
   linkUrl: string;
   imageUrl: string;
-  rating: number;
-  reviewsLabel: string;
-  reviewsText: string;
-  reviewsLinkText: string;
-  reviewsLinkUrl: string;
 }
 
 const defaults: AboutData = {
@@ -38,11 +33,6 @@ const defaults: AboutData = {
   linkText: "READ OUR STORY",
   linkUrl: "/about",
   imageUrl: "/about-us.webp",
-  rating: 5.0,
-  reviewsLabel: "GOOGLE REVIEWS",
-  reviewsText: "Trusted by thousands of happy clients from around the world.",
-  reviewsLinkText: "VIEW ALL REVIEWS",
-  reviewsLinkUrl: "https://g.page/goldenyellowtattoo/review",
 };
 
 interface Props {
@@ -170,63 +160,6 @@ export default function AboutUsSectionEditor({ onBack }: Props) {
             >
               Pilih Media
             </button>
-          </div>
-        </div>
-
-        {/* Reviews */}
-        <div className="space-y-3 border-t border-[#0f0b0a]/5 pt-4">
-          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Review Section</label>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Label Review</label>
-              <input
-                type="text"
-                value={data.reviewsLabel}
-                onChange={(e) => setData({ ...data, reviewsLabel: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Rating</label>
-              <input
-                type="number"
-                step="0.1"
-                min="0"
-                max="5"
-                value={data.rating}
-                onChange={(e) => setData({ ...data, rating: parseFloat(e.target.value) || 0 })}
-                className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
-              />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Teks Review</label>
-            <input
-              type="text"
-              value={data.reviewsText}
-              onChange={(e) => setData({ ...data, reviewsText: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Teks Link Review</label>
-              <input
-                type="text"
-                value={data.reviewsLinkText}
-                onChange={(e) => setData({ ...data, reviewsLinkText: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">URL Link Review</label>
-              <input
-                type="text"
-                value={data.reviewsLinkUrl}
-                onChange={(e) => setData({ ...data, reviewsLinkUrl: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
-              />
-            </div>
           </div>
         </div>
 

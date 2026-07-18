@@ -33,7 +33,7 @@ interface Props {
 
 export default function PortfolioSectionEditor({ onBack }: Props) {
   const [message, setMessage] = useState("");
-  const { data: fetchedData, isLoading } = useLandingPageSection("portfolio");
+  const { data: fetchedData, isLoading } = useLandingPageSection("landing_portfolio");
   const saveMutation = useUpdateLandingPageSection();
 
   const resolvedData: PortfolioData = { ...defaults, ...(fetchedData as Partial<PortfolioData>) };
@@ -47,7 +47,7 @@ export default function PortfolioSectionEditor({ onBack }: Props) {
   const handleSave = async () => {
     setMessage("");
     try {
-      await saveMutation.mutateAsync({ section: "portfolio", data: data as unknown as Record<string, unknown> });
+      await saveMutation.mutateAsync({ section: "landing_portfolio", data: data as unknown as Record<string, unknown> });
       setMessage("✅ Portfolio section berhasil disimpan");
     } catch {
       setMessage("❌ Gagal menyimpan");
