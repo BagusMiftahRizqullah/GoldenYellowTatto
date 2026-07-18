@@ -734,11 +734,13 @@ function CTASection({ data }: { data: AboutPageData }) {
 export default function AboutPage() {
   const { data: apiData, isLoading } = usePublicLandingPageSection("page_about");
 
-  if (isLoading || !apiData) {
-    return null;
+  // Tampilkan skeleton saat loading
+  if (isLoading) {
+    return null; // loading.tsx akan menangani skeleton
   }
 
-  const data = apiData as unknown as AboutPageData;
+  // Gunakan data dari API jika tersedia, fallback ke defaultData
+  const data = (apiData as unknown as AboutPageData) ?? defaultData;
 
   return (
     <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512]">

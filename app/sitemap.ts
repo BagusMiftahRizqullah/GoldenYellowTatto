@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://goldenyellowtattoo.com";
+  process.env.NEXT_PUBLIC_BASE_URL || "https://www.goldenyellowtattoo.com";
 
 // Static halaman yang selalu ada
 const staticPages: MetadataRoute.Sitemap = [
