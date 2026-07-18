@@ -89,22 +89,13 @@ const defaultData: Record<string, Record<string, unknown>> = {
     titleColor: "#1a1a1a",
     titleFont: "font-serif",
     items: [
-      {
-        value: "5,000+",
-        label: "Happy Clients",
-      },
-      {
-        value: "8+",
-        label: "Years Experience",
-      },
-      {
-        value: "15+",
-        label: "Award Winning",
-      },
-      {
-        value: "4.9",
-        label: "Google Rating",
-      },
+      { year: "2018", title: "THE BEST STUDIO", subtitle: "Local Tattoo Expo" },
+      { year: "2019", title: "BEST OF SHOW", subtitle: "International Convention" },
+      { year: "2020", title: "FIRST BEST TATTOO", subtitle: "Asian Ink Festival" },
+      { year: "2021", title: "BEST OF DAY", subtitle: "Thailand Tattoo Expo" },
+      { year: "2022", title: "AND MORE", subtitle: "Multiple Awards" },
+      { year: "2023", title: "MASTER CRAFT", subtitle: "European Tattoo Show" },
+      { year: "2024", title: "BEST REALISM", subtitle: "Global Ink Masters" },
     ],
   },
   process: {
@@ -179,15 +170,10 @@ const defaultData: Record<string, Record<string, unknown>> = {
     ctaBackgroundColor: "#2a2a2a",
   },
   consultation: {
-    title: "HAVE QUESTIONS?",
-    titleColor: "#1a1a1a",
-    titleFont: "font-serif",
-    description:
-      "Schedule a free consultation with our team. No commitment required.",
-    descriptionColor: "#666666",
-    descriptionFont: "font-sans",
-    primaryButtonText: "Book Free Consultation",
-    primaryButtonLink: "/booking",
+    leftTitle: "Ready to Wear\nYour Story?",
+    leftSubtitle: "Let's create something timeless\ntogether.",
+    centerText: "LET'S DO CONSULTATION",
+    buttonText: "BOOK NOW",
   },
   studio: {
     title: "THE STUDIO",
@@ -583,6 +569,15 @@ const defaultData: Record<string, Record<string, unknown>> = {
         answer:
           "We recommend booking in advance, but we do accept walk-ins based on artist availability. Call ahead to check availability.",
       },
+    ],
+  },
+  stats: {
+    items: [
+      { iconName: "ShieldCheck", title: "ORIGINAL ART", description: "100% custom design for one-of-a-kind results." },
+      { iconName: "Trophy", title: "AWARD-WINNING", description: "Recognized for quality, creativity, and consistency." },
+      { iconName: "Gem", title: "PREMIUM\nEXPERIENCE", description: "Comfortable studio, friendly team, and personalized service." },
+      { iconName: "PlusCircle", title: "HIGHEST HYGIENE\nSTANDARDS", description: "Sterile equipment, disposable needles, and strict hygiene protocols." },
+      { iconName: "Users", title: "BUILT ON TRUST", description: "Honest communication and long-term relationships with every client." },
     ],
   },
 };

@@ -15,10 +15,12 @@ import PortfolioPageEditor from "@/components/admin/PortfolioPageEditor";
 import ContactSectionEditor from "@/components/admin/ContactSectionEditor";
 import ContactPageEditor from "@/components/admin/ContactPageEditor";
 import BlogSectionEditor from "@/components/admin/BlogSectionEditor";
+import StatsBannerSectionEditor from "@/components/admin/StatsBannerSectionEditor";
+import ConsultationSectionEditor from "@/components/admin/ConsultationSectionEditor";
 
 // ── Types ──────────────────────────────────────────────
 type PageKey = "landing" | "about" | "process" | "studio" | "artists" | "portfolio" | "contact" | "blog" | "booking";
-type SectionKey = "hero" | "about" | "about_page" | "achievements" | "process" | "studio" | "studio_page" | "cta" | "artists" | "portfolio" | "portfolio_page" | "contact" | "contact_page" | "blog";
+type SectionKey = "hero" | "about" | "about_page" | "achievements" | "stats" | "process" | "studio" | "studio_page" | "cta" | "artists" | "portfolio" | "portfolio_page" | "contact" | "contact_page" | "blog" | "consultation";
 
 interface SectionDef {
   key: SectionKey;
@@ -50,6 +52,8 @@ const sectionEditors: Record<SectionKey, React.ComponentType> = {
   contact: ContactSectionEditor,
   contact_page: ContactPageEditor,
   blog: BlogSectionEditor,
+  stats: StatsBannerSectionEditor,
+  consultation: ConsultationSectionEditor,
 };
 
 const sectionLabels: Record<SectionKey, { label: string; description: string }> = {
@@ -67,6 +71,8 @@ const sectionLabels: Record<SectionKey, { label: string; description: string }> 
   contact: { label: "Contact Page", description: "Atur konten halaman Contact" },
   contact_page: { label: "Contact Page Editor", description: "Edit halaman /contact — Hero, Info Cards, Form, Location, FAQ & CTA" },
   blog: { label: "Blog Page", description: "Atur konten halaman Blog" },
+  stats: { label: "Stats Banner", description: "Atur judul, deskripsi, dan item statistik" },
+  consultation: { label: "Consultation Banner", description: "Atur teks kiri, teks tengah, dan tombol konsultasi" },
 };
 
 const pages: PageDef[] = [
@@ -75,7 +81,7 @@ const pages: PageDef[] = [
     label: "Landing Page",
     path: "/",
     description: "Halaman utama website",
-    sections: ["hero", "about", "achievements", "studio", "cta"],
+      sections: ["hero", "about", "achievements", "stats", "consultation", "studio", "cta"],
   },
   {
     key: "about",

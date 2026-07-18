@@ -376,6 +376,24 @@ export async function fetchBlog(slug: string): Promise<Blog> {
   return request(`/api/admin/blogs/${slug}`);
 }
 
+/** Public: ambil satu blog yang published=true berdasarkan slug */
+export async function fetchPublicBlog(slug: string): Promise<Blog> {
+  return request(`/api/blogs/${slug}`);
+}
+
+/** Public: ambil daftar blog yang published=true */
+export async function fetchPublicBlogs(params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+}): Promise<{ blogs: Blog[]; total: number; page: number; totalPages: number }> {
+  const sp = new URLSearchParams();
+  if (params.page) sp.set("page", String(params.page));
+  if (params.limit) sp.set("limit", String(params.limit));
+  if (params.search) sp.set("search", params.search);
+  return request(`/api/blogs?${sp.toString()}`);
+}
+
 export async function createBlogApi(data: Partial<Blog>): Promise<Blog> {
   return request("/api/admin/blogs", {
     method: "POST",
@@ -525,7 +543,10 @@ export async function deletePortfolioCategoryApi(id: string): Promise<void> {
 export async function fetchLandingPageSection(
   section: string
 ): Promise<LandingPageSection> {
-  return request(`/api/admin/landing-page/${section}`);
+  const res = await request<{ success: boolean; data: LandingPageSection }>(
+    `/api/landing-page/${section}`
+  );
+  return res.data ?? {};
 }
 
 export async function updateLandingPageSection(

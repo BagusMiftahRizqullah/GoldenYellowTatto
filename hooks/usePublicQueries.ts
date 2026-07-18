@@ -6,8 +6,11 @@ import {
   fetchPublicArtists,
   fetchLandingPageSection,
   fetchPortfolios,
+  fetchPortfolioCategories,
   fetchCalendarSlots,
   fetchBookingSettings,
+  fetchPublicBlogs,
+  fetchPublicBlog,
   type Artist,
   type PortfolioItem,
   type SettingValue,
@@ -15,10 +18,11 @@ import {
   type CalendarSlot,
   type CalendarSlotsResponse,
   type LandingPageSection,
+  type Blog,
 } from "@/lib/api-client";
 
 // ─── Re-export types ─────────────────────────────────
-export type { Artist, PortfolioItem, SettingValue, BookingSetting, CalendarSlot, CalendarSlotsResponse, LandingPageSection };
+export type { Artist, PortfolioItem, SettingValue, BookingSetting, CalendarSlot, CalendarSlotsResponse, LandingPageSection, Blog };
 
 // ─── Query Key Factory ───────────────────────────────
 
@@ -33,6 +37,9 @@ export const publicKeys = {
   calendarSlots: (date: string) =>
     [...publicKeys.all, "calendarSlots", date] as const,
   bookingSettings: () => [...publicKeys.all, "bookingSettings"] as const,
+  blogs: (params: Record<string, unknown>) =>
+    [...publicKeys.all, "blogs", params] as const,
+  blog: (slug: string) => [...publicKeys.all, "blog", slug] as const,
 };
 
 // ─── Settings ────────────────────────────────────────
@@ -68,7 +75,7 @@ export function usePublicLandingPageSection(section: string) {
 
 // ─── Portfolios ──────────────────────────────────────
 
-export function usePublicPortfolios(params: {
+export function usePublicPortfolios(params?: {
   page?: number;
   limit?: number;
   search?: string;
@@ -76,9 +83,19 @@ export function usePublicPortfolios(params: {
   artistId?: string;
 }) {
   return useQuery({
-    queryKey: publicKeys.portfolios(params),
-    queryFn: () => fetchPortfolios(params),
+    queryKey: publicKeys.portfolios(params ?? {}),
+    queryFn: () => fetchPortfolios(params ?? {}),
     staleTime: 2 * 60 * 1000,
+  });
+}
+
+// ─── Portfolio Categories (Public) ────────────────────
+
+export function usePublicPortfolioCategories() {
+  return useQuery({
+    queryKey: [...publicKeys.all, "portfolioCategories"] as const,
+    queryFn: fetchPortfolioCategories,
+    staleTime: 5 * 60 * 1000,
   });
 }
 
@@ -99,6 +116,29 @@ export function usePublicBookingSettings() {
   return useQuery({
     queryKey: publicKeys.bookingSettings(),
     queryFn: fetchBookingSettings,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+// ─── Blog (Public) ───────────────────────────────────
+
+export function usePublicBlogs(params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+}) {
+  return useQuery({
+    queryKey: publicKeys.blogs(params),
+    queryFn: () => fetchPublicBlogs(params),
+    staleTime: 2 * 60 * 1000,
+  });
+}
+
+export function usePublicBlog(slug: string) {
+  return useQuery({
+    queryKey: publicKeys.blog(slug),
+    queryFn: () => fetchPublicBlog(slug),
+    enabled: !!slug,
     staleTime: 5 * 60 * 1000,
   });
 }

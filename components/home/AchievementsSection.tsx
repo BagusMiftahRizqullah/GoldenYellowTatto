@@ -3,7 +3,20 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 
-const achievements = [
+interface AwardItem {
+  year: string;
+  title: string;
+  subtitle: string;
+}
+
+interface AchievementsSectionProps {
+  title?: string;
+  titleColor?: string;
+  titleFont?: string;
+  items?: AwardItem[];
+}
+
+const defaultAchievements: AwardItem[] = [
   { year: "2018", title: "THE BEST STUDIO", subtitle: "Local Tattoo Expo" },
   { year: "2019", title: "BEST OF SHOW", subtitle: "International Convention" },
   { year: "2020", title: "FIRST BEST TATTOO", subtitle: "Asian Ink Festival" },
@@ -13,7 +26,7 @@ const achievements = [
   { year: "2024", title: "BEST REALISM", subtitle: "Global Ink Masters" }
 ];
 
-const AwardItem = ({ award }: { award: typeof achievements[0] }) => (
+const AwardItemComponent = ({ award }: { award: AwardItem }) => (
   <div className="flex items-center justify-center relative w-[28%] max-w-[200px] aspect-[4/3] shrink-0">
     <Image 
       src="/arch-left.webp" 
@@ -41,12 +54,14 @@ const AwardItem = ({ award }: { award: typeof achievements[0] }) => (
   </div>
 );
 
-export default function AchievementsSection() {
+export default function AchievementsSection({ title = "AWARD-WINNING STUDIO", titleColor = "#1a1a1a", titleFont = "font-serif", items }: AchievementsSectionProps) {
   const [expanded, setExpanded] = useState(false);
 
+  const achievements = items && items.length > 0 ? items : defaultAchievements;
+
   // Group items into rows of 3
-  const groupIntoRows = (items: typeof achievements) => {
-    const result: typeof achievements[] = [];
+  const groupIntoRows = (items: AwardItem[]) => {
+    const result: AwardItem[][] = [];
     for (let i = 0; i < items.length; i += 3) {
       result.push(items.slice(i, i + 3));
     }
@@ -54,15 +69,15 @@ export default function AchievementsSection() {
   };
 
   // Collapsed: 5 items → [[1,2,3], [4,5]]
-  // Expanded:  7 items → [[1,2,3], [4,5,6], [7]]
+  // Expanded: all items
   const collapsedRows = groupIntoRows(achievements.slice(0, 5));
   const expandedRows = groupIntoRows(achievements);
 
   return (
     <section className="pt-16 pb-8 bg-[#f4efed] border-t border-[#C4BCB3]/30 overflow-hidden relative">
       <div className="container mx-auto px-4 lg:px-12 text-center relative z-10">
-        <h2 className="text-xl md:text-2xl font-serif font-bold uppercase text-[#ba8426] mb-3">
-          AWARD-WINNING STUDIO
+        <h2 className={`text-xl md:text-2xl font-bold uppercase mb-3 ${titleFont}`} style={{ color: titleColor }}>
+          {title}
         </h2>
       </div>
 
@@ -74,7 +89,7 @@ export default function AchievementsSection() {
           return (
             <div className="flex justify-center gap-3 sm:gap-4 w-full">
               {row.map((award, i) => (
-                <AwardItem key={`row1-${i}`} award={award} />
+                <AwardItemComponent key={`row1-${i}`} award={award} />
               ))}
             </div>
           );
@@ -88,7 +103,7 @@ export default function AchievementsSection() {
             <div className="flex justify-center gap-3 sm:gap-4 w-full">
               {needsCentering && <div className="w-[14%] max-w-[100px] shrink-0" />}
               {row.map((award, i) => (
-                <AwardItem key={`row2-${i}`} award={award} />
+                <AwardItemComponent key={`row2-${i}`} award={award} />
               ))}
               {needsCentering && <div className="w-[14%] max-w-[100px] shrink-0" />}
             </div>
@@ -108,7 +123,7 @@ export default function AchievementsSection() {
             <>
               <div className="w-[14%] max-w-[100px] shrink-0" />
               {expandedRows[2].map((award, i) => (
-                <AwardItem key={`row3-${i}`} award={award} />
+                <AwardItemComponent key={`row3-${i}`} award={award} />
               ))}
               <div className="w-[14%] max-w-[100px] shrink-0" />
             </>
@@ -119,41 +134,45 @@ export default function AchievementsSection() {
       {/* Desktop Layout: 1 line, 5 items */}
       <div className="hidden lg:flex justify-center items-center gap-2 xl:gap-4 px-2 xl:px-4 max-w-7xl mx-auto lg:scale-90 xl:scale-100">
         {achievements.slice(0, 5).map((award, i) => (
-          <AwardItem key={`desktop-${i}`} award={award} />
+          <AwardItemComponent key={`desktop-${i}`} award={award} />
         ))}
       </div>
 
       {/* AND MORE AWARDS Button */}
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-            @keyframes bounce-up-down{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-            @keyframes fade-slide-in{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
-          `
-        }}
-      />
-      <div className="flex justify-center mt-2 lg:hidden">
-        <button
-          onClick={() => setExpanded(!expanded)}
-          className="flex flex-col items-center gap-0.5 text-[#ba8426] hover:text-[#d4a03c] transition-colors text-xs sm:text-sm font-bold uppercase tracking-[0.15em]"
-          style={{ animation: !expanded ? "bounce-up-down 2s ease-in-out infinite" : undefined }}
-        >
-          {expanded ? "SHOW LESS" : "AND MORE AWARDS"}
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="w-6 h-6 sm:w-8 sm:h-8 transition-transform duration-300"
-            style={{ transform: expanded ? "rotate(180deg)" : "rotate(0deg)" }}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M6 9l6 6 6-6"/>
-          </svg>
-        </button>
-      </div>
+      {achievements.length > 5 && (
+        <>
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `
+                @keyframes bounce-up-down{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+                @keyframes fade-slide-in{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+              `
+            }}
+          />
+          <div className="flex justify-center mt-2 lg:hidden">
+            <button
+              onClick={() => setExpanded(!expanded)}
+              className="flex flex-col items-center gap-0.5 text-[#ba8426] hover:text-[#d4a03c] transition-colors text-xs sm:text-sm font-bold uppercase tracking-[0.15em]"
+              style={{ animation: !expanded ? "bounce-up-down 2s ease-in-out infinite" : undefined }}
+            >
+              {expanded ? "SHOW LESS" : "AND MORE AWARDS"}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-6 h-6 sm:w-8 sm:h-8 transition-transform duration-300"
+                style={{ transform: expanded ? "rotate(180deg)" : "rotate(0deg)" }}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </button>
+          </div>
+        </>
+      )}
     </section>
   );
 }

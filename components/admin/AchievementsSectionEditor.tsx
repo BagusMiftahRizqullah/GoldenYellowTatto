@@ -1,35 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Save, RotateCcw, Loader2, ArrowLeft, Plus, Trash2 } from "lucide-react";
-import ColorPicker from "@/components/admin/ColorPicker";
-import FontSelector from "@/components/admin/FontSelector";
 import {
   useLandingPageSection,
   useUpdateLandingPageSection,
 } from "@/hooks/useAdminQueries";
+import ColorPicker from "@/components/admin/ColorPicker";
+import FontSelector from "@/components/admin/FontSelector";
 
-interface Item {
-  value: string;
-  label: string;
+interface AwardItem {
+  year: string;
+  title: string;
+  subtitle: string;
 }
 
 interface AchievementsData {
   title: string;
   titleColor: string;
   titleFont: string;
-  items: Item[];
+  items: AwardItem[];
 }
 
 const defaults: AchievementsData = {
-  title: "OUR ACHIEVEMENTS",
+  title: "AWARD-WINNING STUDIO",
   titleColor: "#1a1a1a",
   titleFont: "font-serif",
   items: [
-    { value: "5,000+", label: "Happy Clients" },
-    { value: "8+", label: "Years Experience" },
-    { value: "15+", label: "Award Winning" },
-    { value: "4.9", label: "Google Rating" },
+    { year: "2018", title: "THE BEST STUDIO", subtitle: "Local Tattoo Expo" },
+    { year: "2019", title: "BEST OF SHOW", subtitle: "International Convention" },
+    { year: "2020", title: "FIRST BEST TATTOO", subtitle: "Asian Ink Festival" },
+    { year: "2021", title: "BEST OF DAY", subtitle: "Thailand Tattoo Expo" },
+    { year: "2022", title: "AND MORE", subtitle: "Multiple Awards" },
+    { year: "2023", title: "MASTER CRAFT", subtitle: "European Tattoo Show" },
+    { year: "2024", title: "BEST REALISM", subtitle: "Global Ink Masters" },
   ],
 };
 
@@ -46,6 +50,11 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
   const resolvedData: AchievementsData = { ...defaults, ...(fetchedData as Partial<AchievementsData>) };
 
   const [data, setData] = useState<AchievementsData>(resolvedData);
+
+  // Sinkronkan state ketika fetchedData berubah
+  useEffect(() => {
+    setData({ ...defaults, ...(fetchedData as Partial<AchievementsData>) });
+  }, [fetchedData]);
 
   const handleSave = async () => {
     setMessage("");
@@ -93,16 +102,28 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
             onChange={(e) => setData({ ...data, title: e.target.value })}
             className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
           />
-          <div className="flex gap-4">
+        </div>
+
+        {/* Title Color & Font */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">
+              Warna Judul
+            </label>
             <ColorPicker
-              value={data.titleColor}
-              onChange={(v) => setData({ ...data, titleColor: v })}
-              label="Warna"
+              label=""
+              value={data.titleColor || "#1a1a1a"}
+              onChange={(color) => setData({ ...data, titleColor: color })}
             />
+          </div>
+          <div className="space-y-2">
+            <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">
+              Font Judul
+            </label>
             <FontSelector
-              value={data.titleFont}
-              onChange={(v) => setData({ ...data, titleFont: v })}
-              label="Font"
+              label=""
+              value={data.titleFont || "font-serif"}
+              onChange={(font) => setData({ ...data, titleFont: font })}
             />
           </div>
         </div>
@@ -110,31 +131,42 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
         {/* Items */}
         <div className="space-y-3">
           <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">
-            Item Pencapaian
+            Item Pencapaian (Tahun - Judul - Subtitle)
           </label>
           {data.items.map((item, i) => (
             <div key={i} className="flex gap-3 items-center">
               <input
                 type="text"
-                value={item.value}
+                value={item.year}
                 onChange={(e) => {
                   const items = [...data.items];
-                  items[i] = { ...items[i], value: e.target.value };
+                  items[i] = { ...items[i], year: e.target.value };
                   setData({ ...data, items });
                 }}
-                className="flex-1 px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
-                placeholder="Nilai"
+                className="w-24 px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
+                placeholder="Tahun"
               />
               <input
                 type="text"
-                value={item.label}
+                value={item.title}
                 onChange={(e) => {
                   const items = [...data.items];
-                  items[i] = { ...items[i], label: e.target.value };
+                  items[i] = { ...items[i], title: e.target.value };
                   setData({ ...data, items });
                 }}
                 className="flex-1 px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
-                placeholder="Label"
+                placeholder="Judul"
+              />
+              <input
+                type="text"
+                value={item.subtitle}
+                onChange={(e) => {
+                  const items = [...data.items];
+                  items[i] = { ...items[i], subtitle: e.target.value };
+                  setData({ ...data, items });
+                }}
+                className="flex-1 px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
+                placeholder="Subtitle"
               />
               <button
                 onClick={() =>
@@ -143,7 +175,7 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
                     items: data.items.filter((_, idx) => idx !== i),
                   })
                 }
-                className="text-red-400 hover:text-red-600"
+                className="text-red-400 hover:text-red-600 shrink-0"
               >
                 <Trash2 size={16} />
               </button>
@@ -153,7 +185,7 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
             onClick={() =>
               setData({
                 ...data,
-                items: [...data.items, { value: "", label: "" }],
+                items: [...data.items, { year: "", title: "", subtitle: "" }],
               })
             }
             className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#ba8426] hover:text-[#d4a03c]"
