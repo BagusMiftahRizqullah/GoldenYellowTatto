@@ -140,8 +140,8 @@ export default function PortfolioSection() {
           </div>
         </div>
 
-        {/* Portfolio Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4 max-w-6xl mx-auto">
+        {/* Desktop: Grid 5 columns */}
+        <div className="hidden lg:grid grid-cols-5 gap-3 md:gap-4 max-w-6xl mx-auto">
           {portfolioItems.slice(0, 5).map((item) => (
             <div key={item.id} className="relative group overflow-hidden rounded-xl aspect-[3/4] cursor-pointer">
               {/* Image */}
@@ -167,6 +167,48 @@ export default function PortfolioSection() {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Mobile: Snap-scroll pages, 6 items per page */}
+        <div className="flex overflow-x-auto snap-x snap-mandatory lg:hidden pb-4 hide-scrollbar">
+          {portfolioItems
+            .reduce<PortfolioItem[][]>((acc, item, i) => {
+              const page = Math.floor(i / 6);
+              if (!acc[page]) acc[page] = [];
+              acc[page].push(item);
+              return acc;
+            }, [])
+            .map((page, pageIdx) => (
+              <div key={pageIdx} className="snap-center shrink-0 w-screen px-4">
+                <div className="grid grid-cols-6 gap-2 mx-auto">
+                  {page.map((item) => (
+                    <div key={item.id} className="relative group overflow-hidden rounded-xl aspect-[2/7] cursor-pointer">
+                      {/* Image */}
+                      <div
+                        className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                        style={{ backgroundImage: `url(${resolveImageUrl(item.imageUrl)})` }}
+                      />
+                      {/* Hover Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0f0b0a]/90 via-[#0f0b0a]/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500" />
+                      {/* Gold accent border on hover */}
+                      <div className="absolute inset-2 border border-[#C9A74B]/0 group-hover:border-[#C9A74B]/30 transition-all duration-500" />
+                      {/* Info */}
+                      <div className="absolute bottom-0 left-0 right-0 p-2 translate-y-4 group-hover:translate-y-0 transition-all duration-500 opacity-0 group-hover:opacity-100">
+                        <p className="text-[7px] font-bold tracking-[0.1em] uppercase text-[#C9A74B] mb-0.5">
+                          {item.portfolioCategory?.name ?? item.category ?? '—'}
+                        </p>
+                        <h3 className="text-[10px] font-serif font-bold text-[#F5EFE6] leading-tight">
+                          {item.title}
+                        </h3>
+                      </div>
+                    </div>
+                  ))}
+                  {Array.from({ length: 6 - page.length }).map((_, i) => (
+                    <div key={`empty-${i}`} />
+                  ))}
+                </div>
+              </div>
+            ))}
         </div>
 
         {/* View Full Portfolio Button */}
