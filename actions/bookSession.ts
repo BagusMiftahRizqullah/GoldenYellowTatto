@@ -41,12 +41,15 @@ export async function bookSession(input: BookingInput) {
   }
 
   // Create datetime untuk start dan end
+  // ⚠️ PENTING: Jangan gunakan new Date(date) lalu setHours() karena
+  //    new Date("YYYY-MM-DD") di JavaScript diinterpretasikan sebagai UTC,
+  //    sehingga setHours() mengubah jam UTC, bukan jam lokal WITA.
+  //    Gunakan konstruktor Date(year, month-1, day, hours, minutes) yang
+  //    selalu menggunakan waktu lokal sistem (WITA/Asia/Makassar).
   const [hour, minute] = slotTime.split(":").map(Number);
-  const startTime = new Date(date);
-  startTime.setHours(hour, minute, 0, 0);
-
-  const endTime = new Date(startTime);
-  endTime.setHours(hour + 2, minute, 0, 0); // Default durasi 2 jam
+  const [y, m, d] = date.split("-").map(Number);
+  const startTime = new Date(y, m - 1, d, hour, minute, 0, 0);
+  const endTime = new Date(y, m - 1, d, hour + 2, minute, 0, 0); // Default durasi 2 jam
 
   // FLOW WAJIB: Google Calendar dulu, jika berhasil baru insert ke database.
   // Jika calendar gagal, seluruh transaksi gagal — tidak ada yang tersimpan.
@@ -96,7 +99,7 @@ export async function bookSession(input: BookingInput) {
         customerName,
         customerEmail,
         phone,
-        date: new Date(date),
+        date: new Date(y, m - 1, d), // Waktu lokal WITA, hindari bug UTC new Date("YYYY-MM-DD")
         slotTime,
         startTime,
         endTime,

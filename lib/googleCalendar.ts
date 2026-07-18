@@ -128,11 +128,11 @@ export async function fetchBusySlots(
 > {
   const calendar = getCalendarClient();
 
-  const startOfDay = new Date(date);
-  startOfDay.setHours(0, 0, 0, 0);
-
-  const endOfDay = new Date(date);
-  endOfDay.setHours(23, 59, 59, 999);
+  // ⚠️ new Date("YYYY-MM-DD") di JavaScript diinterpretasikan sebagai UTC.
+  //    Gunakan konstruktor Date(year, month-1, day) untuk waktu lokal WITA.
+  const [y, m, d] = date.split("-").map(Number);
+  const startOfDay = new Date(y, m - 1, d, 0, 0, 0, 0);
+  const endOfDay = new Date(y, m - 1, d, 23, 59, 59, 999);
 
   const result: Record<
     string,
@@ -223,22 +223,42 @@ Time: ${startTime.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digi
 Please arrive 10 minutes early.
   `.trim();
 
+  /**
+   * Format Date ke string "YYYY-MM-DDTHH:mm:ss" TANPA timezone offset.
+   * Google Calendar akan menggunakan `timeZone` yang disediakan
+   * untuk menginterpretasikan string ini sebagai waktu lokal WITA.
+   *
+   * ⚠️ JANGAN gunakan .toISOString() karena menghasilkan UTC dengan "Z" suffix,
+   *    yang akan menyebabkan konversi ganda (+8 jam).
+   */
+  const formatLocalDateTime = (d: Date): string => {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    const hours = String(d.getHours()).padStart(2, "0");
+    const minutes = String(d.getMinutes()).padStart(2, "0");
+    const seconds = String(d.getSeconds()).padStart(2, "0");
+    return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+  };
+
   // Event paling minimal — hindari field yang bisa menyebabkan error
   const event = {
     summary: `Tattoo: ${customerName}`,
     description,
     start: {
-      dateTime: startTime.toISOString(),
+      dateTime: formatLocalDateTime(startTime),
       timeZone: "Asia/Makassar",
     },
     end: {
-      dateTime: endTime.toISOString(),
+      dateTime: formatLocalDateTime(endTime),
       timeZone: "Asia/Makassar",
     },
   };
 
   try {
     console.log("🔵 Attempting to insert calendar event...");
+    console.log("  Start (local WITA):", formatLocalDateTime(startTime));
+    console.log("  End   (local WITA):", formatLocalDateTime(endTime));
     console.log("  Calendar ID:", STUDIO_CALENDAR_ID);
     console.log("  Service Account:", process.env.GOOGLE_CLIENT_EMAIL || "(not set)");
 
