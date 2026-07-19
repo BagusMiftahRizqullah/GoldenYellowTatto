@@ -65,7 +65,7 @@ export function getSessionCookieHeader(token: string): {
   options: {
     httpOnly: boolean;
     secure: boolean;
-    sameSite: "lax";
+    sameSite: "strict" | "lax" | "none";
     maxAge: number;
     path: string;
   };
@@ -76,7 +76,7 @@ export function getSessionCookieHeader(token: string): {
     options: {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: "strict",
       maxAge: MAX_AGE,
       path: "/",
     },
@@ -89,7 +89,7 @@ export function getClearSessionCookieHeader(): {
   options: {
     httpOnly: boolean;
     secure: boolean;
-    sameSite: "lax";
+    sameSite: "strict" | "lax" | "none";
     maxAge: number;
     path: string;
   };
@@ -100,7 +100,7 @@ export function getClearSessionCookieHeader(): {
     options: {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: "strict",
       maxAge: 0,
       path: "/",
     },

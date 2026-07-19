@@ -1,18 +1,51 @@
 "use server";
 
 import { NextRequest, NextResponse } from "next/server";
-import { ensureBucket } from "@/lib/minio";
-import { minioClient, BUCKET_NAME } from "@/lib/minio";
+import { ensureBucket, minioClient, BUCKET_NAME } from "@/lib/minio";
+import { getSession } from "@/lib/auth";
 import crypto from "crypto";
+
+// Daftar MIME type yang diizinkan untuk upload via presigned URL
+const ALLOWED_UPLOAD_TYPES = new Set([
+  // Gambar
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/svg+xml",
+  "image/heic",
+  "image/heif",
+  // Video
+  "video/mp4",
+  "video/webm",
+  "video/ogg",
+]);
 
 export async function POST(req: NextRequest) {
   try {
+    // Hanya admin yang login yang boleh generate presigned URL
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await req.json();
     const { fileName, contentType, prefix = "booking/" } = body;
 
     if (!fileName) {
       return NextResponse.json(
         { error: "fileName wajib diisi" },
+        { status: 400 }
+      );
+    }
+
+    // Validasi contentType wajib ada dan harus dalam daftar yang diizinkan
+    if (!contentType || !ALLOWED_UPLOAD_TYPES.has(contentType)) {
+      return NextResponse.json(
+        {
+          error: `Tipe file tidak didukung: ${contentType || "tidak diketahui"}. Gunakan JPEG, PNG, GIF, WebP, SVG, HEIC, MP4, WebM, atau OGG`,
+        },
         { status: 400 }
       );
     }

@@ -1,10 +1,36 @@
 /** @type {import('next').NextConfig} */
+const cspHeader = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-eval' 'unsafe-inline' https:",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "img-src 'self' data: blob: https: http:",
+  "font-src 'self' https://fonts.gstatic.com",
+  "media-src 'self' data: blob:",
+  "connect-src 'self' https:",
+  "frame-src 'self'",
+].join('; ');
+
 const nextConfig = {
   output: 'standalone',
   typescript: {
     ignoreBuildErrors: true,
   },
   turbopack: {},
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-XSS-Protection', value: '1; mode=block' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          { key: 'Content-Security-Policy', value: cspHeader },
+        ],
+      },
+    ];
+  },
   async rewrites() {
     return [
       {
