@@ -398,12 +398,16 @@ export default function BlogFormPage() {
       </form>
 
       {/* Media Library Modal */}
-      <MediaLibrary
-        open={mediaLibraryOpen}
-        onClose={() => setMediaLibraryOpen(false)}
-        onSelect={handleCoverSelect}
-        title="Cover Image"
-      />
+      {mediaLibraryOpen && (
+        <AdminPortal>
+          <MediaLibrary
+            open={mediaLibraryOpen}
+            onClose={() => setMediaLibraryOpen(false)}
+            onSelect={handleCoverSelect}
+            title="Cover Image"
+          />
+        </AdminPortal>
+      )}
 
       {/* Add Category Modal */}
       {categoryModalOpen && (
