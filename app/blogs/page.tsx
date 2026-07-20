@@ -4,23 +4,12 @@ import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
+import { usePublicLandingPageSection, usePublicBlogs } from '@/hooks/usePublicQueries';
+import type { Blog } from '@/lib/api-client';
 
 // ────────────────────────────────────────────────────────────────
 // Types
 // ────────────────────────────────────────────────────────────────
-interface BlogPost {
-  slug: string;
-  title: string;
-  excerpt: string;
-  date: string;
-  category: string;
-  readTime: string;
-  image: string;
-  author?: string;
-  featured?: boolean;
-}
-
 interface CategoryItem {
   label: string;
   value: string;
@@ -39,85 +28,37 @@ interface BlogPageData {
   primaryButtonLink: string;
 }
 
-// ────────────────────────────────────────────────────────────────
-// Data
-// ────────────────────────────────────────────────────────────────
-const blogPosts: BlogPost[] = [
-  {
-    slug: 'memilih-gaya-tattoo-yang-tepat',
-    title: 'Memilih Gaya Tattoo yang Tepat untuk Kepribadianmu',
-    excerpt:
-      'Dari fine line hingga traditional, setiap gaya tattoo membawa cerita berbeda. Temukan gaya yang paling mencerminkan dirimu dalam panduan lengkap ini.',
-    date: '15 Jun 2026',
-    category: 'Tattoo Styles',
-    readTime: '6 min read',
-    image: '/1tatoexample.webp',
-    author: 'Bagus Miftah',
-    featured: true,
-  },
-  {
-    slug: 'perawatan-tattoo-baru',
-    title: 'Perawatan Tattoo Baru: Panduan Lengkap Minggu Pertama',
-    excerpt:
-      'Perawatan yang tepat di minggu pertama sangat menentukan hasil akhir tattoomu. Ikuti langkah-langkah penting dari artist kami.',
-    date: '02 Jun 2026',
-    category: 'Tattoo Care',
-    readTime: '8 min read',
-    image: '/2tatoexample.webp',
-    author: 'Maya Dewi',
-  },
-  {
-    slug: 'sejarah-seni-tattoo-bali',
-    title: 'Sejarah Seni Tattoo di Bali: Dari Ritual hingga Modern',
-    excerpt:
-      'Bali memiliki sejarah panjang dalam seni rajah tubuh. Jelajahi perjalanan tattoo Bali dari tradisi sakral hingga studio modern di Canggu.',
-    date: '20 Mei 2026',
-    category: 'Inspiration',
-    readTime: '10 min read',
-    image: '/3tatoexample.webp',
-    author: 'Bagus Miftah',
-  },
-  {
-    slug: 'mengatasi-rasa-sakit-saat-tattoo',
-    title: 'Mengatasi Rasa Sakit Saat Sesi Tattoo: Tips dari Pro',
-    excerpt:
-      'Rasa sakit adalah bagian dari pengalaman tattoo, tapi ada banyak cara untuk mengelolanya. Simak tips dari artist berpengalaman kami.',
-    date: '08 Mei 2026',
-    category: 'Tattoo Care',
-    readTime: '5 min read',
-    image: '/4tatoexample.webp',
-    author: 'Maya Dewi',
-  },
-  {
-    slug: 'tren-tattoo-2026',
-    title: 'Tren Tattoo 2026: Apa yang Akan Populer Tahun Ini?',
-    excerpt:
-      'Dari micro-realism hingga abstract watercolor, inilah prediksi tren tattoo yang akan mendominasi tahun 2026 di Bali dan dunia.',
-    date: '22 Apr 2026',
-    category: 'Tattoo Styles',
-    readTime: '7 min read',
-    image: '/5tatoexample.webp',
-    author: 'Bagus Miftah',
-  },
-  {
-    slug: 'konsultasi-tattoo-pertama',
-    title: 'Konsultasi Tattoo Pertama: Apa yang Harus Kamu Persiapkan?',
-    excerpt:
-      'Pertama kali konsultasi tattoo? Jangan khawatir. Kami akan memandumu melalui seluruh proses dari ide hingga desain final.',
-    date: '10 Apr 2026',
-    category: 'Inspiration',
-    readTime: '6 min read',
-    image: '/6tatoexample.webp',
-    author: 'Maya Dewi',
-  },
-];
+/** Blog yang sudah di-map ke bentuk yang siap ditampilkan */
+interface DisplayBlog {
+  slug: string;
+  title: string;
+  excerpt: string;
+  date: string;
+  category: string;
+  readTime: string;
+  image: string;
+  author?: string;
+  featured?: boolean;
+}
 
-const categories: CategoryItem[] = [
-  { label: 'All', value: 'all' },
-  { label: 'Tattoo Care', value: 'Tattoo Care' },
-  { label: 'Inspiration', value: 'Inspiration' },
-  { label: 'Tattoo Styles', value: 'Tattoo Styles' },
-];
+// ────────────────────────────────────────────────────────────────
+// Utility
+// ────────────────────────────────────────────────────────────────
+function formatDate(dateStr: string): string {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('en-US', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function calculateReadTime(content: string): string {
+  const text = content.replace(/<[^>]*>/g, '');
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  const minutes = Math.max(1, Math.ceil(words / 200));
+  return `${minutes} min read`;
+}
 
 // ────────────────────────────────────────────────────────────────
 // Reusable Sub-components
@@ -235,12 +176,14 @@ function FilterPopup({
   activeCategory,
   onSelectCategory,
   categories,
+  totalPosts,
 }: {
   isOpen: boolean;
   onClose: () => void;
   activeCategory: string;
   onSelectCategory: (cat: string) => void;
   categories: CategoryItem[];
+  totalPosts: number;
 }) {
   const [tab, setTab] = useState<'categories' | 'tags'>('categories');
 
@@ -309,8 +252,8 @@ function FilterPopup({
                     </span>
                     <span className="text-[0.8125rem] text-[#1a1512]/30 font-medium">
                       {cat.value === 'all'
-                        ? `${blogPosts.length} posts`
-                        : `${blogPosts.filter((p) => p.category === cat.value).length} posts`}
+                        ? `${totalPosts} posts`
+                        : `${cat.count ?? 0} posts`}
                     </span>
                   </div>
                   {activeCategory === cat.value && (
@@ -367,7 +310,7 @@ function FilterPopup({
 // ────────────────────────────────────────────────────────────────
 // Standard Blog Card
 // ────────────────────────────────────────────────────────────────
-function BlogCard({ post }: { post: BlogPost }) {
+function BlogCard({ post }: { post: DisplayBlog }) {
   return (
     <Link href={`/blogs/${post.slug}`} className="group block h-full">
       <article className="flex flex-col h-full bg-white rounded-[20px] overflow-hidden border border-[#C4BCB3]/20 shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
@@ -426,7 +369,7 @@ function BlogCard({ post }: { post: BlogPost }) {
 // ────────────────────────────────────────────────────────────────
 // Featured Side Card (for the right column)
 // ────────────────────────────────────────────────────────────────
-function FeaturedSideCard({ post }: { post: BlogPost }) {
+function FeaturedSideCard({ post }: { post: DisplayBlog }) {
   return (
     <Link href={`/blogs/${post.slug}`} className="group block">
       <article className="flex items-stretch bg-white rounded-2xl overflow-hidden border border-[#C4BCB3]/20 shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 flex-1">
@@ -467,7 +410,7 @@ function FeaturedSideCard({ post }: { post: BlogPost }) {
 // ────────────────────────────────────────────────────────────────
 // Hero Blog Card (spans full grid width)
 // ────────────────────────────────────────────────────────────────
-function HeroBlogCard({ post }: { post: BlogPost }) {
+function HeroBlogCard({ post }: { post: DisplayBlog }) {
   return (
     <Link href={`/blogs/${post.slug}`} className="group block">
       <article className="grid grid-cols-1 md:grid-cols-2 bg-white rounded-[20px] overflow-hidden border border-[#C4BCB3]/20 shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
@@ -532,6 +475,47 @@ export default function BlogsPage() {
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [filterOpen, setFilterOpen] = useState(false);
   const { data: blogPageData } = usePublicLandingPageSection("page_blog") as { data: BlogPageData | null | undefined };
+  const { data: blogsData, isLoading } = usePublicBlogs({ limit: 50 });
+
+  // ── Transform Blog[] → DisplayBlog[] ──────────────────────────
+  const blogPosts: DisplayBlog[] = useMemo(() => {
+    if (!blogsData) return [];
+    const blogs: Blog[] = Array.isArray(blogsData) ? blogsData : (blogsData as { blogs: Blog[] }).blogs ?? [];
+    return blogs.map((blog: Blog) => {
+      const categoryName =
+        blog.categories && blog.categories.length > 0
+          ? blog.categories[0].blogCategory.name
+          : 'Uncategorized';
+      return {
+        slug: blog.slug,
+        title: blog.title,
+        excerpt: blog.excerpt || '',
+        date: formatDate(blog.createdAt),
+        category: categoryName,
+        readTime: calculateReadTime(blog.content),
+        image: blog.coverImage || '/1tatoexample.webp',
+        author: blog.author?.name,
+      };
+    });
+  }, [blogsData]);
+
+  // ── Categories dinamis dari data ──────────────────────────────
+  const categories: CategoryItem[] = useMemo(() => {
+    const counts: Record<string, number> = {};
+    blogPosts.forEach((p) => {
+      counts[p.category] = (counts[p.category] ?? 0) + 1;
+    });
+    return [
+      { label: 'All', value: 'all', count: blogPosts.length },
+      ...Object.entries(counts)
+        .sort(([, a], [, b]) => b - a)
+        .map(([name, count]) => ({
+          label: name,
+          value: name,
+          count,
+        })),
+    ];
+  }, [blogPosts]);
 
   const pageTitle = blogPageData?.title || 'OUR BLOG';
   const pageDescription =
@@ -539,20 +523,32 @@ export default function BlogsPage() {
     'Stories, inspiration, tattoo care, and artistic insights from the Golden Yellow studio.';
 
   const featuredPost = useMemo(
-    () => blogPosts.find((p) => p.featured) || blogPosts[0],
-    [],
+    () => blogPosts[0] ?? null,
+    [blogPosts],
   );
 
-  // Sidebar posts (non-featured) for the right column
+  // Sidebar posts (non-featured) for the right column — ambil index 1 & 2
   const sidePosts = useMemo(
-    () => blogPosts.filter((p) => !p.featured).slice(0, 2),
-    [],
+    () => blogPosts.slice(1, 3),
+    [blogPosts],
   );
 
   const filteredPosts = useMemo(() => {
     if (activeCategory === 'all') return blogPosts;
     return blogPosts.filter((p) => p.category === activeCategory);
-  }, [activeCategory]);
+  }, [activeCategory, blogPosts]);
+
+  // ── Loading state ─────────────────────────────────────────────
+  if (isLoading) {
+    return (
+      <main className="min-h-screen bg-[#f4efed] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-10 h-10 border-2 border-[#ba8426]/30 border-t-[#ba8426] rounded-full animate-spin" />
+          <p className="text-sm font-sans text-[#1a1512]/40">Memuat artikel...</p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-[#f4efed] overflow-x-hidden">
@@ -649,73 +645,83 @@ export default function BlogsPage() {
             </div>
           </motion.div>
 
-          {/* Featured Grid: 3fr 2fr (left: main, right: 2 stacked) */}
-          <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-5">
-            {/* LEFT: Primary featured (large image overlay) */}
-            <Link href={`/blogs/${featuredPost.slug}`} className="group block">
-              <motion.article
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
+          {featuredPost ? (
+            /* Featured Grid: 3fr 2fr (left: main, right: 2 stacked) */
+            <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-5">
+              {/* LEFT: Primary featured (large image overlay) */}
+              <Link href={`/blogs/${featuredPost.slug}`} className="group block">
+                <motion.article
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-80px' }}
+                  transition={{ duration: 0.7, ease: 'easeOut' }}
+                  className="relative rounded-[20px] overflow-hidden bg-[#1a1512] min-h-[400px] hover:-translate-y-1 hover:shadow-2xl transition-all duration-300"
+                >
+                  {/* Background image */}
+                  <div
+                    className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-105"
+                    style={{ backgroundImage: `url(${featuredPost.image})` }}
+                  />
+
+                  {/* Gradient overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
+
+                  {/* Content overlay */}
+                  <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6 lg:p-8 flex flex-col">
+                    <div className="flex items-center gap-2 mb-3 text-[13px] font-medium text-white/70 font-sans">
+                      <span className="inline-flex items-center gap-1.5">
+                        <ClockIcon />
+                        {featuredPost.readTime}
+                      </span>
+                      <span className="font-extrabold text-white/30">•</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <DateIcon />
+                        {featuredPost.date}
+                      </span>
+                    </div>
+
+                    <h3 className="text-[1.5rem] md:text-[1.75rem] font-serif font-bold text-white leading-tight mb-2 group-hover:text-[#ba8426] transition-colors line-clamp-2">
+                      {featuredPost.title}
+                    </h3>
+
+                    <p className="text-sm font-sans text-white/60 leading-relaxed line-clamp-2 mt-1.5 mb-4">
+                      {featuredPost.excerpt}
+                    </p>
+
+                    <div className="flex items-center gap-2 text-[10px] font-extrabold tracking-[0.15em] uppercase text-[#ba8426] font-sans pt-3 border-t border-white/10">
+                      Read Article
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                      </svg>
+                    </div>
+                  </div>
+                </motion.article>
+              </Link>
+
+              {/* RIGHT: 2 stacked side cards */}
+              <motion.div
+                initial="hidden"
+                whileInView="visible"
                 viewport={{ once: true, margin: '-80px' }}
-                transition={{ duration: 0.7, ease: 'easeOut' }}
-                className="relative rounded-[20px] overflow-hidden bg-[#1a1512] min-h-[400px] hover:-translate-y-1 hover:shadow-2xl transition-all duration-300"
+                variants={staggerContainer}
+                className="flex flex-col gap-4"
               >
-                {/* Background image */}
-                <div
-                  className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-105"
-                  style={{ backgroundImage: `url(${featuredPost.image})` }}
-                />
-
-                {/* Gradient overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
-
-                {/* Content overlay */}
-                <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6 lg:p-8 flex flex-col">
-                  <div className="flex items-center gap-2 mb-3 text-[13px] font-medium text-white/70 font-sans">
-                    <span className="inline-flex items-center gap-1.5">
-                      <ClockIcon />
-                      {featuredPost.readTime}
-                    </span>
-                    <span className="font-extrabold text-white/30">•</span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <DateIcon />
-                      {featuredPost.date}
-                    </span>
-                  </div>
-
-                  <h3 className="text-[1.5rem] md:text-[1.75rem] font-serif font-bold text-white leading-tight mb-2 group-hover:text-[#ba8426] transition-colors line-clamp-2">
-                    {featuredPost.title}
-                  </h3>
-
-                  <p className="text-sm font-sans text-white/60 leading-relaxed line-clamp-2 mt-1.5 mb-4">
-                    {featuredPost.excerpt}
-                  </p>
-
-                  <div className="flex items-center gap-2 text-[10px] font-extrabold tracking-[0.15em] uppercase text-[#ba8426] font-sans pt-3 border-t border-white/10">
-                    Read Article
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                    </svg>
-                  </div>
-                </div>
-              </motion.article>
-            </Link>
-
-            {/* RIGHT: 2 stacked side cards */}
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-80px' }}
-              variants={staggerContainer}
-              className="flex flex-col gap-4"
+                {sidePosts.map((post) => (
+                  <motion.div key={post.slug} variants={cardVariant}>
+                    <FeaturedSideCard post={post} />
+                  </motion.div>
+                ))}
+              </motion.div>
+            </div>
+          ) : (
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-center text-sm font-sans text-[#1a1512]/40 py-16 font-serif italic"
             >
-              {sidePosts.map((post) => (
-                <motion.div key={post.slug} variants={cardVariant}>
-                  <FeaturedSideCard post={post} />
-                </motion.div>
-              ))}
-            </motion.div>
-          </div>
+              Belum ada artikel yang tersedia.
+            </motion.p>
+          )}
         </div>
       </section>
 
@@ -812,6 +818,7 @@ export default function BlogsPage() {
         activeCategory={activeCategory}
         onSelectCategory={setActiveCategory}
         categories={categories}
+        totalPosts={blogPosts.length}
       />
 
       {/* ================================================================ */}
