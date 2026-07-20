@@ -41,3 +41,28 @@ body {
 .animate-fadeIn {
   animation: fadeIn 0.3s ease-out both;
 }
+
+/* ── Blog Content – pastikan teks hitam legam ── */
+.blog-header,
+.blog-header *,
+.blog-content,
+.blog-content * {
+  color: #000000 !important;
+}
+
+.dark .blog-header,
+.dark .blog-header *,
+.dark .blog-content,
+.dark .blog-content * {
+  color: #c4a882 !important;
+}
+
+/* Heading khusus tetap gunakan warna heading dark */
+.dark .blog-header h1,
+.dark .blog-header h2,
+.dark .blog-header h3,
+.dark .blog-content h1,
+.dark .blog-content h2,
+.dark .blog-content h3 {
+  color: #d5cfc9 !important;
+}

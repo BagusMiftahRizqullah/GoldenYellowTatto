@@ -154,7 +154,7 @@ export default function BlogPreviewPage() {
           </div>
 
           {/* Judul */}
-          <h1 className="text-[1.8rem] md:text-[2.5rem] lg:text-[3rem] font-serif font-bold text-[#1A1A1A] tracking-tight leading-tight mb-6">
+          <h1 className="text-[1.8rem] md:text-[2.5rem] lg:text-[3rem] font-serif font-bold text-[#000000] tracking-tight leading-tight mb-6">
             {data.title || "Untitled Blog"}
           </h1>
 
@@ -198,7 +198,7 @@ export default function BlogPreviewPage() {
 
           {/* Konten HTML dari RichTextEditor */}
           <div
-            className="prose prose-lg max-w-none prose-headings:font-serif prose-headings:text-[#1A1A1A] prose-headings:tracking-wide prose-h2:text-xl md:prose-h2:text-2xl prose-p:text-[15px] md:prose-p:text-base prose-p:font-sans prose-p:text-[#555] prose-p:leading-relaxed md:prose-p:leading-[1.85] prose-p:mb-5 prose-a:text-[#D4AF37] prose-img:max-w-full prose-img:my-8 prose-strong:text-[#1A1A1A] prose-ul:text-[#555] prose-ol:text-[#555]"
+            className="blog-content prose prose-lg max-w-none prose-headings:font-serif prose-headings:text-[#1A1A1A] prose-headings:tracking-wide prose-h2:text-xl md:prose-h2:text-2xl prose-p:text-[15px] md:prose-p:text-base prose-p:font-sans prose-p:text-[#555] prose-p:leading-relaxed md:prose-p:leading-[1.85] prose-p:mb-5 prose-a:text-[#D4AF37] prose-img:max-w-full prose-img:my-8 prose-strong:text-[#1A1A1A] prose-ul:text-[#555] prose-ol:text-[#555]"
             dangerouslySetInnerHTML={{
               __html:
                 data.content ||
