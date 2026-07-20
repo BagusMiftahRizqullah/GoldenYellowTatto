@@ -24,6 +24,8 @@ interface BlogPost {
 interface CategoryItem {
   label: string;
   value: string;
+  icon?: string;
+  count?: number;
 }
 
 interface BlogPageData {
@@ -46,7 +48,7 @@ const blogPosts: BlogPost[] = [
     title: 'Memilih Gaya Tattoo yang Tepat untuk Kepribadianmu',
     excerpt:
       'Dari fine line hingga traditional, setiap gaya tattoo membawa cerita berbeda. Temukan gaya yang paling mencerminkan dirimu dalam panduan lengkap ini.',
-    date: '15 June 2026',
+    date: '15 Jun 2026',
     category: 'Tattoo Styles',
     readTime: '6 min read',
     image: '/1tatoexample.webp',
@@ -58,7 +60,7 @@ const blogPosts: BlogPost[] = [
     title: 'Perawatan Tattoo Baru: Panduan Lengkap Minggu Pertama',
     excerpt:
       'Perawatan yang tepat di minggu pertama sangat menentukan hasil akhir tattoomu. Ikuti langkah-langkah penting dari artist kami.',
-    date: '02 June 2026',
+    date: '02 Jun 2026',
     category: 'Tattoo Care',
     readTime: '8 min read',
     image: '/2tatoexample.webp',
@@ -69,7 +71,7 @@ const blogPosts: BlogPost[] = [
     title: 'Sejarah Seni Tattoo di Bali: Dari Ritual hingga Modern',
     excerpt:
       'Bali memiliki sejarah panjang dalam seni rajah tubuh. Jelajahi perjalanan tattoo Bali dari tradisi sakral hingga studio modern di Canggu.',
-    date: '20 May 2026',
+    date: '20 Mei 2026',
     category: 'Inspiration',
     readTime: '10 min read',
     image: '/3tatoexample.webp',
@@ -80,7 +82,7 @@ const blogPosts: BlogPost[] = [
     title: 'Mengatasi Rasa Sakit Saat Sesi Tattoo: Tips dari Pro',
     excerpt:
       'Rasa sakit adalah bagian dari pengalaman tattoo, tapi ada banyak cara untuk mengelolanya. Simak tips dari artist berpengalaman kami.',
-    date: '08 May 2026',
+    date: '08 Mei 2026',
     category: 'Tattoo Care',
     readTime: '5 min read',
     image: '/4tatoexample.webp',
@@ -91,7 +93,7 @@ const blogPosts: BlogPost[] = [
     title: 'Tren Tattoo 2026: Apa yang Akan Populer Tahun Ini?',
     excerpt:
       'Dari micro-realism hingga abstract watercolor, inilah prediksi tren tattoo yang akan mendominasi tahun 2026 di Bali dan dunia.',
-    date: '22 April 2026',
+    date: '22 Apr 2026',
     category: 'Tattoo Styles',
     readTime: '7 min read',
     image: '/5tatoexample.webp',
@@ -102,7 +104,7 @@ const blogPosts: BlogPost[] = [
     title: 'Konsultasi Tattoo Pertama: Apa yang Harus Kamu Persiapkan?',
     excerpt:
       'Pertama kali konsultasi tattoo? Jangan khawatir. Kami akan memandumu melalui seluruh proses dari ide hingga desain final.',
-    date: '10 April 2026',
+    date: '10 Apr 2026',
     category: 'Inspiration',
     readTime: '6 min read',
     image: '/6tatoexample.webp',
@@ -150,6 +152,52 @@ function CategoryBadge({
   );
 }
 
+function DateIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+    </svg>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </svg>
+  );
+}
+
+function FilterIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  );
+}
+
+function ArrowRightIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </svg>
+  );
+}
+
 // ────────────────────────────────────────────────────────────────
 // Animation Variants
 // ────────────────────────────────────────────────────────────────
@@ -165,28 +213,166 @@ const fadeUpVariant = {
 const staggerContainer = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.1 },
+    transition: { staggerChildren: 0.08 },
   },
 };
 
 const cardVariant = {
-  hidden: { opacity: 0, y: 28 },
+  hidden: { opacity: 0, y: 24 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.55, ease: 'easeOut' as const },
+    transition: { duration: 0.5, ease: 'easeOut' as const },
   },
 };
 
 // ────────────────────────────────────────────────────────────────
-// Blog Card (reusable)
+// Filter Popup Component (Mobile)
+// ────────────────────────────────────────────────────────────────
+function FilterPopup({
+  isOpen,
+  onClose,
+  activeCategory,
+  onSelectCategory,
+  categories,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  activeCategory: string;
+  onSelectCategory: (cat: string) => void;
+  categories: CategoryItem[];
+}) {
+  const [tab, setTab] = useState<'categories' | 'tags'>('categories');
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 z-[10000] flex items-center justify-center p-6 animate-[fadeIn_0.2s_ease]">
+      <div className="bg-white rounded-2xl w-full max-w-[680px] h-[70vh] flex flex-col shadow-2xl animate-[popupSlideIn_0.25s_ease] overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-center pt-5 px-6 pb-0 flex-shrink-0 relative">
+          <div className="inline-flex bg-[#1a1512]/5 rounded-full p-1 gap-1">
+            <button
+              onClick={() => setTab('categories')}
+              className={`px-7 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 ${
+                tab === 'categories'
+                  ? 'bg-[#ba8426] text-white shadow-md shadow-[#ba8426]/30'
+                  : 'text-[#1a1512]/50 hover:text-[#1a1512]'
+              }`}
+            >
+              Categories
+            </button>
+            <button
+              onClick={() => setTab('tags')}
+              className={`px-7 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 ${
+                tab === 'tags'
+                  ? 'bg-[#ba8426] text-white shadow-md shadow-[#ba8426]/30'
+                  : 'text-[#1a1512]/50 hover:text-[#1a1512]'
+              }`}
+            >
+              Tags
+            </button>
+          </div>
+          <button
+            onClick={onClose}
+            className="absolute right-6 top-5 w-9 h-9 flex items-center justify-center bg-[#1a1512]/5 border-none rounded-full text-[#1a1512]/50 hover:bg-[#1a1512]/10 hover:text-[#1a1512] transition-all duration-150"
+          >
+            <CloseIcon />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="p-6 overflow-y-auto flex-1">
+          {tab === 'categories' && (
+            <div className="grid grid-cols-2 gap-3">
+              {categories.map((cat) => (
+                <button
+                  key={cat.value}
+                  onClick={() => {
+                    onSelectCategory(cat.value);
+                    onClose();
+                  }}
+                  className={`flex items-center gap-4 p-5 bg-white border rounded-2xl text-left transition-all duration-200 hover:border-[#ba8426] hover:shadow-lg hover:shadow-[#ba8426]/5 hover:-translate-y-0.5 ${
+                    activeCategory === cat.value
+                      ? 'border-[#ba8426] bg-[#ba8426]/[0.04]'
+                      : 'border-[#C4BCB3]/30'
+                  }`}
+                >
+                  <div className="w-[72px] h-[72px] rounded-2xl bg-[#1a1512]/5 flex items-center justify-center flex-shrink-0">
+                    <span className="text-2xl font-extrabold text-[#ba8426]">
+                      {cat.label === 'All' ? '✦' : '#'}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                    <span className="font-semibold text-[1.0625rem] text-[#1a1512]">
+                      {cat.label}
+                    </span>
+                    <span className="text-[0.8125rem] text-[#1a1512]/30 font-medium">
+                      {cat.value === 'all'
+                        ? `${blogPosts.length} posts`
+                        : `${blogPosts.filter((p) => p.category === cat.value).length} posts`}
+                    </span>
+                  </div>
+                  {activeCategory === cat.value && (
+                    <span className="text-[0.6875rem] font-bold text-white bg-[#ba8426] px-2.5 py-1 rounded-full absolute top-2.5 right-3">
+                      Current
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {tab === 'tags' && (
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { label: 'Tattoo in Bali', color: '#f59e0b' },
+                { label: 'Tattoo Care', color: '#ba8426' },
+                { label: 'First Tattoo', color: '#10b981' },
+                { label: 'Fine Line', color: '#3b82f6' },
+                { label: 'Traditional', color: '#8b5cf6' },
+                { label: 'Watercolor', color: '#ec4899' },
+                { label: 'Japanese', color: '#ef4444' },
+                { label: 'Minimalist', color: '#6366f1' },
+              ].map((tag) => (
+                <div
+                  key={tag.label}
+                  className="flex items-center gap-4 p-5 bg-white border border-[#C4BCB3]/30 rounded-2xl transition-all duration-200 hover:border-[#ba8426] hover:shadow-lg hover:shadow-[#ba8426]/5 hover:-translate-y-0.5 cursor-pointer"
+                >
+                  <div
+                    className="w-[72px] h-[72px] rounded-2xl flex items-center justify-center text-white font-extrabold text-lg flex-shrink-0"
+                    style={{ backgroundColor: tag.color }}
+                  >
+                    #
+                  </div>
+                  <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                    <span className="font-semibold text-[1.0625rem] text-[#1a1512] truncate">
+                      {tag.label}
+                    </span>
+                    <span className="text-[0.8125rem] text-[#1a1512]/30 font-medium">
+                      posts
+                    </span>
+                  </div>
+                  <ArrowRightIcon />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────
+// Standard Blog Card
 // ────────────────────────────────────────────────────────────────
 function BlogCard({ post }: { post: BlogPost }) {
   return (
     <Link href={`/blogs/${post.slug}`} className="group block h-full">
-      <article className="flex flex-col h-full">
+      <article className="flex flex-col h-full bg-white rounded-[20px] overflow-hidden border border-[#C4BCB3]/20 shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
         {/* Image */}
-        <div className="relative aspect-[4/3] overflow-hidden mb-5 bg-[#1a1512]">
+        <div className="relative aspect-[4/3] overflow-hidden bg-[#1a1512]">
           <Image
             src={post.image}
             alt={post.title}
@@ -194,51 +380,146 @@ function BlogCard({ post }: { post: BlogPost }) {
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
-          {/* Gold border reveal on hover */}
-          <div className="absolute inset-3 border border-[#ba8426]/0 group-hover:border-[#ba8426]/40 transition-colors duration-500 pointer-events-none" />
-          {/* Category badge */}
           <div className="absolute top-3 left-3">
             <CategoryBadge>{post.category}</CategoryBadge>
           </div>
         </div>
 
-        {/* Meta */}
-        <div className="flex items-center gap-2 mb-2 flex-wrap">
-          <span className="text-[10px] font-medium tracking-[0.1em] uppercase text-[#1a1512]/40 font-sans">
-            {post.readTime}
+        {/* Content */}
+        <div className="flex flex-col flex-1 p-5">
+          {/* Meta row */}
+          <div className="flex items-center gap-2 mb-2.5 flex-wrap">
+            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#1a1512]/35 font-sans">
+              <ClockIcon />
+              {post.readTime}
+            </span>
+            <span className="text-[10px] font-extrabold text-[#1a1512]/15">•</span>
+            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#1a1512]/35 font-sans">
+              <DateIcon />
+              {post.date}
+            </span>
+          </div>
+
+          {/* Title */}
+          <h3 className="text-[15px] md:text-base font-serif font-bold text-[#1a1512] leading-snug mb-2 group-hover:text-[#ba8426] transition-colors line-clamp-2">
+            {post.title}
+          </h3>
+
+          {/* Excerpt */}
+          <p className="text-[11px] md:text-xs font-sans text-[#1a1512]/45 leading-relaxed mb-4 flex-1 line-clamp-2">
+            {post.excerpt}
+          </p>
+
+          {/* Read more */}
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold tracking-[0.15em] uppercase text-[#ba8426] font-sans group-hover:tracking-[0.22em] transition-all duration-300 mt-auto">
+            Read Article
+            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
           </span>
-          <span className="text-[10px] font-extrabold text-[#1a1512]/20">
-            •
-          </span>
-          <span className="text-[10px] font-medium tracking-[0.1em] uppercase text-[#1a1512]/40 font-sans">
-            {post.date}
-          </span>
-          {post.author && (
-            <>
-              <span className="text-[10px] font-extrabold text-[#1a1512]/20">
-                •
-              </span>
-              <span className="text-[10px] font-medium tracking-[0.1em] uppercase text-[#1a1512]/40 font-sans">
-                {post.author}
-              </span>
-            </>
-          )}
+        </div>
+      </article>
+    </Link>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────
+// Featured Side Card (for the right column)
+// ────────────────────────────────────────────────────────────────
+function FeaturedSideCard({ post }: { post: BlogPost }) {
+  return (
+    <Link href={`/blogs/${post.slug}`} className="group block">
+      <article className="flex items-stretch bg-white rounded-2xl overflow-hidden border border-[#C4BCB3]/20 shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 flex-1">
+        {/* Thumbnail */}
+        <div className="relative w-[120px] md:w-[140px] lg:w-[160px] flex-shrink-0 bg-[#1a1512] overflow-hidden">
+          <Image
+            src={post.image}
+            alt={post.title}
+            fill
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            sizes="160px"
+          />
         </div>
 
-        {/* Title */}
-        <h3 className="text-base md:text-lg font-serif font-bold text-[#1a1512] leading-tight mb-2 group-hover:text-[#ba8426] transition-colors line-clamp-2">
-          {post.title}
-        </h3>
+        {/* Content */}
+        <div className="flex flex-col justify-center p-4 md:p-5 flex-1 min-w-0">
+          <CategoryBadge>{post.category}</CategoryBadge>
+          <h3 className="text-sm md:text-[15px] font-serif font-bold text-[#1a1512] leading-snug mt-2 mb-1.5 group-hover:text-[#ba8426] transition-colors line-clamp-2">
+            {post.title}
+          </h3>
+          <div className="flex items-center gap-2 flex-wrap text-[10px] font-medium text-[#1a1512]/35 font-sans">
+            <span className="inline-flex items-center gap-1">
+              <ClockIcon />
+              {post.readTime}
+            </span>
+            <span className="font-extrabold text-[#1a1512]/15">•</span>
+            <span className="inline-flex items-center gap-1">
+              <DateIcon />
+              {post.date}
+            </span>
+          </div>
+        </div>
+      </article>
+    </Link>
+  );
+}
 
-        {/* Excerpt */}
-        <p className="text-[12px] md:text-[13px] font-sans text-[#1a1512]/50 leading-relaxed mb-3 flex-1 line-clamp-3">
-          {post.excerpt}
-        </p>
+// ────────────────────────────────────────────────────────────────
+// Hero Blog Card (spans full grid width)
+// ────────────────────────────────────────────────────────────────
+function HeroBlogCard({ post }: { post: BlogPost }) {
+  return (
+    <Link href={`/blogs/${post.slug}`} className="group block">
+      <article className="grid grid-cols-1 md:grid-cols-2 bg-white rounded-[20px] overflow-hidden border border-[#C4BCB3]/20 shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+        {/* Image */}
+        <div className="relative aspect-[16/10] md:aspect-auto md:min-h-[360px] bg-[#1a1512] overflow-hidden m-2.5 rounded-[14px]">
+          <Image
+            src={post.image}
+            alt={post.title}
+            fill
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            sizes="(max-width: 768px) 100vw, 50vw"
+          />
+          <div className="absolute top-3 left-3">
+            <CategoryBadge large>{post.category}</CategoryBadge>
+          </div>
+        </div>
 
-        {/* Read more */}
-        <span className="text-[10px] font-extrabold tracking-[0.15em] uppercase text-[#ba8426] font-sans group-hover:tracking-[0.25em] transition-all duration-300">
-          Read Article →
-        </span>
+        {/* Content */}
+        <div className="flex flex-col justify-center p-8 md:p-8 lg:p-10">
+          <div className="flex items-center gap-2 mb-4 text-[13px] font-medium text-[#1a1512]/35 font-sans">
+            <span className="inline-flex items-center gap-1.5">
+              <ClockIcon />
+              {post.readTime}
+            </span>
+            <span className="font-extrabold text-[#1a1512]/15">•</span>
+            <span className="inline-flex items-center gap-1.5">
+              <DateIcon />
+              {post.date}
+            </span>
+            {post.author && (
+              <>
+                <span className="font-extrabold text-[#1a1512]/15">•</span>
+                <span>{post.author}</span>
+              </>
+            )}
+          </div>
+
+          <h3 className="text-[1.5rem] md:text-[1.8rem] lg:text-[2rem] font-serif font-bold text-[#1a1512] leading-tight mb-3 group-hover:text-[#ba8426] transition-colors line-clamp-3">
+            {post.title}
+          </h3>
+
+          <p className="text-sm md:text-[15px] font-sans text-[#1a1512]/45 leading-relaxed mb-5 line-clamp-3">
+            {post.excerpt}
+          </p>
+
+          <span className="inline-flex items-center gap-2 text-[10px] font-extrabold tracking-[0.15em] uppercase text-[#ba8426] font-sans group-hover:tracking-[0.22em] transition-all duration-300">
+            Read Article
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </span>
+        </div>
       </article>
     </Link>
   );
@@ -249,17 +530,22 @@ function BlogCard({ post }: { post: BlogPost }) {
 // ────────────────────────────────────────────────────────────────
 export default function BlogsPage() {
   const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [filterOpen, setFilterOpen] = useState(false);
   const { data: blogPageData } = usePublicLandingPageSection("page_blog") as { data: BlogPageData | null | undefined };
 
   const pageTitle = blogPageData?.title || 'OUR BLOG';
   const pageDescription =
     blogPageData?.description ||
     'Stories, inspiration, tattoo care, and artistic insights from the Golden Yellow studio.';
-  const ctaText = blogPageData?.primaryButtonText || 'Book Consultation';
-  const ctaLink = blogPageData?.primaryButtonLink || '/booking';
 
   const featuredPost = useMemo(
     () => blogPosts.find((p) => p.featured) || blogPosts[0],
+    [],
+  );
+
+  // Sidebar posts (non-featured) for the right column
+  const sidePosts = useMemo(
+    () => blogPosts.filter((p) => !p.featured).slice(0, 2),
     [],
   );
 
@@ -274,7 +560,6 @@ export default function BlogsPage() {
       {/* 1. HERO                                                          */}
       {/* ================================================================ */}
       <section className="relative h-[55vh] md:h-[65vh] min-h-[450px] flex items-center justify-center bg-[#0f0b0a] overflow-hidden">
-        {/* Background Image */}
         <Image
           src="/hero-bg.webp"
           alt={pageTitle}
@@ -284,14 +569,11 @@ export default function BlogsPage() {
           sizes="100vw"
         />
 
-        {/* Overlays */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#0f0b0a]/70 via-[#0f0b0a]/50 to-[#0f0b0a]/85" />
         <div className="absolute inset-0 bg-gradient-to-tr from-[#ba8426]/10 via-transparent to-transparent" />
 
-        {/* Gold radial glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#ba8426]/[0.05] rounded-full blur-3xl pointer-events-none" />
 
-        {/* Content */}
         <motion.div
           initial="hidden"
           animate="visible"
@@ -332,14 +614,13 @@ export default function BlogsPage() {
           </motion.p>
         </motion.div>
 
-        {/* Gradient transition */}
         <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#f4efed] to-transparent pointer-events-none" />
       </section>
 
       {/* ================================================================ */}
-      {/* 2. FEATURED ARTICLE                                               */}
+      {/* 2. FEATURED POSTS — 3:2 Grid Layout                              */}
       {/* ================================================================ */}
-      <section className="py-16 md:py-24 bg-[#f4efed] relative overflow-hidden">
+      <section className="py-10 md:py-16 bg-[#f4efed] relative overflow-hidden">
         {/* Paper texture */}
         <div
           className="absolute inset-0 opacity-[0.025] pointer-events-none"
@@ -352,144 +633,135 @@ export default function BlogsPage() {
         />
 
         <div className="container mx-auto px-4 lg:px-12 relative z-10">
+          {/* Section header */}
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: '-100px' }}
             variants={fadeUpVariant}
-            className="text-center mb-12"
+            className="text-center mb-10"
           >
-            <div className="flex items-center justify-center gap-3 mb-6">
+            <div className="flex items-center justify-center gap-3 mb-4">
               <span className="block w-8 h-px bg-[#ba8426]/60" />
               <p className="text-[10px] font-bold tracking-[0.25em] uppercase text-[#ba8426] font-sans">
-                Featured
+                Featured Posts
               </p>
             </div>
           </motion.div>
 
-          <Link href={`/blogs/${featuredPost.slug}`} className="group block">
-            <motion.article
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.8, ease: 'easeOut' }}
-              className="flex flex-col lg:flex-row items-stretch bg-[#faf7f3] border border-[#C4BCB3]/20 shadow-xl shadow-[#1a1512]/5 overflow-hidden"
-            >
-              {/* Image */}
-              <div className="w-full lg:w-7/12 relative aspect-[16/10] lg:aspect-auto overflow-hidden bg-[#1a1512]">
-                <Image
-                  src={featuredPost.image}
-                  alt={featuredPost.title}
-                  fill
-                  className="object-cover transition-transform duration-800 ease-out group-hover:scale-105"
-                  sizes="(max-width: 1024px) 100vw, 60vw"
+          {/* Featured Grid: 3fr 2fr (left: main, right: 2 stacked) */}
+          <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-5">
+            {/* LEFT: Primary featured (large image overlay) */}
+            <Link href={`/blogs/${featuredPost.slug}`} className="group block">
+              <motion.article
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-80px' }}
+                transition={{ duration: 0.7, ease: 'easeOut' }}
+                className="relative rounded-[20px] overflow-hidden bg-[#1a1512] min-h-[400px] hover:-translate-y-1 hover:shadow-2xl transition-all duration-300"
+              >
+                {/* Background image */}
+                <div
+                  className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-105"
+                  style={{ backgroundImage: `url(${featuredPost.image})` }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-tr from-[#1a1512]/40 to-transparent" />
-                <div className="absolute top-4 left-4">
-                  <CategoryBadge large>{featuredPost.category}</CategoryBadge>
+
+                {/* Gradient overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
+
+                {/* Content overlay */}
+                <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6 lg:p-8 flex flex-col">
+                  <div className="flex items-center gap-2 mb-3 text-[13px] font-medium text-white/70 font-sans">
+                    <span className="inline-flex items-center gap-1.5">
+                      <ClockIcon />
+                      {featuredPost.readTime}
+                    </span>
+                    <span className="font-extrabold text-white/30">•</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <DateIcon />
+                      {featuredPost.date}
+                    </span>
+                  </div>
+
+                  <h3 className="text-[1.5rem] md:text-[1.75rem] font-serif font-bold text-white leading-tight mb-2 group-hover:text-[#ba8426] transition-colors line-clamp-2">
+                    {featuredPost.title}
+                  </h3>
+
+                  <p className="text-sm font-sans text-white/60 leading-relaxed line-clamp-2 mt-1.5 mb-4">
+                    {featuredPost.excerpt}
+                  </p>
+
+                  <div className="flex items-center gap-2 text-[10px] font-extrabold tracking-[0.15em] uppercase text-[#ba8426] font-sans pt-3 border-t border-white/10">
+                    Read Article
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                    </svg>
+                  </div>
                 </div>
-              </div>
+              </motion.article>
+            </Link>
 
-              {/* Content */}
-              <div className="w-full lg:w-5/12 flex flex-col justify-center p-8 md:p-12 lg:p-14">
-                <GoldDivider />
-
-                <h2 className="text-[1.4rem] md:text-[1.8rem] lg:text-[2rem] font-serif font-bold text-[#1a1512] leading-tight mt-3 mb-4 group-hover:text-[#ba8426] transition-colors">
-                  {featuredPost.title}
-                </h2>
-
-                <p className="text-sm md:text-[15px] font-sans text-[#1a1512]/55 leading-relaxed mb-6">
-                  {featuredPost.excerpt}
-                </p>
-
-                {/* Meta */}
-                <div className="flex items-center gap-3 mb-6 text-[10px] font-medium tracking-[0.1em] uppercase text-[#1a1512]/40 font-sans">
-                  <span>{featuredPost.author}</span>
-                  <span className="font-extrabold text-[#1a1512]/20">•</span>
-                  <span>{featuredPost.date}</span>
-                  <span className="font-extrabold text-[#1a1512]/20">•</span>
-                  <span>{featuredPost.readTime}</span>
-                </div>
-
-                <span className="inline-flex items-center gap-2 text-[10px] font-extrabold tracking-[0.15em] uppercase text-[#ba8426] font-sans group-hover:tracking-[0.25em] transition-all duration-300">
-                  Read Article
-                  <svg
-                    className="w-3.5 h-3.5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M17 8l4 4m0 0l-4 4m4-4H3"
-                    />
-                  </svg>
-                </span>
-              </div>
-            </motion.article>
-          </Link>
+            {/* RIGHT: 2 stacked side cards */}
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-80px' }}
+              variants={staggerContainer}
+              className="flex flex-col gap-4"
+            >
+              {sidePosts.map((post) => (
+                <motion.div key={post.slug} variants={cardVariant}>
+                  <FeaturedSideCard post={post} />
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
         </div>
       </section>
 
       {/* ================================================================ */}
-      {/* 3. BLOG CATEGORIES                                                */}
+      {/* 3. ALL POSTS                                                      */}
       {/* ================================================================ */}
-      <section className="py-10 bg-[#f4efed]">
+      <section className="py-10 md:py-20 bg-[#f4efed]">
         <div className="container mx-auto px-4 lg:px-12">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="flex items-center justify-center flex-wrap gap-2 md:gap-3"
-            role="tablist"
-            aria-label="Blog categories"
-          >
+          {/* Header with Filter */}
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-3.5">
+              <span className="block w-8 h-px bg-[#ba8426]/60" />
+              <h2 className="text-[1.4rem] md:text-[1.8rem] font-serif font-bold text-[#1a1512]">
+                All Posts
+              </h2>
+              <span className="block w-8 h-px bg-[#ba8426]/60 hidden md:block" />
+            </div>
+
+            {/* Desktop filter button */}
+            <button
+              onClick={() => setFilterOpen(true)}
+              className="hidden md:inline-flex items-center gap-2 px-5 py-2.5 bg-[#ba8426] text-white rounded-full text-sm font-semibold hover:bg-[#D4AF37] transition-colors duration-200 shadow-md shadow-[#ba8426]/30"
+            >
+              <FilterIcon />
+              Filter
+            </button>
+          </div>
+
+          {/* Mobile: browse tabs (pill-style) */}
+          <div className="flex md:hidden items-center gap-1 bg-[#1a1512]/5 rounded-full p-1 mb-6 overflow-x-auto">
             {categories.map((cat) => (
               <button
                 key={cat.value}
-                role="tab"
-                aria-selected={activeCategory === cat.value}
                 onClick={() => setActiveCategory(cat.value)}
-                className={`text-[10px] md:text-[11px] font-extrabold tracking-[0.12em] uppercase px-5 py-2.5 transition-all duration-300 font-sans border ${
+                className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
                   activeCategory === cat.value
-                    ? 'bg-[#ba8426] border-[#ba8426] text-white'
-                    : 'bg-transparent border-[#C4BCB3]/30 text-[#1a1512]/50 hover:border-[#ba8426]/50 hover:text-[#1a1512]'
+                    ? 'bg-[#ba8426] text-white shadow-md shadow-[#ba8426]/30'
+                    : 'text-[#1a1512]/50 hover:text-[#1a1512]'
                 }`}
               >
                 {cat.label}
               </button>
             ))}
-          </motion.div>
-        </div>
-      </section>
+          </div>
 
-      {/* ================================================================ */}
-      {/* 4. LATEST ARTICLES                                                */}
-      {/* ================================================================ */}
-      <section className="py-16 md:py-24 bg-[#f4efed]">
-        <div className="container mx-auto px-4 lg:px-12">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-80px' }}
-            variants={fadeUpVariant}
-            className="text-center mb-14 md:mb-18"
-          >
-            <div className="flex items-center justify-center gap-3 mb-6">
-              <span className="block w-8 h-px bg-[#ba8426]/60" />
-              <p className="text-[10px] font-bold tracking-[0.25em] uppercase text-[#ba8426] font-sans">
-                Latest Articles
-              </p>
-            </div>
-            <h2 className="text-[1.6rem] md:text-[2.2rem] font-serif font-bold text-[#1a1512]">
-              Fresh from the{' '}
-              <span className="italic font-normal text-[#ba8426]">Journal</span>
-            </h2>
-          </motion.div>
-
+          {/* Grid: 3 columns. First card spans 2 cols as hero */}
           <AnimatePresence mode="wait">
             <motion.div
               key={activeCategory}
@@ -497,13 +769,27 @@ export default function BlogsPage() {
               animate="visible"
               exit="hidden"
               variants={staggerContainer}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6"
             >
-              {filteredPosts.map((post) => (
-                <motion.div key={post.slug} variants={cardVariant}>
-                  <BlogCard post={post} />
-                </motion.div>
-              ))}
+              {filteredPosts.map((post, index) => {
+                // First post in the "all posts" section becomes a hero card spanning full width
+                if (index === 0) {
+                  return (
+                    <motion.div
+                      key={post.slug}
+                      variants={cardVariant}
+                      className="col-span-1 md:col-span-2 lg:col-span-3"
+                    >
+                      <HeroBlogCard post={post} />
+                    </motion.div>
+                  );
+                }
+                return (
+                  <motion.div key={post.slug} variants={cardVariant}>
+                    <BlogCard post={post} />
+                  </motion.div>
+                );
+              })}
             </motion.div>
           </AnimatePresence>
 
@@ -519,11 +805,19 @@ export default function BlogsPage() {
         </div>
       </section>
 
+      {/* Filter Popup (Mobile) */}
+      <FilterPopup
+        isOpen={filterOpen}
+        onClose={() => setFilterOpen(false)}
+        activeCategory={activeCategory}
+        onSelectCategory={setActiveCategory}
+        categories={categories}
+      />
+
       {/* ================================================================ */}
-      {/* 5. NEWSLETTER CTA                                                  */}
+      {/* 4. NEWSLETTER CTA                                                  */}
       {/* ================================================================ */}
       <section className="py-20 md:py-28 bg-[#0f0b0a] border-y border-[#F5EFE6]/5 relative overflow-hidden">
-        {/* Decorative elements */}
         <div className="absolute top-0 left-0 w-64 h-64 border-l border-t border-[#ba8426]/10 pointer-events-none" />
         <div className="absolute bottom-0 right-0 w-64 h-64 border-r border-b border-[#ba8426]/10 pointer-events-none" />
 
@@ -590,6 +884,18 @@ export default function BlogsPage() {
           </motion.div>
         </div>
       </section>
+
+      {/* Global keyframe styles */}
+      <style jsx global>{`
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes popupSlideIn {
+          from { opacity: 0; transform: translateY(12px) scale(0.98); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+      `}</style>
     </main>
   );
 }
