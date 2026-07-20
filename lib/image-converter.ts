@@ -11,19 +11,35 @@ const CONVERTIBLE_TYPES = new Set([
   "image/png",
 ]);
 
+/** Target maksimal ukuran file hasil kompresi (2MB) */
+const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+
+/** Kualitas minimal WebP sebelum resize paksa (tidak boleh < 10) */
+const MIN_QUALITY = 10;
+
+/** Dimensi maksimal sisi terpanjang saat resize paksa */
+const MAX_DIMENSION = 2048;
+
 export interface ConvertedImage {
   buffer: Buffer;
   contentType: string;
 }
 
 /**
- * Konversi buffer gambar ke WebP jika formatnya mendukung.
+ * Konversi buffer gambar ke WebP dengan kompresi adaptif.
+ * 
+ * Algoritma:
+ * 1. Konversi ke WebP dengan quality 80
+ * 2. Jika > 2MB, turunkan quality secara bertahap (80 → 70 → 60 → ... → 10)
+ * 3. Jika masih > 2MB di quality 10, perkecil dimensi maksimal ke 2048px
+ * 4. Jika masih > 2MB, lanjutkan perkecil dimensi (2048 → 1600 → 1200 → 800)
+ * 
  * Untuk format non-gambar (video) atau format yang tidak perlu dikonversi
  * (SVG, GIF, WebP existing), return buffer asli tanpa perubahan.
  *
  * @param buffer - Buffer file hasil upload
  * @param contentType - MIME type file (misal "image/jpeg")
- * @returns ConvertedImage dengan buffer hasil konversi dan content-type baru
+ * @returns ConvertedImage dengan buffer hasil kompresi dan content-type baru
  */
 export async function convertToWebP(
   buffer: Buffer,
@@ -43,21 +59,112 @@ export async function convertToWebP(
   }
 
   try {
-    const convertedBuffer = await sharp(buffer)
-      .webp({ quality: 80 })
-      .toBuffer();
-
     const originalSize = buffer.length;
-    const convertedSize = convertedBuffer.length;
+    const image = sharp(buffer);
+    const metadata = await image.metadata();
+    const originalWidth = metadata.width || 0;
+    const originalHeight = metadata.height || 0;
+
+    // ─── Tahap 1: Konversi ke WebP dengan penurunan quality ───
+    let result: Buffer | null = null;
+    let usedQuality = 80;
+
+    for (let quality = 80; quality >= MIN_QUALITY; quality -= 10) {
+      const webpBuffer = await sharp(buffer)
+        .webp({ quality })
+        .toBuffer();
+
+      if (webpBuffer.length <= MAX_FILE_SIZE) {
+        result = webpBuffer;
+        usedQuality = quality;
+        break;
+      }
+
+      console.log(
+        `[image-converter] WebP q${quality}: ${(webpBuffer.length / 1024).toFixed(1)}KB, masih > 2MB, coba q${quality - 10}...`
+      );
+    }
+
+    // ─── Tahap 2: Jika masih > 2MB di quality 10, resize dimensi ───
+    if (!result) {
+      console.log(
+        `[image-converter] Quality minimal (${MIN_QUALITY}) masih > 2MB, resize dimensi...`
+      );
+
+      for (const maxDim of [2048, 1600, 1200, 800]) {
+        // Hitung dimensi baru (pertahankan aspect ratio)
+        let newWidth = originalWidth;
+        let newHeight = originalHeight;
+
+        if (originalWidth > originalHeight && originalWidth > maxDim) {
+          newWidth = maxDim;
+          newHeight = Math.round(originalHeight * (maxDim / originalWidth));
+        } else if (originalHeight > maxDim) {
+          newHeight = maxDim;
+          newWidth = Math.round(originalWidth * (maxDim / originalHeight));
+        }
+
+        if (newWidth === originalWidth && newHeight === originalHeight) {
+          // Dimensi sudah lebih kecil dari maxDim, tidak perlu resize dimensi
+          // Gunakan hasil quality 10 apa adanya
+          result = await sharp(buffer).webp({ quality: MIN_QUALITY }).toBuffer();
+          usedQuality = MIN_QUALITY;
+          console.log(
+            `[image-converter] Dimensi asli (${originalWidth}x${originalHeight}) sudah <= ${maxDim}px, gunakan q${MIN_QUALITY}`
+          );
+          break;
+        }
+
+        const resizedBuffer = await sharp(buffer)
+          .resize(newWidth, newHeight, { fit: "inside", withoutEnlargement: true })
+          .webp({ quality: MIN_QUALITY })
+          .toBuffer();
+
+        console.log(
+          `[image-converter] Resize ${originalWidth}x${originalHeight} → ${newWidth}x${newHeight} @ q${MIN_QUALITY}: ${(resizedBuffer.length / 1024).toFixed(1)}KB`
+        );
+
+        if (resizedBuffer.length <= MAX_FILE_SIZE) {
+          result = resizedBuffer;
+          usedQuality = MIN_QUALITY;
+          break;
+        }
+      }
+    }
+
+    // ─── Fallback: jika semua gagal, gunakan hasil resize terkecil ───
+    if (!result) {
+      console.log(
+        `[image-converter] ⚠️ Semua upaya kompresi gagal, gunakan resize 800px @ q10 sebagai fallback`
+      );
+      const imageForResize = sharp(buffer);
+      const meta = await imageForResize.metadata();
+      let fw = meta.width || 800;
+      let fh = meta.height || 800;
+      const longest = Math.max(fw, fh);
+      if (longest > 800) {
+        const ratio = 800 / longest;
+        fw = Math.round(fw * ratio);
+        fh = Math.round(fh * ratio);
+      }
+      result = await sharp(buffer)
+        .resize(fw, fh, { fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 10 })
+        .toBuffer();
+      usedQuality = 10;
+    }
+
+    const convertedSize = result.length;
 
     console.log(
-      `[image-converter] Konversi berhasil: ${contentType} → image/webp | ` +
+      `[image-converter] ✅ Kompresi selesai: ${contentType} → image/webp | ` +
       `Ukuran: ${(originalSize / 1024).toFixed(1)}KB → ${(convertedSize / 1024).toFixed(1)}KB ` +
-      `(${((1 - convertedSize / originalSize) * 100).toFixed(0)}% lebih kecil)`
+      `(${((1 - convertedSize / originalSize) * 100).toFixed(0)}% lebih kecil) | ` +
+      `q${usedQuality}`
     );
 
     return {
-      buffer: convertedBuffer,
+      buffer: result,
       contentType: "image/webp",
     };
   } catch (error) {
