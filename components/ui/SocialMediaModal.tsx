@@ -4,16 +4,31 @@ import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, MessageCircle } from "lucide-react";
 import { useUIStore } from "@/stores/uiStore";
+import { useSettings } from "@/hooks/usePublicQueries";
 
 /**
- * Data sosial media yang ditampilkan di modal.
- * Menampilkan WhatsApp, Instagram, dan Facebook.
+ * Data sosial media default — digunakan sebagai fallback
+ * jika SiteSetting belum dikonfigurasi.
  */
-const SOCIAL_LINKS = [
+const DEFAULT_SOCIAL_LINKS = {
+  social_whatsapp: "https://wa.me/6282111445704",
+  social_instagram: "https://www.instagram.com/goldenyellow_bali",
+  social_facebook: "https://facebook.com/goldenyellowtattoo",
+};
+
+/** Definisi visual per platform (warna, gradien, ikon). */
+const PLATFORM_CONFIG: Record<
+  string,
   {
-    id: "whatsapp",
+    label: string;
+    color: string;
+    bgGradient: string;
+    shadowColor: string;
+    icon: React.ReactNode;
+  }
+> = {
+  whatsapp: {
     label: "WhatsApp",
-    url: "https://wa.me/6282111445704",
     color: "#25D366",
     bgGradient: "from-[#075e54] via-[#128c7e] to-[#25D366]",
     shadowColor: "shadow-[#25D366]/30",
@@ -23,10 +38,8 @@ const SOCIAL_LINKS = [
       </svg>
     ),
   },
-  {
-    id: "instagram",
+  instagram: {
     label: "Instagram",
-    url: "https://www.instagram.com/goldenyellow_bali",
     color: "#E1306C",
     bgGradient:
       "from-[#f09433] via-[#e6683c] via-[#dc2743] via-[#cc2366] to-[#bc1888]",
@@ -37,10 +50,8 @@ const SOCIAL_LINKS = [
       </svg>
     ),
   },
-  {
-    id: "facebook",
+  facebook: {
     label: "Facebook",
-    url: "https://facebook.com/goldenyellowtattoo",
     color: "#1877F2",
     bgGradient: "from-[#166fe5] to-[#1877F2]",
     shadowColor: "shadow-[#1877F2]/30",
@@ -50,10 +61,54 @@ const SOCIAL_LINKS = [
       </svg>
     ),
   },
-];
+};
+
+/** Key SiteSetting → platform id mapping. */
+const SOCIAL_SETTING_KEYS: Record<string, string> = {
+  social_whatsapp: "whatsapp",
+  social_instagram: "instagram",
+  social_facebook: "facebook",
+};
 
 /**
- * Variants untuk animasi container & item.
+ * Bangun array social links dari SiteSetting (atau fallback default).
+ * Hanya menampilkan platform yang URL-nya tidak kosong.
+ */
+function buildSocialLinks(
+  settings: Record<string, string> | undefined
+): {
+  id: string;
+  label: string;
+  url: string;
+  color: string;
+  bgGradient: string;
+  shadowColor: string;
+  icon: React.ReactNode;
+}[] {
+  const links: ReturnType<typeof buildSocialLinks> = [];
+  for (const [settingKey, platformId] of Object.entries(SOCIAL_SETTING_KEYS)) {
+    const url =
+      settings?.[settingKey] ||
+      DEFAULT_SOCIAL_LINKS[settingKey as keyof typeof DEFAULT_SOCIAL_LINKS] ||
+      "";
+    if (!url) continue; // skip jika URL kosong (admin sengaja mengosongkan)
+    const cfg = PLATFORM_CONFIG[platformId];
+    if (!cfg) continue;
+    links.push({
+      id: platformId,
+      label: cfg.label,
+      url,
+      color: cfg.color,
+      bgGradient: cfg.bgGradient,
+      shadowColor: cfg.shadowColor,
+      icon: cfg.icon,
+    });
+  }
+  return links;
+}
+
+/**
+ * Animation variants for container & items.
  */
 const overlayVariants = {
   hidden: { opacity: 0 },
@@ -113,7 +168,14 @@ const cardVariants = {
 
 export default function SocialMediaModal() {
   const { isSocialMediaModalOpen, closeSocialMediaModal } = useUIStore();
+  const { data: settings } = useSettings();
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
+
+  // Bangun social links dari SiteSetting (dengan fallback default)
+  const socialLinks = React.useMemo(
+    () => buildSocialLinks(settings as Record<string, string> | undefined),
+    [settings]
+  );
 
   return (
     <AnimatePresence>
@@ -162,7 +224,7 @@ export default function SocialMediaModal() {
                 transition={{ type: "spring", stiffness: 400, damping: 17 }}
                 className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#0f0b0a]/5 hover:bg-[#0f0b0a]/10 
                            flex items-center justify-center transition-colors group border border-[#e6ddd3]/50"
-                aria-label="Tutup modal"
+                aria-label="Close modal"
               >
                 <X className="w-3.5 h-3.5 text-[#5c4a3a] group-hover:text-[#ba8426] transition-colors" />
               </motion.button>
@@ -183,10 +245,10 @@ export default function SocialMediaModal() {
               </motion.div>
 
               <h2 className="text-xl font-serif font-bold text-[#1a1512] tracking-tight">
-                Hubungi Kami
+                Contact Us
               </h2>
               <p className="text-xs font-sans text-[#7a6a5c] mt-1.5 leading-relaxed">
-                Pilih platform untuk mulai konsultasi
+                Choose a platform to start a consultation
               </p>
 
               {/* Divider */}
@@ -199,7 +261,7 @@ export default function SocialMediaModal() {
 
             {/* Horizontal Social Links */}
             <div className="px-5 pb-3 flex items-stretch justify-center gap-3">
-              {SOCIAL_LINKS.map((link, idx) => (
+              {socialLinks.map((link, idx) => (
                 <motion.a
                   key={link.id}
                   href={link.url}
@@ -261,11 +323,11 @@ export default function SocialMediaModal() {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22c55e]" />
                 </span>
                 <p className="text-[11px] font-sans font-medium text-[#5c4a3a]">
-                  Online • Merespons 1–2 jam
+                  Online • Responds in 1–2 hours
                 </p>
               </div>
               <p className="text-[10px] font-sans text-[#b8a799] leading-relaxed">
-                24/7 — Setiap Hari
+                24/7 — Every Day
               </p>
             </div>
           </motion.div>

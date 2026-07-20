@@ -32,29 +32,29 @@ export async function bookSession(input: BookingInput) {
     dpProofUrl,
   } = input;
 
-  // Validasi input
+  // Validate input
   if (!customerName || !customerEmail || !phone || !date || !slotTime) {
     return {
       success: false,
-      error: "Data tidak lengkap. Mohon isi semua field wajib.",
+      error: "Incomplete data. Please fill in all required fields.",
     };
   }
 
-  // Create datetime untuk start dan end
-  // ⚠️ PENTING: Jangan gunakan new Date(date) lalu setHours() karena
-  //    new Date("YYYY-MM-DD") di JavaScript diinterpretasikan sebagai UTC,
-  //    sehingga setHours() mengubah jam UTC, bukan jam lokal WITA.
-  //    Gunakan konstruktor Date(year, month-1, day, hours, minutes) yang
-  //    selalu menggunakan waktu lokal sistem (WITA/Asia/Makassar).
+  // Create datetime for start and end
+  // ⚠️ IMPORTANT: Do not use new Date(date) then setHours() because
+  //    new Date("YYYY-MM-DD") in JavaScript is interpreted as UTC,
+  //    so setHours() modifies UTC hours, not local WITA hours.
+  //    Use the Date(year, month-1, day, hours, minutes) constructor which
+  //    always uses the system's local time (WITA/Asia/Makassar).
   const [hour, minute] = slotTime.split(":").map(Number);
   const [y, m, d] = date.split("-").map(Number);
   const startTime = new Date(y, m - 1, d, hour, minute, 0, 0);
   const endTime = new Date(y, m - 1, d, hour + 2, minute, 0, 0); // Default durasi 2 jam
 
-  // FLOW WAJIB: Google Calendar dulu, jika berhasil baru insert ke database.
-  // Jika calendar gagal, seluruh transaksi gagal — tidak ada yang tersimpan.
+  // REQUIRED FLOW: Google Calendar first, if successful then insert into database.
+  // If calendar fails, the entire transaction fails — nothing gets saved.
 
-  // 1. Buat calendar event di Google Calendar dulu (WAJIB — gagal = batalkan semua)
+  // 1. Create calendar event in Google Calendar first (REQUIRED — failure = cancel everything)
   let calendarResult;
   try {
     calendarResult = await createCalendarEvent({
@@ -66,32 +66,32 @@ export async function bookSession(input: BookingInput) {
       details: { style, placement, notes: details },
     });
   } catch (calendarError) {
-    console.error("❌ Gagal membuat event di Google Calendar (exception):", calendarError);
+    console.error("❌ Failed to create Google Calendar event (exception):", calendarError);
     return {
       success: false,
       error:
-        "Gagal membuat jadwal di Google Calendar. " +
-        "Silakan coba lagi atau hubungi admin. " +
+        "Failed to create schedule in Google Calendar. " +
+        "Please try again or contact admin. " +
         (calendarError instanceof Error ? calendarError.message : String(calendarError)),
     };
   }
 
   if (!calendarResult.success) {
-    // Calendar API gagal — jangan lanjut ke database
+    // Calendar API failed — do not proceed to database
     console.error(
-      "❌ Google Calendar API menolak pembuatan event:",
+      "❌ Google Calendar API rejected event creation:",
       calendarResult.error
     );
     return {
       success: false,
       error:
-        "Gagal membuat jadwal di Google Calendar (" +
+        "Failed to create schedule in Google Calendar (" +
         (calendarResult.error || "unknown error") +
-        "). Silakan coba lagi atau hubungi admin.",
+        "). Please try again or contact admin.",
     };
   }
 
-  // 2. Calendar berhasil, baru simpan ke database
+  // 2. Calendar succeeded, now save to database
   let booking;
   try {
     booking = await prisma.booking.create({
@@ -99,7 +99,7 @@ export async function bookSession(input: BookingInput) {
         customerName,
         customerEmail,
         phone,
-        date: new Date(y, m - 1, d), // Waktu lokal WITA, hindari bug UTC new Date("YYYY-MM-DD")
+        date: new Date(y, m - 1, d), // Local WITA time, avoid UTC bug from new Date("YYYY-MM-DD")
         slotTime,
         startTime,
         endTime,
@@ -116,25 +116,25 @@ export async function bookSession(input: BookingInput) {
 
     revalidatePath("/booking");
   } catch (dbError) {
-    console.error("❌ Gagal menyimpan booking ke database:", dbError);
+    console.error("❌ Failed to save booking to database:", dbError);
 
-    // Rollback: hapus event dari Google Calendar karena DB gagal
+    // Rollback: delete event from Google Calendar because DB failed
     if (calendarResult.eventId) {
-      console.log("🔄 Rollback: menghapus calendar event", calendarResult.eventId);
+      console.log("🔄 Rollback: deleting calendar event", calendarResult.eventId);
       const deleteResult = await deleteCalendarEvent(calendarResult.eventId);
       if (!deleteResult.success) {
-        console.error("⚠️ Gagal rollback calendar event:", deleteResult.error);
+        console.error("⚠️ Failed to rollback calendar event:", deleteResult.error);
       }
     }
 
     return {
       success: false,
-      error: "Booking gagal disimpan ke database. " +
-             "Silakan coba lagi atau hubungi admin.",
+      error: "Booking failed to save to database. " +
+             "Please try again or contact admin.",
     };
   }
 
-  // Generate .ics file content untuk auto-download customer
+  // Generate .ics file content for customer auto-download
   const icsContent = generateICS({
     customerName,
     customerEmail,
@@ -151,7 +151,7 @@ export async function bookSession(input: BookingInput) {
     success: true,
     bookingId: booking.id,
     status: "PENDING_DP",
-    message: "Booking berhasil! Silakan cek email untuk konfirmasi.",
+    message: "Booking successful! Please check your email for confirmation.",
     eventLink: calendarResult.eventLink,
     icsContent,
   };

@@ -14,6 +14,10 @@ const SETTING_KEYS = [
   // Branding
   "navbar_logo",
   "favicon",
+  // Social Media (Contact Us modal)
+  "social_whatsapp",
+  "social_instagram",
+  "social_facebook",
   // Footer
   "footer_logo",
   "footer_text",
@@ -232,6 +236,59 @@ export default function SettingsPage() {
               />
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Social Media Section — untuk Contact Us modal */}
+      <div className={sectionClass}>
+        <h3 className={sectionTitleClass}>
+          <span className="w-1 h-4 bg-[#D4AF37]" />
+          Social Media (Contact Us Modal)
+        </h3>
+        <p className="text-[10px] text-[#A89F91]/60 -mt-1">
+          URL ini digunakan oleh tombol "Contact Us" yang muncul di website publik. Kosongkan URL untuk menyembunyikan platform.
+        </p>
+
+        <div>
+          <label className={labelClass}>WhatsApp URL</label>
+          <input
+            type="text"
+            value={currentValues.social_whatsapp}
+            onChange={(e) => handleChange("social_whatsapp", e.target.value)}
+            placeholder="https://wa.me/6281234567890"
+            className={inputClass}
+          />
+          <p className={hintClass}>
+            URL lengkap WhatsApp (contoh: https://wa.me/6281234567890)
+          </p>
+        </div>
+
+        <div>
+          <label className={labelClass}>Instagram URL</label>
+          <input
+            type="text"
+            value={currentValues.social_instagram}
+            onChange={(e) => handleChange("social_instagram", e.target.value)}
+            placeholder="https://www.instagram.com/goldenyellow_bali"
+            className={inputClass}
+          />
+          <p className={hintClass}>
+            URL lengkap profil Instagram
+          </p>
+        </div>
+
+        <div>
+          <label className={labelClass}>Facebook URL</label>
+          <input
+            type="text"
+            value={currentValues.social_facebook}
+            onChange={(e) => handleChange("social_facebook", e.target.value)}
+            placeholder="https://facebook.com/goldenyellowtattoo"
+            className={inputClass}
+          />
+          <p className={hintClass}>
+            URL lengkap halaman Facebook
+          </p>
         </div>
       </div>
 
