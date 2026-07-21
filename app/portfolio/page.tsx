@@ -6,8 +6,6 @@ import { motion } from 'framer-motion';
 import { usePublicPortfolios, usePublicLandingPageSection } from '@/hooks/usePublicQueries';
 import { resolveImageUrl } from '@/lib/media-utils';
 import { useUIStore } from '@/stores/uiStore';
-import SocialMediaModal from '@/components/ui/SocialMediaModal';
-
 // ────────────────────────────────────────────────────────
 // Types
 // ────────────────────────────────────────────────────────
@@ -112,7 +110,6 @@ function Lightbox({
   onPrev,
   onNext,
   ctaButtonText,
-  ctaButtonLink,
 }: {
   items: PortfolioItem[];
   index: number;
@@ -120,9 +117,9 @@ function Lightbox({
   onPrev: () => void;
   onNext: () => void;
   ctaButtonText: string;
-  ctaButtonLink: string;
 }) {
   const item = items[index];
+  const { openSocialMediaModal } = useUIStore();
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -190,13 +187,12 @@ function Lightbox({
             <p className="text-[#c9a84c]/60 text-[10px] font-medium tracking-[0.12em] uppercase mt-2 font-sans">
               {item.category} — by {item.artist}
             </p>
-            <a
-              href={ctaButtonLink || "/booking"}
-              onClick={(e) => e.stopPropagation()}
+            <button
+              onClick={(e) => { e.stopPropagation(); openSocialMediaModal(); }}
               className="inline-block mt-6 border border-[#c9a84c]/40 text-[#c9a84c] hover:bg-[#c9a84c] hover:text-[#0a0a0a] text-[10px] font-bold uppercase tracking-[0.2em] py-3 px-10 transition-all duration-500 font-sans"
             >
               {ctaButtonText}
-            </a>
+            </button>
           </div>
         </div>
       </div>
@@ -416,7 +412,7 @@ function mapToPortfolioItem(api: ApiPortfolioItem): PortfolioItem {
 const ITEMS_PER_PAGE = 9;
 
 export default function PortfolioPage() {
-  const openSocialMediaModal = useUIStore((s) => s.openSocialMediaModal);
+  const { openSocialMediaModal } = useUIStore();
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -1032,10 +1028,8 @@ export default function PortfolioPage() {
           onPrev={prevImage}
           onNext={nextImage}
           ctaButtonText={pageData.ctaPrimaryButtonText}
-          ctaButtonLink={pageData.ctaPrimaryButtonLink}
         />
       )}
-      <SocialMediaModal />
     </main>
   );
 }
