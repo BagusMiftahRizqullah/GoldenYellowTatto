@@ -66,6 +66,8 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL}
+ENV SITE_URL=${SITE_URL}
 
 RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
 

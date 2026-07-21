@@ -10,14 +10,24 @@ export async function proxy(request: NextRequest) {
   const hostname = request.headers.get("host") || "";
   const url = request.nextUrl.clone();
 
+  // Lewati redirect untuk robots.txt dan sitemap.xml — Googlebot harus bisa
+  // mengaksesnya dari domain manapun (www atau non-www) tanpa redirect.
+  const isSeoFile =
+    pathname === "/robots.txt" || pathname === "/sitemap.xml";
+
   // 🔀 Redirect 301: www + HTTPS kanonis
   // http://goldenyellowtattoo.com     → https://www.goldenyellowtattoo.com
   // https://goldenyellowtattoo.com    → https://www.goldenyellowtattoo.com
   // http://www.goldenyellowtattoo.com → https://www.goldenyellowtattoo.com
+  // Hanya redirect untuk domain production (hindari redirect di localhost)
+  const isProductionDomain =
+    hostname.includes("goldenyellowtattoo.com") ||
+    hostname.includes("goldenyellowtattoo");
+
   const needsWww = !hostname.startsWith("www.");
   const needsHttps = url.protocol === "http:";
 
-  if (needsWww || needsHttps) {
+  if (!isSeoFile && isProductionDomain && (needsWww || needsHttps)) {
     url.host = "www.goldenyellowtattoo.com";
     url.protocol = "https:";
     return NextResponse.redirect(url, 301);
