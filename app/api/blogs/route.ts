@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { toPublicProxyUrl } from "@/lib/media-utils";
 
 /**
  * GET /api/blogs — Public blog list.
  * Hanya mengembalikan blog yang published=true.
+ * Semua coverImage dikonversi ke proxy URL publik.
  */
 export async function GET(req: NextRequest) {
   try {
@@ -35,8 +37,14 @@ export async function GET(req: NextRequest) {
       prisma.blog.count({ where }),
     ]);
 
+    // Konversi coverImage ke proxy URL publik
+    const blogsWithProxy = blogs.map((blog) => ({
+      ...blog,
+      coverImage: toPublicProxyUrl(blog.coverImage),
+    }));
+
     return NextResponse.json({
-      blogs,
+      blogs: blogsWithProxy,
       total,
       page,
       totalPages: Math.ceil(total / limit),

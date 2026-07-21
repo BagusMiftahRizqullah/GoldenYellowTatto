@@ -5,6 +5,7 @@ import { usePublicBlog } from "@/hooks/usePublicQueries";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Calendar, User, Tag } from "lucide-react";
+import { resolveImageUrl } from "@/lib/media-utils";
 
 export default function BlogDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -111,7 +112,7 @@ export default function BlogDetailPage() {
         {blog.coverImage && (
           <div className="relative aspect-video w-full mb-10 rounded-xl overflow-hidden">
             <Image
-              src={blog.coverImage}
+              src={resolveImageUrl(blog.coverImage, '/1tatoexample.webp')}
               alt={blog.title}
               fill
               className="object-cover"

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePublicLandingPageSection, usePublicBlogs } from '@/hooks/usePublicQueries';
 import type { Blog } from '@/lib/api-client';
+import { resolveImageUrl } from '@/lib/media-utils';
 
 // ────────────────────────────────────────────────────────────────
 // Types
@@ -493,7 +494,7 @@ export default function BlogsPage() {
         date: formatDate(blog.createdAt),
         category: categoryName,
         readTime: calculateReadTime(blog.content),
-        image: blog.coverImage || '/1tatoexample.webp',
+        image: resolveImageUrl(blog.coverImage, '/1tatoexample.webp'),
         author: blog.author?.name,
       };
     });

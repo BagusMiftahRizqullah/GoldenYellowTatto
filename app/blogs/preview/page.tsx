@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { resolveImageUrl } from "@/lib/media-utils";
 
 // ============================================================
 // Komponen Pembantu (sama persis dengan blog detail page)
@@ -137,7 +138,7 @@ export default function BlogPreviewPage() {
               role="img"
               aria-label={data.title}
               className="w-full aspect-[16/9] md:aspect-[21/9] bg-[#E4DED7] bg-cover bg-center"
-              style={{ backgroundImage: `url('${data.coverImage}')` }}
+              style={{ backgroundImage: `url('${resolveImageUrl(data.coverImage, '/1tatoexample.webp')}')` }}
             />
           </div>
         </div>
