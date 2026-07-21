@@ -38,8 +38,9 @@ export async function POST(req: NextRequest) {
 
     // Validate file size
     const isVideo = allowedVideos.includes(file.type);
-    const maxSize = isVideo ? 2 * 1024 * 1024 : 5 * 1024 * 1024;
-    const sizeLabel = isVideo ? "2MB" : "5MB";
+    // Video: max 2MB. Gambar: max 20MB (akan dikompresi jadi ≤2MB WebP oleh convertToWebP)
+    const maxSize = isVideo ? 2 * 1024 * 1024 : 20 * 1024 * 1024;
+    const sizeLabel = isVideo ? "2MB" : "20MB";
     if (file.size > maxSize) {
       return NextResponse.json(
         { error: `Ukuran file maksimal ${sizeLabel} untuk ${isVideo ? "video" : "gambar"}` },
