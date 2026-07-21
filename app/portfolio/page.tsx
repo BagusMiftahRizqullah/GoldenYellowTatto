@@ -5,6 +5,8 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { usePublicPortfolios, usePublicLandingPageSection } from '@/hooks/usePublicQueries';
 import { toProxyUrl } from '@/lib/media-utils';
+import { useUIStore } from '@/stores/uiStore';
+import SocialMediaModal from '@/components/ui/SocialMediaModal';
 
 // ────────────────────────────────────────────────────────
 // Types
@@ -414,6 +416,7 @@ function mapToPortfolioItem(api: ApiPortfolioItem): PortfolioItem {
 const ITEMS_PER_PAGE = 9;
 
 export default function PortfolioPage() {
+  const openSocialMediaModal = useUIStore((s) => s.openSocialMediaModal);
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -985,9 +988,9 @@ export default function PortfolioPage() {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
-              <a
-                href={pageData.ctaPrimaryButtonLink || "/booking"}
-                className="group relative inline-flex items-center gap-3 bg-[#c9a84c] text-[#0a0a0a] text-[11px] md:text-xs font-bold tracking-[0.2em] uppercase py-4 px-10 font-sans overflow-hidden transition-all duration-500 hover:bg-[#d4af37]"
+              <button
+                onClick={openSocialMediaModal}
+                className="group relative inline-flex items-center gap-3 bg-[#c9a84c] text-[#0a0a0a] text-[11px] md:text-xs font-bold tracking-[0.2em] uppercase py-4 px-10 font-sans overflow-hidden transition-all duration-500 hover:bg-[#d4af37] cursor-pointer"
               >
                 <span className="relative z-10">{pageData.ctaPrimaryButtonText}</span>
                 <svg
@@ -998,7 +1001,7 @@ export default function PortfolioPage() {
                 >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
-              </a>
+              </button>
               <a
                 href={pageData.ctaSecondaryButtonLink || "/contact"}
                 className="group inline-flex items-center gap-2 border border-[#1a1512]/15 text-[#1a1512]/60 hover:text-[#1a1512] hover:border-[#1a1512]/40 text-[11px] md:text-xs font-bold tracking-[0.2em] uppercase py-4 px-10 font-sans transition-all duration-500"
@@ -1032,6 +1035,7 @@ export default function PortfolioPage() {
           ctaButtonLink={pageData.ctaPrimaryButtonLink}
         />
       )}
+      <SocialMediaModal />
     </main>
   );
 }

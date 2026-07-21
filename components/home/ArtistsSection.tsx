@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
+import { useUIStore } from '@/stores/uiStore';
+import SocialMediaModal from '@/components/ui/SocialMediaModal';
 
 interface Artist {
   name: string;
@@ -27,6 +29,7 @@ export default function ArtistsSection() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [imageLoaded, setImageLoaded] = useState<Record<number, boolean>>({});
   const { data: rawData, isLoading } = usePublicLandingPageSection('artists');
+  const openSocialMediaModal = useUIStore((s) => s.openSocialMediaModal);
 
   const data = rawData as ArtistsData | undefined;
   const artistData = {
@@ -63,12 +66,12 @@ export default function ArtistsSection() {
               </p>
             )}
           </div>
-          <a
-            href="/booking"
-            className="text-[11px] font-extrabold tracking-[0.2em] uppercase text-[#C9A74B] hover:text-[#D4B65F] flex items-center gap-2 self-start sm:self-auto transition-colors font-sans"
+          <button
+            onClick={openSocialMediaModal}
+            className="text-[11px] font-extrabold tracking-[0.2em] uppercase text-[#C9A74B] hover:text-[#D4B65F] flex items-center gap-2 self-start sm:self-auto transition-colors font-sans cursor-pointer"
           >
             Book Your Artist <span className="text-base leading-none">→</span>
-          </a>
+          </button>
         </div>
 
         {/* Artists Grid */}
@@ -155,6 +158,7 @@ export default function ArtistsSection() {
           Tap to explore artists
         </p>
       </div>
+      <SocialMediaModal />
     </section>
   );
 }

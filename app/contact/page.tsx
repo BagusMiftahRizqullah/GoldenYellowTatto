@@ -2,9 +2,10 @@
 
 import React, { useState, FormEvent, useMemo } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
+import { useUIStore } from '@/stores/uiStore';
+import SocialMediaModal from '@/components/ui/SocialMediaModal';
 
 // ────────────────────────────────────────────────────────────────
 // Types (sesuai dengan struktur ContactPageEditor + API page_contact)
@@ -429,6 +430,7 @@ const staggerContainer = {
 
 export default function ContactPage() {
   const { data: apiData } = usePublicLandingPageSection("page_contact");
+  const { openSocialMediaModal } = useUIStore();
 
   const data: ContactPageData = useMemo(() => {
     const merged = { ...defaultData, ...(apiData as Partial<ContactPageData> | undefined) };
@@ -992,19 +994,20 @@ ${form.message || '-'}
             <GoldDivider />
 
             <motion.div variants={fadeUpVariant} className="mt-4">
-              <Link
-                href={data.ctaButtonUrl}
+              <button
+                onClick={openSocialMediaModal}
                 className="inline-flex items-center gap-2 bg-[#ba8426] hover:bg-[#D4AF37] text-white text-[11px] font-extrabold uppercase tracking-[0.2em] px-12 py-4 transition-colors font-sans"
               >
                 {data.ctaButtonText}
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
-              </Link>
+              </button>
             </motion.div>
           </motion.div>
         </div>
       </section>
-    </main>
-  );
+      <SocialMediaModal />
+      </main>
+    );
 }

@@ -6,6 +6,8 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, Shield, Users, Heart } from "lucide-react";
 import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
+import { useUIStore } from "@/stores/uiStore";
+import SocialMediaModal from "@/components/ui/SocialMediaModal";
 
 // ── Types ───────────────────────────────────────────────────
 interface ProcessData {
@@ -148,6 +150,7 @@ const cardVariant = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0
 export default function ProcessPage() {
   const { data: apiData } = usePublicLandingPageSection("process");
   const [openFAQIndex, setOpenFAQIndex] = useState<number | null>(null);
+  const { openSocialMediaModal } = useUIStore();
 
   const data: ProcessData = useMemo(() => {
     return { ...defaults, ...(apiData as Partial<ProcessData> | undefined) };
@@ -303,15 +306,16 @@ export default function ProcessPage() {
           </motion.p>
           <motion.div variants={fadeUpVariant}><GoldDivider /></motion.div>
           <motion.div variants={fadeUpVariant}>
-            <Link href={data.ctaButtonLink} className="inline-flex items-center gap-3 bg-[#ba8426] hover:bg-[#D4AF37] text-white text-[11px] md:text-[12px] font-extrabold uppercase tracking-[0.2em] py-4 px-10 transition-colors font-sans">
+            <button onClick={openSocialMediaModal} className="inline-flex items-center gap-3 bg-[#ba8426] hover:bg-[#D4AF37] text-white text-[11px] md:text-[12px] font-extrabold uppercase tracking-[0.2em] py-4 px-10 transition-colors font-sans cursor-pointer">
               {data.ctaButtonText}
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
-            </Link>
+            </button>
           </motion.div>
         </motion.div>
       </section>
+      <SocialMediaModal />
     </main>
   );
 }

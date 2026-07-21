@@ -6,6 +6,8 @@ import { motion } from "framer-motion";
 import { usePublicArtists, usePublicPortfolios } from "@/hooks/usePublicQueries";
 import { resolveImageUrl } from "@/lib/media-utils";
 import type { Artist as ApiArtist } from "@/lib/api-client";
+import { useUIStore } from "@/stores/uiStore";
+import SocialMediaModal from "@/components/ui/SocialMediaModal";
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 interface Artist {
@@ -542,6 +544,8 @@ function GallerySection({ artistNames }: { artistNames: string[] }) {
 // ─── CTA Section ─────────────────────────────────────────────────────────────
 
 function CTASection() {
+  const openSocialMediaModal = useUIStore((s) => s.openSocialMediaModal);
+
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0 bg-[#1a1512]">
@@ -586,13 +590,13 @@ function CTASection() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="/booking"
-              className="inline-flex items-center justify-center gap-2 px-10 py-4 bg-[#ba8426] text-white text-[11px] font-bold tracking-[0.2em] uppercase font-sans hover:bg-[#D4AF37] transition-colors duration-300 rounded-sm"
+            <button
+              onClick={openSocialMediaModal}
+              className="inline-flex items-center justify-center gap-2 px-10 py-4 bg-[#ba8426] text-white text-[11px] font-bold tracking-[0.2em] uppercase font-sans hover:bg-[#D4AF37] transition-colors duration-300 rounded-sm cursor-pointer"
             >
               Book Consultation
               <span className="text-base">→</span>
-            </a>
+            </button>
             <a
               href="/portfolio"
               className="inline-flex items-center justify-center gap-2 px-10 py-4 border border-[#F5EFE6]/30 text-[#F5EFE6] text-[11px] font-bold tracking-[0.2em] uppercase font-sans hover:bg-[#F5EFE6]/10 hover:border-[#F5EFE6]/50 transition-colors duration-300 rounded-sm"
@@ -645,6 +649,7 @@ export default function ArtistsPage() {
       <ArtistsGridSection data={data} />
       <GallerySection artistNames={data.artists.map((a) => a.name).filter(Boolean)} />
       <CTASection />
+      <SocialMediaModal />
     </main>
   );
 }

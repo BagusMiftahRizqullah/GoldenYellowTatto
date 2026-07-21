@@ -4,6 +4,8 @@ import React, { useRef, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { useUIStore } from "@/stores/uiStore";
+import SocialMediaModal from "@/components/ui/SocialMediaModal";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -646,6 +648,8 @@ function AwardsSection({ data }: { data: AboutPageData }) {
 // ─── CTA Section ──────────────────────────────────────────────────────────
 
 function CTASection() {
+  const openSocialMediaModal = useUIStore((s) => s.openSocialMediaModal);
+
   return (
     <section className="py-20 md:py-32 bg-[#0f0b0a] relative overflow-hidden">
       <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-[#f4efed] to-transparent pointer-events-none" />
@@ -679,15 +683,15 @@ function CTASection() {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/booking"
-              className="inline-flex items-center gap-3 bg-[#ba8426] hover:bg-[#D4AF37] text-white text-[11px] md:text-[12px] font-extrabold uppercase tracking-[0.2em] py-4 px-10 transition-colors font-sans"
+            <button
+              onClick={openSocialMediaModal}
+              className="inline-flex items-center gap-3 bg-[#ba8426] hover:bg-[#D4AF37] text-white text-[11px] md:text-[12px] font-extrabold uppercase tracking-[0.2em] py-4 px-10 transition-colors font-sans cursor-pointer"
             >
               Book Your Session
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
-            </Link>
+            </button>
 
             <Link
               href="/portfolio"
@@ -742,6 +746,7 @@ export default function AboutPage() {
       <StorySection data={data} />
       <AwardsSection data={data} />
       <CTASection />
+      <SocialMediaModal />
     </main>
   );
 }
