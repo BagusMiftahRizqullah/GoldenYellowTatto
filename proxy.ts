@@ -30,6 +30,7 @@ export async function proxy(request: NextRequest) {
   if (!isSeoFile && isProductionDomain && (needsWww || needsHttps)) {
     url.host = "www.goldenyellowtattoo.com";
     url.protocol = "https:";
+    url.port = ""; // Hapus port internal (3005) agar tidak bocor ke URL publik
     return NextResponse.redirect(url, 301);
   }
 
