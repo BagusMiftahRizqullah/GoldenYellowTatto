@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 const SITE_URL =
   process.env.SITE_URL ||
   process.env.NEXT_PUBLIC_BASE_URL ||
-  "https://www.goldenyellowtattoo.com";
+  "https://goldenyellowtattoo.com";
 
 // Static halaman yang selalu ada
 const staticPages: MetadataRoute.Sitemap = [

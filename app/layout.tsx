@@ -37,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const meta: Metadata = {
     title,
     description,
-    metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "https://www.goldenyellowtattoo.com"),
+    metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "https://goldenyellowtattoo.com"),
     alternates: {
       canonical: "/",
     },
