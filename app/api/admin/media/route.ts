@@ -17,7 +17,13 @@ export async function GET(req: NextRequest) {
     const prefix = searchParams.get("prefix") || "blog/";
     const max = parseInt(searchParams.get("max") || "50");
 
-    const items = await listMediaObjects(prefix, max);
+    const rawItems = await listMediaObjects(prefix, max);
+    const items = rawItems.map((item) => ({
+      objectName: item.name,
+      url: item.url,
+      size: item.size,
+      lastModified: item.lastModified,
+    }));
 
     return NextResponse.json({ items });
   } catch (error) {
