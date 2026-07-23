@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as Minio from "minio";
 import sharp from "sharp";
+import toIco from "to-ico";
 import { prisma } from "@/lib/prisma";
 import { extractObjectName } from "@/lib/media-utils";
 import { readFile } from "fs/promises";
@@ -19,12 +20,12 @@ const BUCKET_NAME = process.env.MINIO_BUCKET!;
 /**
  * GET /api/favicon
  *
- * Endpoint publik untuk mengambil favicon yang selalu dalam format PNG 32x32.
+ * Endpoint publik untuk mengambil favicon dalam format .ICO (multi-size).
  *
  * Logika:
  * 1. Ambil URL favicon dari SiteSetting (key: "favicon") di database.
- * 2. Jika ada → ambil dari Minio, konversi WebP → PNG, resize ke 32x32.
- * 3. Jika tidak ada → fallback ke static file /public/icon.webp, konversi ke PNG.
+ * 2. Jika ada → ambil dari Minio, resize ke 16x16, 32x32, 48x48, konversi ke ICO.
+ * 3. Jika tidak ada → fallback ke static file /public/icon.webp, konversi ke ICO.
  *
  * Cache: 7 hari (604800 detik) — favicon jarang berubah.
  */
@@ -66,17 +67,22 @@ export async function GET(_req: NextRequest) {
       );
     }
 
-    // 3. Konversi ke PNG 32x32 (format yang didukung Google Search)
-    const pngBuffer = await sharp(sourceBuffer)
-      .resize(32, 32)
-      .png()
-      .toBuffer();
+    // 3. Konversi ke PNG multi-size untuk ICO (16, 32, 48)
+    const sizes = [16, 32, 48];
+    const pngBuffers = await Promise.all(
+      sizes.map((size) =>
+        sharp(sourceBuffer).resize(size, size).png().toBuffer()
+      )
+    );
 
-    return new NextResponse(pngBuffer, {
+    // 4. Konversi PNG buffers ke ICO
+    const icoBuffer = await toIco(pngBuffers);
+
+    return new NextResponse(icoBuffer, {
       headers: {
-        "Content-Type": "image/png",
+        "Content-Type": "image/x-icon",
         "Cache-Control": "public, max-age=604800, immutable",
-        "Content-Length": String(pngBuffer.length),
+        "Content-Length": String(icoBuffer.length),
       },
     });
   } catch (error) {
