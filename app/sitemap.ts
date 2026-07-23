@@ -63,6 +63,36 @@ const staticPages: MetadataRoute.Sitemap = [
     changeFrequency: "weekly" as const,
     priority: 0.7,
   },
+  {
+    url: `${SITE_URL}/tattoo-bali`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: 0.9,
+  },
+  {
+    url: `${SITE_URL}/fine-line-tattoo-bali`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: 0.9,
+  },
+  {
+    url: `${SITE_URL}/realism-tattoo-bali`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: 0.9,
+  },
+  {
+    url: `${SITE_URL}/tattoo-seminyak`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: 0.9,
+  },
+  {
+    url: `${SITE_URL}/tattoo-canggu`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: 0.9,
+  },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

@@ -90,6 +90,40 @@ export default function PublicShell({ children }: { children: React.ReactNode })
               </ul>
             </div>
 
+            {/* Areas We Serve Col */}
+            <div className="md:col-span-2">
+              <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase mb-6 text-white">
+                Areas We Serve
+              </h4>
+              <ul className="space-y-3 text-[11px] font-medium tracking-[0.1em] uppercase text-white/70">
+                <li>
+                  <a href="/tattoo-bali" className="hover:text-white md:hover:text-[#ba8426] transition-colors">
+                    Tattoo Bali
+                  </a>
+                </li>
+                <li>
+                  <a href="/fine-line-tattoo-bali" className="hover:text-white md:hover:text-[#ba8426] transition-colors">
+                    Fine Line Tattoo Bali
+                  </a>
+                </li>
+                <li>
+                  <a href="/realism-tattoo-bali" className="hover:text-white md:hover:text-[#ba8426] transition-colors">
+                    Realism Tattoo Bali
+                  </a>
+                </li>
+                <li>
+                  <a href="/tattoo-seminyak" className="hover:text-white md:hover:text-[#ba8426] transition-colors">
+                    Tattoo Seminyak
+                  </a>
+                </li>
+                <li>
+                  <a href="/tattoo-canggu" className="hover:text-white md:hover:text-[#ba8426] transition-colors">
+                    Tattoo Canggu
+                  </a>
+                </li>
+              </ul>
+            </div>
+
             {/* Contact Details Col */}
             <div className="md:col-span-3">
               <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase mb-6 text-white">
