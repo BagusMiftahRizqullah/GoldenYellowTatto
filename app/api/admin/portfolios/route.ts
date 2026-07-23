@@ -9,6 +9,7 @@ export async function GET(req: NextRequest) {
     const limit = parseInt(searchParams.get("limit") || "10");
     const search = searchParams.get("search");
     const category = searchParams.get("category");
+    const categoryId = searchParams.get("categoryId");
 
     const where: Record<string, unknown> = {};
     if (search) {
@@ -17,7 +18,9 @@ export async function GET(req: NextRequest) {
         { category: { contains: search, mode: "insensitive" } },
       ];
     }
-    if (category) {
+    if (categoryId) {
+      where.categoryId = categoryId;
+    } else if (category) {
       where.category = category;
     }
 
