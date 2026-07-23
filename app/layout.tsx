@@ -41,8 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     icons: {
       icon: [
-        { url: "/favicon.ico", sizes: "16x16 32x32", type: "image/x-icon" },
         { url: faviconApiPath, sizes: "32x32", type: "image/png" },
+        { url: "/favicon.ico", sizes: "16x16 32x32", type: "image/x-icon" },
       ],
       apple: "/apple-touch-icon.png",
     },
