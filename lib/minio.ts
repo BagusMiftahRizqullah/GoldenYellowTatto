@@ -112,6 +112,9 @@ export async function listMediaObjects(
     }))
   );
 
+  // Urutkan descending berdasarkan lastModified (terbaru di atas)
+  items.sort((a, b) => b.lastModified.getTime() - a.lastModified.getTime());
+
   return items;
 }
 
