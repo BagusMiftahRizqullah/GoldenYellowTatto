@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
     if (categoryId) {
       where.categoryId = categoryId;
     } else if (category) {
-      where.category = category;
+      where.portfolioCategory = { slug: category };
     }
 
     const [portfolios, total] = await Promise.all([
