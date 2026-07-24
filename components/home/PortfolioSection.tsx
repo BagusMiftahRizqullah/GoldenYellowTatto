@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePublicLandingPageSection, usePublicPortfolios, usePublicPortfolioCategories } from '@/hooks/usePublicQueries';
@@ -20,6 +20,16 @@ const defaults = {
   primaryButtonLink: '/portfolio',
 };
 
+/** Fisher-Yates shuffle — mengacak urutan array (immutable) */
+function shuffleArray<T>(arr: T[]): T[] {
+  const shuffled = [...arr];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
 export default function PortfolioSection() {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
@@ -32,7 +42,15 @@ export default function PortfolioSection() {
     limit: 50,
     ...(selectedCategory !== 'All' ? { categoryId: selectedCategory } : {}),
   });
-  const portfolioItems = portfolioRes?.portfolios ?? defaultItems;
+  const rawItems = portfolioRes?.portfolios ?? defaultItems;
+
+  // Acak urutan portfolio hanya saat kategori "All"
+  const portfolioItems = useMemo(() => {
+    if (selectedCategory === 'All') {
+      return shuffleArray(rawItems);
+    }
+    return rawItems;
+  }, [rawItems, selectedCategory]);
 
   // Ambil kategori portfolio dari API
   const { data: portfolioCategories } = usePublicPortfolioCategories();
