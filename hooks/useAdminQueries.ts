@@ -526,7 +526,13 @@ export function useDeleteMedia() {
 export function useUploadMedia() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (formData: FormData) => uploadMediaApi(formData),
+    mutationFn: ({
+      formData,
+      onProgress,
+    }: {
+      formData: FormData;
+      onProgress?: (percent: number) => void;
+    }) => uploadMediaApi(formData, onProgress),
     onSuccess: () => {
       qc.invalidateQueries({
         queryKey: ["admin", "media"],

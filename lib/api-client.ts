@@ -593,16 +593,49 @@ export async function deleteMediaApi(objectName: string): Promise<void> {
   );
 }
 
-export async function uploadMediaApi(formData: FormData): Promise<MediaItem> {
-  const res = await fetch("/api/admin/upload-image", {
-    method: "POST",
-    body: formData,
+export async function uploadMediaApi(
+  formData: FormData,
+  onProgress?: (percent: number) => void
+): Promise<MediaItem> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/admin/upload-image");
+
+    xhr.upload.addEventListener("progress", (e) => {
+      if (e.lengthComputable && onProgress) {
+        const percent = Math.round((e.loaded / e.total) * 100);
+        onProgress(percent);
+      }
+    });
+
+    xhr.addEventListener("load", () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const data = JSON.parse(xhr.responseText);
+          resolve(data);
+        } catch {
+          reject(new Error("Response upload tidak valid"));
+        }
+      } else {
+        try {
+          const body = JSON.parse(xhr.responseText);
+          reject(new Error(body.error || `Upload gagal (${xhr.status})`));
+        } catch {
+          reject(new Error(`Upload gagal (${xhr.status})`));
+        }
+      }
+    });
+
+    xhr.addEventListener("error", () => {
+      reject(new Error("Gagal mengirim file"));
+    });
+
+    xhr.addEventListener("abort", () => {
+      reject(new Error("Upload dibatalkan"));
+    });
+
+    xhr.send(formData);
   });
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.error || "Upload gagal");
-  }
-  return res.json();
 }
 
 // ─── Upload Presigned ────────────────────────────────

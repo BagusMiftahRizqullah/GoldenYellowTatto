@@ -39,7 +39,7 @@ export default function MediaLibrary({
   onSelect,
   multiSelect = false,
   onMultiSelect,
-  defaultPrefix = "blog/",
+  defaultPrefix = "",
   prefix,
   title,
 }: MediaLibraryProps) {
@@ -51,6 +51,11 @@ export default function MediaLibrary({
   const [notification, setNotification] = useState<{
     message: string;
     type: "success" | "error";
+  } | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<{
+    current: number;
+    total: number;
+    percent: number;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -114,21 +119,43 @@ export default function MediaLibrary({
       const files = e.target.files;
       if (!files || files.length === 0) return;
 
+      const totalFiles = files.length;
       let successCount = 0;
       let failCount = 0;
 
-      for (const file of Array.from(files)) {
+      for (let i = 0; i < totalFiles; i++) {
+        const file = files[i];
+
+        // Set progress awal untuk file ini
+        setUploadProgress({
+          current: i + 1,
+          total: totalFiles,
+          percent: 0,
+        });
+
         const formData = new FormData();
         formData.append("file", file);
         formData.append("prefix", activePrefix);
 
         try {
-          await uploadMedia.mutateAsync(formData);
+          await uploadMedia.mutateAsync({
+            formData,
+            onProgress: (percent: number) => {
+              setUploadProgress({
+                current: i + 1,
+                total: totalFiles,
+                percent,
+              });
+            },
+          });
           successCount++;
         } catch {
           failCount++;
         }
       }
+
+      // Hapus progress bar
+      setUploadProgress(null);
 
       if (successCount > 0) {
         showNotification(`${successCount} file berhasil diupload`, "success");
@@ -209,8 +236,8 @@ export default function MediaLibrary({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="w-full max-w-5xl max-h-[90vh] bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={onClose}>
+      <div className="w-full max-w-5xl max-h-[90vh] bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-[#C4BCB3]/10 shrink-0">
           <div className="flex items-center gap-3">
@@ -268,6 +295,30 @@ export default function MediaLibrary({
             />
           </label>
         </div>
+
+        {/* Upload Progress Bar */}
+        {uploadProgress && (
+          <div className="px-4 py-3 border-b border-[#C4BCB3]/10 bg-[#f5f3f0]/50 shrink-0">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-sm font-semibold text-[#1A1A1A]">
+                Mengupload file {uploadProgress.current} dari {uploadProgress.total}
+              </span>
+              <span className="text-sm font-bold text-[#D4AF37]">
+                {uploadProgress.percent > 0
+                  ? `${uploadProgress.percent}%`
+                  : "Memulai..."}
+              </span>
+            </div>
+            <div className="w-full h-2.5 bg-[#C4BCB3]/30 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#D4AF37] rounded-full transition-all duration-300 ease-out"
+                style={{
+                  width: `${uploadProgress.percent > 0 ? uploadProgress.percent : 5}%`,
+                }}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Multi-select actions */}
         {multiSelect && selected.size > 0 && (
