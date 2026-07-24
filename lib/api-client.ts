@@ -564,17 +564,26 @@ export async function updateLandingPageSection(
 
 // ─── Media ───────────────────────────────────────────
 
+export interface PaginatedMediaResponse {
+  items: MediaItem[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
 export async function fetchMedia(params: {
   prefix?: string;
-  max?: number;
-}): Promise<MediaItem[]> {
+  page?: number;
+  pageSize?: number;
+}): Promise<PaginatedMediaResponse> {
   const sp = new URLSearchParams();
   if (params.prefix) sp.set("prefix", params.prefix);
-  if (params.max) sp.set("max", String(params.max));
-  const data = await request<{ items: MediaItem[] }>(
+  if (params.page) sp.set("page", String(params.page));
+  if (params.pageSize) sp.set("pageSize", String(params.pageSize));
+  const data = await request<PaginatedMediaResponse>(
     `/api/admin/media?${sp.toString()}`
   );
-  return data.items ?? [];
+  return data;
 }
 
 export async function deleteMediaApi(objectName: string): Promise<void> {

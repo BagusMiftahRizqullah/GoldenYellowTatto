@@ -1,341 +1,478 @@
 "use client";
 
+import { useState, useCallback, useRef, useEffect } from "react";
 import {
   X,
-  Upload,
+  Search,
   Trash2,
+  Upload,
+  Copy,
   Loader2,
-  Image as ImageIcon,
-  Video as VideoIcon,
-  Check,
-  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  Images,
 } from "lucide-react";
-import { useState, useEffect, useCallback, useRef } from "react";
-import { toProxyUrl } from "@/lib/media-utils";
-import { useMedia, useDeleteMedia, useUploadMedia, type MediaItem } from "@/hooks/useAdminQueries";
+import { useMedia, useDeleteMedia, useUploadMedia } from "@/hooks/useAdminQueries";
+import type { MediaItem } from "@/lib/api-client";
 
 interface MediaLibraryProps {
-  open: boolean;
+  isOpen: boolean;
   onClose: () => void;
-  onSelect: (url: string) => void;
-  title?: string;
-  prefix?: string;
+  onSelect?: (item: MediaItem) => void;
+  accept?: string;
+  defaultPrefix?: string;
+  /** Jika true, memungkinkan multi-select */
+  multiSelect?: boolean;
+  onMultiSelect?: (items: MediaItem[]) => void;
 }
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function isVideo(url: string): boolean {
-  return /\.(mp4|webm|ogg)$/i.test(url);
-}
+const PREFIXES = ["blog/", "gallery/", "hero/", "uploads/", ""];
+const PAGE_SIZE = 20;
 
 export default function MediaLibrary({
-  open,
+  isOpen,
   onClose,
   onSelect,
-  title = "Media Library",
-  prefix = "blog/",
+  multiSelect = false,
+  onMultiSelect,
+  defaultPrefix = "blog/",
 }: MediaLibraryProps) {
-  const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
-  const [localError, setLocalError] = useState<string | null>(null);
+  const [prefix, setPrefix] = useState(defaultPrefix);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [notification, setNotification] = useState<{
+    message: string;
+    type: "success" | "error";
+  } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // ─── React Query hooks ──────────────────────────
-  const { data: rawItems, isLoading } = useMedia(prefix);
-  const deleteMutation = useDeleteMedia();
-  const uploadMutation = useUploadMedia();
+  const { data, isLoading, isFetching, isError, refetch } = useMedia(prefix, page, PAGE_SIZE);
+  const deleteMedia = useDeleteMedia();
+  const uploadMedia = useUploadMedia();
 
-  // Konversi semua URL ke proxy URL
-  const items = (rawItems || []).map((item: MediaItem) => ({
-    ...item,
-    url: toProxyUrl(item.url) || item.url,
-  }));
+  const items = data?.items ?? [];
+  const total = data?.total ?? 0;
+  const totalPages = data?.totalPages ?? 1;
 
-  const error = localError || deleteMutation.error?.message || uploadMutation.error?.message || null;
-
-  // Reset state saat modal dibuka
+  // Reset page saat prefix berubah
   useEffect(() => {
-    if (open) {
-      setSelectedUrl(null);
-      setDeleteTarget(null);
-      setLocalError(null);
-      deleteMutation.reset();
-      uploadMutation.reset();
+    setPage(1);
+  }, [prefix]);
+
+  // Reset selected saat prefix berubah
+  useEffect(() => {
+    setSelected(new Set());
+  }, [prefix]);
+
+  const showNotification = useCallback((message: string, type: "success" | "error") => {
+    setNotification({ message, type });
+    setTimeout(() => setNotification(null), 3000);
+  }, []);
+
+  const handleDelete = useCallback(
+    async (objectName: string) => {
+      if (!confirm("Yakin ingin menghapus file ini?")) return;
+      try {
+        await deleteMedia.mutateAsync(objectName);
+        showNotification("File berhasil dihapus", "success");
+        // Jika halaman kosong setelah delete, mundur satu halaman (kecuali halaman 1)
+        if (items.length === 1 && page > 1) {
+          setPage(page - 1);
+        }
+      } catch {
+        showNotification("Gagal menghapus file", "error");
+      }
+    },
+    [deleteMedia, showNotification, items.length, page]
+  );
+
+  const handleDeleteSelected = useCallback(async () => {
+    if (selected.size === 0) return;
+    if (!confirm(`Yakin ingin menghapus ${selected.size} file?`)) return;
+    try {
+      for (const objectName of selected) {
+        await deleteMedia.mutateAsync(objectName);
+      }
+      setSelected(new Set());
+      showNotification(`${selected.size} file berhasil dihapus`, "success");
+      refetch();
+    } catch {
+      showNotification("Gagal menghapus beberapa file", "error");
     }
-  }, [open]);
+  }, [selected, deleteMedia, showNotification, refetch]);
 
   const handleUpload = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      e.target.value = "";
+      const files = e.target.files;
+      if (!files || files.length === 0) return;
 
-      // Validate video size: max 2MB
-      if (file.type.startsWith("video/") && file.size > 2 * 1024 * 1024) {
-        setLocalError("Ukuran video maksimal 2MB");
-        return;
+      let successCount = 0;
+      let failCount = 0;
+
+      for (const file of Array.from(files)) {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("prefix", prefix);
+
+        try {
+          await uploadMedia.mutateAsync(formData);
+          successCount++;
+        } catch {
+          failCount++;
+        }
       }
 
-      setLocalError(null);
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("prefix", prefix);
+      if (successCount > 0) {
+        showNotification(`${successCount} file berhasil diupload`, "success");
+        refetch();
+      }
+      if (failCount > 0) {
+        showNotification(`${failCount} file gagal diupload`, "error");
+      }
 
-      uploadMutation.mutate(formData, {
-        onSuccess: () => {
-          // Reset file input
-          if (fileInputRef.current) fileInputRef.current.value = "";
-        },
-      });
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     },
-    [prefix, uploadMutation]
+    [uploadMedia, prefix, showNotification, refetch]
   );
 
-  const handleDelete = useCallback(
-    (objectName: string) => {
-      deleteMutation.mutate(objectName, {
-        onSuccess: () => {
-          if (selectedUrl) {
-            const selected = items.find((i) => i.objectName === objectName);
-            if (selected?.url === selectedUrl) {
-              setSelectedUrl(null);
-            }
+  const handleCopyUrl = useCallback(
+    async (url: string) => {
+      try {
+        await navigator.clipboard.writeText(url);
+        showNotification("URL berhasil disalin", "success");
+      } catch {
+        showNotification("Gagal menyalin URL", "error");
+      }
+    },
+    [showNotification]
+  );
+
+  const handleSelectItem = useCallback(
+    (item: MediaItem) => {
+      if (multiSelect) {
+        setSelected((prev) => {
+          const next = new Set(prev);
+          if (next.has(item.objectName)) {
+            next.delete(item.objectName);
+          } else {
+            next.add(item.objectName);
           }
-          setDeleteTarget(null);
-        },
-      });
+          return next;
+        });
+      } else if (onSelect) {
+        onSelect(item);
+        onClose();
+      }
     },
-    [deleteMutation, items, selectedUrl]
+    [multiSelect, onSelect, onClose]
   );
 
-  const handleConfirm = () => {
-    if (selectedUrl) {
-      const proxyUrl = toProxyUrl(selectedUrl) || selectedUrl;
-      onSelect(proxyUrl);
-      onClose();
+  const handleConfirmMultiSelect = useCallback(() => {
+    if (onMultiSelect) {
+      const selectedItems = items.filter((item) => selected.has(item.objectName));
+      onMultiSelect(selectedItems);
     }
+    onClose();
+  }, [onMultiSelect, items, selected, onClose]);
+
+  const toggleSelectAll = useCallback(() => {
+    if (selected.size === items.length) {
+      setSelected(new Set());
+    } else {
+      setSelected(new Set(items.map((item) => item.objectName)));
+    }
+  }, [selected.size, items]);
+
+  const formatFileSize = (bytes: number): string => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
-  if (!open) return null;
+  const filteredItems = search
+    ? items.filter((item) =>
+        item.objectName.toLowerCase().includes(search.toLowerCase())
+      )
+    : items;
+
+  if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 bg-[#1A1A1A]/50 backdrop-blur-sm flex items-center justify-center z-[200] p-4"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white border border-[#C4BCB3]/30 rounded-2xl shadow-xl w-full max-w-4xl max-h-[85vh] flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+      <div className="w-full max-w-5xl max-h-[90vh] bg-[#1a1614] border border-[#3a3029] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#C4BCB3]/20">
-          <div>
-            <h3 className="text-sm font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-              {title}
-            </h3>
-            <p className="text-[10px] text-[#1A1A1A]/50 mt-0.5">
-              Upload atau pilih gambar/video dari library
-            </p>
+        <div className="flex items-center justify-between p-5 border-b border-[#3a3029] shrink-0">
+          <div className="flex items-center gap-3">
+            <Images className="w-5 h-5 text-amber-500" />
+            <h2 className="text-lg font-semibold text-[#e8ddd4]">Media Library</h2>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-[#1A1A1A]/40 hover:text-[#1A1A1A] hover:bg-[#f5f3f0] rounded-lg transition-colors"
-            title="Close"
+            className="p-2 rounded-lg hover:bg-[#2a2522] text-[#b0a69b] hover:text-[#e8ddd4] transition-colors"
           >
-            <X size={20} />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Toolbar */}
-        <div className="flex items-center justify-between px-6 py-3 border-b border-[#C4BCB3]/10 bg-[#f5f3f0]/50">
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            disabled={uploadMutation.isPending}
-            className="flex items-center gap-2 px-4 py-2 bg-[#D4AF37] text-black text-[11px] font-extrabold tracking-[0.1em] uppercase hover:bg-[#c4a22e] transition-colors disabled:opacity-60"
+        <div className="flex flex-wrap items-center gap-3 p-4 border-b border-[#3a3029] shrink-0">
+          {/* Prefix Selector */}
+          <select
+            value={prefix}
+            onChange={(e) => setPrefix(e.target.value)}
+            className="bg-[#25201c] text-[#e8ddd4] px-3 py-2 rounded-lg border border-[#3a3029] text-sm focus:outline-none focus:border-amber-600"
           >
-            {uploadMutation.isPending ? (
-              <>
-                <Loader2 size={14} className="animate-spin" />
-                Uploading...
-              </>
-            ) : (
-              <>
-                <Upload size={14} />
-                Upload
-              </>
-            )}
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml,video/mp4,video/webm,video/ogg"
-            onChange={handleUpload}
-            className="hidden"
-          />
-          {selectedUrl && (
-            <p className="text-[11px] text-[#D4AF37] font-extrabold truncate max-w-[240px]">
-              Selected: {selectedUrl.split("/").pop()}
-            </p>
-          )}
+            {PREFIXES.map((p) => (
+              <option key={p} value={p}>
+                {p || "(root)"}
+              </option>
+            ))}
+          </select>
+
+          {/* Search */}
+          <div className="relative flex-1 min-w-[180px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8a7e74]" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari file..."
+              className="w-full bg-[#25201c] text-[#e8ddd4] pl-10 pr-4 py-2 rounded-lg border border-[#3a3029] text-sm focus:outline-none focus:border-amber-600"
+            />
+          </div>
+
+          {/* Upload Button */}
+          <label className="flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg cursor-pointer transition-colors text-sm font-medium shrink-0">
+            <Upload className="w-4 h-4" />
+            Upload
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleUpload}
+              className="hidden"
+            />
+          </label>
         </div>
 
-        {/* Error */}
-        {error && (
-          <div className="mx-6 mt-3 flex items-center gap-2 bg-red-50 border border-red-200 rounded-lg px-4 py-2 text-red-600 text-[11px]">
-            <AlertTriangle size={14} />
-            {error}
-            <button
-              onClick={() => {
-                setLocalError(null);
-                deleteMutation.reset();
-                uploadMutation.reset();
-              }}
-              className="ml-auto text-red-400 hover:text-red-600"
-            >
-              <X size={14} />
-            </button>
+        {/* Multi-select actions */}
+        {multiSelect && selected.size > 0 && (
+          <div className="flex items-center justify-between px-4 py-2 bg-amber-600/10 border-b border-amber-600/30 shrink-0">
+            <span className="text-sm text-amber-400">
+              {selected.size} file dipilih
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleConfirmMultiSelect}
+                className="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white text-sm rounded-lg transition-colors"
+              >
+                Pilih
+              </button>
+              <button
+                onClick={handleDeleteSelected}
+                disabled={deleteMedia.isPending}
+                className="px-3 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 text-sm rounded-lg transition-colors"
+              >
+                Hapus
+              </button>
+            </div>
           </div>
         )}
 
-        {/* Grid */}
-        <div className="flex-1 overflow-y-auto p-6 bg-[#f5f3f0]/30">
-          {isLoading ? (
-            <div className="flex items-center justify-center py-16">
-              <Loader2 size={32} className="animate-spin text-[#D4AF37]" />
+        {/* Notification */}
+        {notification && (
+          <div
+            className={`mx-4 mt-3 px-4 py-2 rounded-lg text-sm font-medium shrink-0 ${
+              notification.type === "success"
+                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
+                : "bg-red-500/10 text-red-400 border border-red-500/30"
+            }`}
+          >
+            {notification.message}
+          </div>
+        )}
+
+        {/* Grid / Content */}
+        <div className="flex-1 overflow-y-auto p-4">
+          {isLoading || (isFetching && !data) ? (
+            <div className="flex items-center justify-center py-20">
+              <Loader2 className="w-8 h-8 text-amber-500 animate-spin" />
             </div>
-          ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-[#1A1A1A]/40">
-              <ImageIcon size={48} className="mb-3 opacity-30" />
-              <p className="text-sm font-semibold text-[#1A1A1A]/50">
-                Belum ada media
-              </p>
-              <p className="text-[10px] mt-1 text-[#1A1A1A]/30">
-                Upload gambar/video untuk memulai
-              </p>
+          ) : isError ? (
+            <div className="flex flex-col items-center justify-center py-20 text-[#8a7e74] gap-3">
+              <p>Gagal memuat media</p>
+              <button
+                onClick={() => refetch()}
+                className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-sm transition-colors"
+              >
+                Coba Lagi
+              </button>
+            </div>
+          ) : filteredItems.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20 text-[#8a7e74] gap-2">
+              <Images className="w-12 h-12 opacity-30" />
+              <p>{search ? "Tidak ada file yang cocok" : "Belum ada file di folder ini"}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
-              {items.map((item, index) => {
-                const isSelected = selectedUrl === item.url;
-                const video = isVideo(item.url);
-                return (
-                  <div
-                    key={item.objectName || `media-${index}`}
-                    onClick={() =>
-                      setSelectedUrl(isSelected ? null : item.url)
-                    }
-                    className={`relative group cursor-pointer rounded-lg overflow-hidden border-2 transition-all bg-white ${
-                      isSelected
-                        ? "border-[#D4AF37] ring-2 ring-[#D4AF37]/30 shadow-md"
-                        : "border-[#C4BCB3]/20 hover:border-[#C4BCB3]/60 hover:shadow-sm"
-                    }`}
+            <>
+              {/* Select All Toggle */}
+              {multiSelect && (
+                <div className="mb-3">
+                  <button
+                    onClick={toggleSelectAll}
+                    className="text-xs text-amber-400 hover:text-amber-300 transition-colors"
                   >
-                    <div className="aspect-square bg-[#f5f3f0] relative">
-                      {video ? (
-                        <>
-                          <video
-                            src={item.url}
-                            className="w-full h-full object-cover"
-                            muted
-                          />
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <VideoIcon size={24} className="text-white drop-shadow-md opacity-70" />
-                          </div>
-                        </>
-                      ) : (
-                      <img
-                        src={item.url}
-                        alt={item.objectName}
-                          className="w-full h-full object-cover"
-                          loading="lazy"
-                        />
-                      )}
+                    {selected.size === filteredItems.length
+                      ? "Batalkan pilih semua"
+                      : "Pilih semua"}
+                  </button>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                {filteredItems.map((item) => (
+                  <div
+                    key={item.objectName}
+                    onClick={() => handleSelectItem(item)}
+                    className={`group relative aspect-square rounded-xl overflow-hidden border-2 cursor-pointer transition-all ${
+                      selected.has(item.objectName)
+                        ? "border-amber-500 ring-2 ring-amber-500/50"
+                        : "border-transparent hover:border-[#4a4039]"
+                    } ${isFetching ? "opacity-50" : ""}`}
+                  >
+                    <img
+                      src={item.url}
+                      alt={item.objectName}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+
+                    {/* Overlay Hover */}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-end justify-between p-2 opacity-0 group-hover:opacity-100">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCopyUrl(item.url);
+                        }}
+                        className="p-1.5 bg-[#1a1614]/80 rounded-lg text-[#e8ddd4] hover:bg-[#1a1614] transition-colors"
+                        title="Salin URL"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(item.objectName);
+                        }}
+                        disabled={deleteMedia.isPending}
+                        className="p-1.5 bg-red-600/80 rounded-lg text-white hover:bg-red-600 transition-colors"
+                        title="Hapus"
+                      >
+                        {deleteMedia.isPending ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3.5 h-3.5" />
+                        )}
+                      </button>
                     </div>
-                    {isSelected && (
-                      <div className="absolute inset-0 bg-[#D4AF37]/20 flex items-center justify-center">
-                        <Check
-                          size={28}
-                          className="text-[#D4AF37] drop-shadow-md"
-                        />
+
+                    {/* File Size Badge */}
+                    <div className="absolute top-2 left-2 px-1.5 py-0.5 bg-black/60 rounded text-[10px] text-[#b0a69b]">
+                      {formatFileSize(item.size)}
+                    </div>
+
+                    {/* Selected Checkmark */}
+                    {selected.has(item.objectName) && (
+                      <div className="absolute top-2 right-2 w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center">
+                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
                       </div>
                     )}
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1A1A1A]/80 via-[#1A1A1A]/40 to-transparent p-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <p className="text-[9px] text-white truncate font-medium">
-                        {item.objectName?.split("/").pop() || item.objectName || "—"}
-                      </p>
-                      <p className="text-[9px] text-[#C4BCB3]">
-                        {formatSize(item.size)}
-                      </p>
-                    </div>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setDeleteTarget(item.objectName);
-                      }}
-                      className="absolute top-1 right-1 p-1 bg-white/90 rounded-md text-red-400 opacity-0 group-hover:opacity-100 hover:bg-red-500 hover:text-white transition-all shadow-sm"
-                      title="Delete"
-                    >
-                      <Trash2 size={12} />
-                    </button>
                   </div>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            </>
           )}
         </div>
 
-        {/* Footer */}
-        {selectedUrl && (
-          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#C4BCB3]/20 bg-[#f5f3f0]/50">
-            <button
-              onClick={onClose}
-              className="px-5 py-2.5 text-[11px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase border border-[#C4BCB3]/40 hover:border-[#D4AF37] hover:text-[#D4AF37] hover:bg-[#f5f3f0] transition-colors"
-            >
-              Batal
-            </button>
-            <button
-              onClick={handleConfirm}
-              className="px-5 py-2.5 text-[11px] font-extrabold text-black tracking-[0.1em] uppercase bg-[#D4AF37] hover:bg-[#c4a22e] transition-colors"
-            >
-              Pilih Media
-            </button>
-          </div>
-        )}
+        {/* Pagination Footer */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between px-5 py-3 border-t border-[#3a3029] shrink-0 bg-[#1e1a17]">
+            <span className="text-sm text-[#8a7e74]">
+              {total > 0
+                ? `Menampilkan ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, total)} dari ${total}`
+                : "Tidak ada data"}
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page <= 1 || isFetching}
+                className="p-2 rounded-lg text-[#b0a69b] hover:text-[#e8ddd4] hover:bg-[#2a2522] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
 
-        {/* Delete confirmation */}
-        {deleteTarget && (
-          <div className="absolute inset-0 bg-[#1A1A1A]/60 backdrop-blur-sm flex items-center justify-center z-10 rounded-2xl">
-            <div className="bg-white border border-[#C4BCB3]/30 rounded-xl p-6 max-w-xs text-center shadow-xl">
-              <Trash2 size={32} className="mx-auto text-red-400 mb-2" />
-              <p className="text-sm text-[#1A1A1A] font-bold mb-1">
-                Hapus media ini?
-              </p>
-              <p className="text-[11px] text-[#1A1A1A]/50 mb-4">
-                Tindakan ini tidak bisa dibatalkan.
-              </p>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setDeleteTarget(null)}
-                  disabled={deleteMutation.isPending}
-                  className="flex-1 py-2 text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.05em] uppercase border border-[#C4BCB3]/40 hover:bg-[#f5f3f0] hover:text-[#1A1A1A] transition-colors"
-                >
-                  Batal
-                </button>
-                <button
-                  onClick={() => handleDelete(deleteTarget)}
-                  disabled={deleteMutation.isPending}
-                  className="flex-1 py-2 text-[10px] font-extrabold text-white tracking-[0.05em] uppercase bg-red-500 hover:bg-red-600 transition-colors flex items-center justify-center gap-1"
-                >
-                  {deleteMutation.isPending ? (
-                    <Loader2 size={12} className="animate-spin" />
-                  ) : null}
-                  Hapus
-                </button>
-              </div>
+              {/* Halaman Pertama */}
+              {page > 3 && (
+                <>
+                  <button
+                    onClick={() => setPage(1)}
+                    className="w-8 h-8 rounded-lg text-sm text-[#b0a69b] hover:text-[#e8ddd4] hover:bg-[#2a2522] transition-colors"
+                  >
+                    1
+                  </button>
+                  {page > 4 && (
+                    <span className="px-1 text-[#6a6059]">...</span>
+                  )}
+                </>
+              )}
+
+              {/* Halaman Sekitar */}
+              {Array.from({ length: totalPages }, (_, i) => i + 1)
+                .filter((p) => Math.abs(p - page) <= 2)
+                .map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => setPage(p)}
+                    disabled={isFetching}
+                    className={`w-8 h-8 rounded-lg text-sm transition-colors ${
+                      p === page
+                        ? "bg-amber-600 text-white font-medium"
+                        : "text-[#b0a69b] hover:text-[#e8ddd4] hover:bg-[#2a2522]"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+
+              {/* Halaman Terakhir */}
+              {page < totalPages - 2 && (
+                <>
+                  {page < totalPages - 3 && (
+                    <span className="px-1 text-[#6a6059]">...</span>
+                  )}
+                  <button
+                    onClick={() => setPage(totalPages)}
+                    className="w-8 h-8 rounded-lg text-sm text-[#b0a69b] hover:text-[#e8ddd4] hover:bg-[#2a2522] transition-colors"
+                  >
+                    {totalPages}
+                  </button>
+                </>
+              )}
+
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page >= totalPages || isFetching}
+                className="p-2 rounded-lg text-[#b0a69b] hover:text-[#e8ddd4] hover:bg-[#2a2522] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
         )}

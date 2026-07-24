@@ -84,13 +84,35 @@ export async function listMediaObjects(
   prefix: string,
   maxKeys: number = 50
 ): Promise<{ name: string; url: string; size: number; lastModified: Date }[]> {
+  const result = await listMediaObjectsPaginated(prefix, 1, maxKeys);
+  return result.items;
+}
+
+export interface PaginatedMediaResult {
+  items: { name: string; url: string; size: number; lastModified: Date }[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
+/**
+ * List media objects dengan pagination.
+ * Karena Minio listObjects tidak mendukung offset, kita ambil semua object
+ * dulu (max 1000), lalu paginate manual di sisi server.
+ */
+export async function listMediaObjectsPaginated(
+  prefix: string,
+  page: number = 1,
+  pageSize: number = 20
+): Promise<PaginatedMediaResult> {
   await ensureBucket();
   const rawObjects: { name: string; size: number; lastModified: Date }[] = [];
+  const maxFetch = 1000; // Batas aman, cukup untuk kebanyakan kasus
   const stream = minioClient.listObjects(BUCKET_NAME, prefix, true);
 
   await new Promise<void>((resolve, reject) => {
     stream.on("data", (obj) => {
-      if (obj.name && rawObjects.length < maxKeys) {
+      if (obj.name && rawObjects.length < maxFetch) {
         rawObjects.push({
           name: obj.name,
           size: obj.size || 0,
@@ -102,9 +124,18 @@ export async function listMediaObjects(
     stream.on("error", (err) => reject(err));
   });
 
-  // Generate presigned URLs in parallel
+  // Urutkan descending berdasarkan lastModified (terbaru di atas)
+  rawObjects.sort((a, b) => b.lastModified.getTime() - a.lastModified.getTime());
+
+  const total = rawObjects.length;
+  const totalPages = Math.ceil(total / pageSize) || 1;
+  const safePage = Math.min(page, totalPages);
+  const skip = (safePage - 1) * pageSize;
+  const paged = rawObjects.slice(skip, skip + pageSize);
+
+  // Generate presigned URLs in parallel (hanya untuk halaman yang diminta)
   const items = await Promise.all(
-    rawObjects.map(async (obj) => ({
+    paged.map(async (obj) => ({
       name: obj.name,
       url: await getPresignedUrl(BUCKET_NAME, obj.name, 86400),
       size: obj.size,
@@ -112,10 +143,7 @@ export async function listMediaObjects(
     }))
   );
 
-  // Urutkan descending berdasarkan lastModified (terbaru di atas)
-  items.sort((a, b) => b.lastModified.getTime() - a.lastModified.getTime());
-
-  return items;
+  return { items, total, page: safePage, totalPages };
 }
 
 export { minioClient, BUCKET_NAME };

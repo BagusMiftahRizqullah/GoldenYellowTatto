@@ -51,13 +51,14 @@ import {
   type PortfolioItem,
   type PortfolioCategory,
   type MediaItem,
+  type PaginatedMediaResponse,
   type LandingPageSection as LandingPageSectionType,
   type SettingValue,
   type BookingSetting,
 } from "@/lib/api-client";
 
 // ─── Re-export types ─────────────────────────────────
-export type { DashboardAnalytics, Booking, User, Blog, BlogCategory, Artist, PortfolioItem, PortfolioCategory, MediaItem, SettingValue, BookingSetting };
+export type { DashboardAnalytics, Booking, User, Blog, BlogCategory, Artist, PortfolioItem, PortfolioCategory, MediaItem, PaginatedMediaResponse, SettingValue, BookingSetting };
 export type { LandingPageSectionType as LandingPageSection };
 
 export type BookingStatus =
@@ -106,7 +107,8 @@ export const adminKeys = {
   artists: () => [...adminKeys.all, "artists"] as const,
   settings: () => [...adminKeys.all, "settings"] as const,
   landingPage: (section: string) => [...adminKeys.all, "landingPage", section] as const,
-  media: (prefix?: string) => [...adminKeys.all, "media", prefix ?? ""] as const,
+  media: (prefix?: string, page?: number, pageSize?: number) =>
+    [...adminKeys.all, "media", prefix ?? "", page ?? 1, pageSize ?? 20] as const,
   me: () => [...adminKeys.all, "me"] as const,
   bookingSettings: () => [...adminKeys.all, "bookingSettings"] as const,
 };
@@ -500,10 +502,11 @@ export function useMe() {
 
 // ─── Media ───────────────────────────────────────────
 
-export function useMedia(prefix: string) {
+export function useMedia(prefix: string, page: number = 1, pageSize: number = 20) {
   return useQuery({
-    queryKey: adminKeys.media(prefix),
-    queryFn: () => fetchMedia({ prefix, max: 60 }),
+    queryKey: adminKeys.media(prefix, page, pageSize),
+    queryFn: () => fetchMedia({ prefix, page, pageSize }),
+    placeholderData: (prev) => prev,
   });
 }
 
