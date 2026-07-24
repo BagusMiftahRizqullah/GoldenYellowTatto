@@ -16,11 +16,15 @@ import { useMedia, useDeleteMedia, useUploadMedia } from "@/hooks/useAdminQuerie
 import type { MediaItem } from "@/lib/api-client";
 
 interface MediaLibraryProps {
-  isOpen: boolean;
+  open: boolean;
   onClose: () => void;
-  onSelect?: (item: MediaItem) => void;
+  onSelect?: (url: string) => void;
   accept?: string;
   defaultPrefix?: string;
+  /** @deprecated Gunakan defaultPrefix */
+  prefix?: string;
+  /** Judul opsional untuk header */
+  title?: string;
   /** Jika true, memungkinkan multi-select */
   multiSelect?: boolean;
   onMultiSelect?: (items: MediaItem[]) => void;
@@ -30,14 +34,17 @@ const PREFIXES = ["blog/", "gallery/", "hero/", "uploads/", ""];
 const PAGE_SIZE = 20;
 
 export default function MediaLibrary({
-  isOpen,
+  open,
   onClose,
   onSelect,
   multiSelect = false,
   onMultiSelect,
   defaultPrefix = "blog/",
+  prefix,
+  title,
 }: MediaLibraryProps) {
-  const [prefix, setPrefix] = useState(defaultPrefix);
+  const effectivePrefix = prefix ?? defaultPrefix;
+  const [activePrefix, setActivePrefix] = useState(effectivePrefix);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -47,7 +54,7 @@ export default function MediaLibrary({
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const { data, isLoading, isFetching, isError, refetch } = useMedia(prefix, page, PAGE_SIZE);
+  const { data, isLoading, isFetching, isError, refetch } = useMedia(activePrefix, page, PAGE_SIZE);
   const deleteMedia = useDeleteMedia();
   const uploadMedia = useUploadMedia();
 
@@ -58,12 +65,12 @@ export default function MediaLibrary({
   // Reset page saat prefix berubah
   useEffect(() => {
     setPage(1);
-  }, [prefix]);
+  }, [activePrefix]);
 
   // Reset selected saat prefix berubah
   useEffect(() => {
     setSelected(new Set());
-  }, [prefix]);
+  }, [activePrefix]);
 
   const showNotification = useCallback((message: string, type: "success" | "error") => {
     setNotification({ message, type });
@@ -113,7 +120,7 @@ export default function MediaLibrary({
       for (const file of Array.from(files)) {
         const formData = new FormData();
         formData.append("file", file);
-        formData.append("prefix", prefix);
+        formData.append("prefix", activePrefix);
 
         try {
           await uploadMedia.mutateAsync(formData);
@@ -136,7 +143,7 @@ export default function MediaLibrary({
         fileInputRef.current.value = "";
       }
     },
-    [uploadMedia, prefix, showNotification, refetch]
+    [uploadMedia, activePrefix, showNotification, refetch]
   );
 
   const handleCopyUrl = useCallback(
@@ -164,7 +171,7 @@ export default function MediaLibrary({
           return next;
         });
       } else if (onSelect) {
-        onSelect(item);
+        onSelect(item.url);
         onClose();
       }
     },
@@ -199,7 +206,7 @@ export default function MediaLibrary({
       )
     : items;
 
-  if (!isOpen) return null;
+  if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
@@ -208,7 +215,9 @@ export default function MediaLibrary({
         <div className="flex items-center justify-between p-5 border-b border-[#3a3029] shrink-0">
           <div className="flex items-center gap-3">
             <Images className="w-5 h-5 text-amber-500" />
-            <h2 className="text-lg font-semibold text-[#e8ddd4]">Media Library</h2>
+            <h2 className="text-lg font-semibold text-[#e8ddd4]">
+              {title ?? "Media Library"}
+            </h2>
           </div>
           <button
             onClick={onClose}
@@ -222,8 +231,8 @@ export default function MediaLibrary({
         <div className="flex flex-wrap items-center gap-3 p-4 border-b border-[#3a3029] shrink-0">
           {/* Prefix Selector */}
           <select
-            value={prefix}
-            onChange={(e) => setPrefix(e.target.value)}
+            value={activePrefix}
+            onChange={(e) => setActivePrefix(e.target.value)}
             className="bg-[#25201c] text-[#e8ddd4] px-3 py-2 rounded-lg border border-[#3a3029] text-sm focus:outline-none focus:border-amber-600"
           >
             {PREFIXES.map((p) => (
