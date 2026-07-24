@@ -1,4 +1,4 @@
-"use client";
+  "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import {
@@ -236,7 +236,7 @@ export default function MediaLibrary({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={onClose}>
       <div className="w-full max-w-5xl max-h-[90vh] bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-[#C4BCB3]/10 shrink-0">
