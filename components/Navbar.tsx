@@ -21,14 +21,20 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [visible, setVisible] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
   const { data } = useSettings();
   const defaultLogo = "/icon.webp";
   const navbarLogo = useMemo(() => {
-    if (data && typeof data === 'object' && 'navbar_logo' in data && data.navbar_logo) {
+    // Hanya gunakan data settings setelah client mount untuk menghindari hydration mismatch
+    if (hasMounted && data && typeof data === 'object' && 'navbar_logo' in data && data.navbar_logo) {
       return resolveImageUrl(data.navbar_logo as string);
     }
     return defaultLogo;
-  }, [data]);
+  }, [hasMounted, data]);
+  // Tandai bahwa komponen sudah dimount di client, untuk menghindari hydration mismatch
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   const closeMenu = useCallback(() => {
     setIsOpen(false);

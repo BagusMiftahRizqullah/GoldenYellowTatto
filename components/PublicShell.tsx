@@ -10,8 +10,13 @@ import { useSettings } from "@/hooks/usePublicQueries";
 
 export default function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [hasMounted, setHasMounted] = React.useState(false);
   const { data } = useSettings();
   const settings = (data || {}) as Record<string, string | undefined>;
+
+  React.useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   const isAdmin = pathname.startsWith("/adminGoldenYellowTattoo");
 
@@ -19,7 +24,8 @@ export default function PublicShell({ children }: { children: React.ReactNode })
     return <>{children}</>;
   }
 
-  const footerLogo = resolveImageUrl(settings.footer_logo, "/icon.webp");
+  // Hanya gunakan data settings setelah client mount untuk menghindari hydration mismatch
+  const footerLogo = hasMounted ? resolveImageUrl(settings.footer_logo, "/icon.webp") : "/icon.webp";
   const footerText = settings.footer_text || `© ${new Date().getFullYear()} Golden Yellow Tattoo. All rights reserved.`;
   const footerAddress = settings.footer_address || "";
   const footerEmail = settings.footer_email || "hello@goldenyellowtattoo.com";

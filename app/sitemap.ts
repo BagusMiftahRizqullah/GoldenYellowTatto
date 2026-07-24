@@ -93,6 +93,12 @@ const staticPages: MetadataRoute.Sitemap = [
     changeFrequency: "weekly" as const,
     priority: 0.9,
   },
+  {
+    url: `${SITE_URL}/bali-tattoo-prices`,
+    lastModified: new Date(),
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -110,13 +116,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.6,
     }));
+
+    // Halaman bali-tattoo-prices bisa diupdate lastModified-nya kalau ada perubahan
+    // Untuk sekarang menggunakan lastModified statis yang didefinisikan di staticPages
   } catch {
     // Prisma client mungkin belum siap saat build, skip dynamic URLs
     console.warn("Gagal fetch blogs untuk sitemap, lewati.");
   }
-
-  // Artist & portfolio individual pages tidak ada (hanya halaman list),
-  // jadi tidak perlu dimasukkan ke sitemap.
 
   return [...staticPages, ...blogUrls];
 }
