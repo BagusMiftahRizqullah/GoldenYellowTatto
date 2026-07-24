@@ -30,7 +30,7 @@ interface MediaLibraryProps {
   onMultiSelect?: (items: MediaItem[]) => void;
 }
 
-const PREFIXES = ["blog/", "gallery/", "hero/", "uploads/", ""];
+const PREFIXES = ["blog/", "portfolio/", "gallery/", "hero/", "uploads/", ""];
 const PAGE_SIZE = 20;
 
 export default function MediaLibrary({
@@ -209,31 +209,31 @@ export default function MediaLibrary({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="w-full max-w-5xl max-h-[90vh] bg-[#1a1614] border border-[#3a3029] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div className="w-full max-w-5xl max-h-[90vh] bg-white border border-[#C4BCB3]/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-[#3a3029] shrink-0">
+        <div className="flex items-center justify-between p-5 border-b border-[#C4BCB3]/10 shrink-0">
           <div className="flex items-center gap-3">
-            <Images className="w-5 h-5 text-amber-500" />
-            <h2 className="text-lg font-semibold text-[#e8ddd4]">
+            <Images className="w-5 h-5 text-[#D4AF37]" />
+            <h2 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
               {title ?? "Media Library"}
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-[#2a2522] text-[#b0a69b] hover:text-[#e8ddd4] transition-colors"
+            className="p-2 rounded-lg hover:bg-[#f5f3f0] text-[#1A1A1A]/40 hover:text-[#D4AF37] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center gap-3 p-4 border-b border-[#3a3029] shrink-0">
+        <div className="flex flex-wrap items-center gap-3 p-4 border-b border-[#C4BCB3]/10 shrink-0">
           {/* Prefix Selector */}
           <select
             value={activePrefix}
             onChange={(e) => setActivePrefix(e.target.value)}
-            className="bg-[#25201c] text-[#e8ddd4] px-3 py-2 rounded-lg border border-[#3a3029] text-sm focus:outline-none focus:border-amber-600"
+            className="bg-white text-[#1A1A1A] px-3 py-2 rounded-lg border border-[#C4BCB3]/60 text-sm focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30"
           >
             {PREFIXES.map((p) => (
               <option key={p} value={p}>
@@ -244,18 +244,18 @@ export default function MediaLibrary({
 
           {/* Search */}
           <div className="relative flex-1 min-w-[180px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8a7e74]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#1A1A1A]/30" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari file..."
-              className="w-full bg-[#25201c] text-[#e8ddd4] pl-10 pr-4 py-2 rounded-lg border border-[#3a3029] text-sm focus:outline-none focus:border-amber-600"
+              className="w-full bg-white text-[#1A1A1A] pl-10 pr-4 py-2 rounded-lg border border-[#C4BCB3]/60 text-sm focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 placeholder:text-[#1A1A1A]/30"
             />
           </div>
 
           {/* Upload Button */}
-          <label className="flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg cursor-pointer transition-colors text-sm font-medium shrink-0">
+          <label className="flex items-center gap-2 px-4 py-2 bg-[#D4AF37] hover:bg-[#c4a22e] text-black rounded-lg cursor-pointer transition-colors text-sm font-extrabold uppercase tracking-[0.05em] shrink-0">
             <Upload className="w-4 h-4" />
             Upload
             <input
@@ -271,21 +271,21 @@ export default function MediaLibrary({
 
         {/* Multi-select actions */}
         {multiSelect && selected.size > 0 && (
-          <div className="flex items-center justify-between px-4 py-2 bg-amber-600/10 border-b border-amber-600/30 shrink-0">
-            <span className="text-sm text-amber-400">
+          <div className="flex items-center justify-between px-4 py-2 bg-[#D4AF37]/10 border-b border-[#D4AF37]/20 shrink-0">
+            <span className="text-sm text-[#D4AF37] font-extrabold">
               {selected.size} file dipilih
             </span>
             <div className="flex items-center gap-2">
               <button
                 onClick={handleConfirmMultiSelect}
-                className="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white text-sm rounded-lg transition-colors"
+                className="px-3 py-1 bg-[#D4AF37] hover:bg-[#c4a22e] text-black text-sm font-extrabold rounded-lg transition-colors"
               >
                 Pilih
               </button>
               <button
                 onClick={handleDeleteSelected}
                 disabled={deleteMedia.isPending}
-                className="px-3 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 text-sm rounded-lg transition-colors"
+                className="px-3 py-1 bg-red-50 hover:bg-red-100 text-red-500 text-sm font-extrabold rounded-lg transition-colors border border-red-200"
               >
                 Hapus
               </button>
@@ -298,8 +298,8 @@ export default function MediaLibrary({
           <div
             className={`mx-4 mt-3 px-4 py-2 rounded-lg text-sm font-medium shrink-0 ${
               notification.type === "success"
-                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
-                : "bg-red-500/10 text-red-400 border border-red-500/30"
+                ? "bg-emerald-50 text-emerald-600 border border-emerald-200"
+                : "bg-red-50 text-red-500 border border-red-200"
             }`}
           >
             {notification.message}
@@ -310,20 +310,20 @@ export default function MediaLibrary({
         <div className="flex-1 overflow-y-auto p-4">
           {isLoading || (isFetching && !data) ? (
             <div className="flex items-center justify-center py-20">
-              <Loader2 className="w-8 h-8 text-amber-500 animate-spin" />
+              <Loader2 className="w-8 h-8 text-[#D4AF37] animate-spin" />
             </div>
           ) : isError ? (
-            <div className="flex flex-col items-center justify-center py-20 text-[#8a7e74] gap-3">
+            <div className="flex flex-col items-center justify-center py-20 text-[#1A1A1A]/40 gap-3">
               <p>Gagal memuat media</p>
               <button
                 onClick={() => refetch()}
-                className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-sm transition-colors"
+                className="px-4 py-2 bg-[#D4AF37] hover:bg-[#c4a22e] text-black rounded-lg text-sm font-extrabold transition-colors"
               >
                 Coba Lagi
               </button>
             </div>
           ) : filteredItems.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-[#8a7e74] gap-2">
+            <div className="flex flex-col items-center justify-center py-20 text-[#1A1A1A]/30 gap-2">
               <Images className="w-12 h-12 opacity-30" />
               <p>{search ? "Tidak ada file yang cocok" : "Belum ada file di folder ini"}</p>
             </div>
@@ -334,7 +334,7 @@ export default function MediaLibrary({
                 <div className="mb-3">
                   <button
                     onClick={toggleSelectAll}
-                    className="text-xs text-amber-400 hover:text-amber-300 transition-colors"
+                    className="text-xs text-[#D4AF37] hover:text-[#c4a22e] font-extrabold transition-colors"
                   >
                     {selected.size === filteredItems.length
                       ? "Batalkan pilih semua"
@@ -350,8 +350,8 @@ export default function MediaLibrary({
                     onClick={() => handleSelectItem(item)}
                     className={`group relative aspect-square rounded-xl overflow-hidden border-2 cursor-pointer transition-all ${
                       selected.has(item.objectName)
-                        ? "border-amber-500 ring-2 ring-amber-500/50"
-                        : "border-transparent hover:border-[#4a4039]"
+                        ? "border-[#D4AF37] ring-2 ring-[#D4AF37]/50"
+                        : "border-[#C4BCB3]/20 hover:border-[#D4AF37]/50"
                     } ${isFetching ? "opacity-50" : ""}`}
                   >
                     <img
@@ -362,13 +362,13 @@ export default function MediaLibrary({
                     />
 
                     {/* Overlay Hover */}
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-end justify-between p-2 opacity-0 group-hover:opacity-100">
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-end justify-between p-2 opacity-0 group-hover:opacity-100">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           handleCopyUrl(item.url);
                         }}
-                        className="p-1.5 bg-[#1a1614]/80 rounded-lg text-[#e8ddd4] hover:bg-[#1a1614] transition-colors"
+                        className="p-1.5 bg-white/90 rounded-lg text-[#1A1A1A] hover:bg-white transition-colors"
                         title="Salin URL"
                       >
                         <Copy className="w-3.5 h-3.5" />
@@ -379,7 +379,7 @@ export default function MediaLibrary({
                           handleDelete(item.objectName);
                         }}
                         disabled={deleteMedia.isPending}
-                        className="p-1.5 bg-red-600/80 rounded-lg text-white hover:bg-red-600 transition-colors"
+                        className="p-1.5 bg-red-500/90 rounded-lg text-white hover:bg-red-600 transition-colors"
                         title="Hapus"
                       >
                         {deleteMedia.isPending ? (
@@ -391,14 +391,14 @@ export default function MediaLibrary({
                     </div>
 
                     {/* File Size Badge */}
-                    <div className="absolute top-2 left-2 px-1.5 py-0.5 bg-black/60 rounded text-[10px] text-[#b0a69b]">
+                    <div className="absolute top-2 left-2 px-1.5 py-0.5 bg-white/80 rounded text-[10px] text-[#1A1A1A]/60">
                       {formatFileSize(item.size)}
                     </div>
 
                     {/* Selected Checkmark */}
                     {selected.has(item.objectName) && (
-                      <div className="absolute top-2 right-2 w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center">
-                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                      <div className="absolute top-2 right-2 w-5 h-5 bg-[#D4AF37] rounded-full flex items-center justify-center">
+                        <svg className="w-3 h-3 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
                       </div>
@@ -412,8 +412,8 @@ export default function MediaLibrary({
 
         {/* Pagination Footer */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-5 py-3 border-t border-[#3a3029] shrink-0 bg-[#1e1a17]">
-            <span className="text-sm text-[#8a7e74]">
+          <div className="flex items-center justify-between px-5 py-3 border-t border-[#C4BCB3]/10 shrink-0 bg-[#f5f3f0]/50">
+            <span className="text-sm text-[#1A1A1A]/40">
               {total > 0
                 ? `Menampilkan ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, total)} dari ${total}`
                 : "Tidak ada data"}
@@ -422,7 +422,7 @@ export default function MediaLibrary({
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1 || isFetching}
-                className="p-2 rounded-lg text-[#b0a69b] hover:text-[#e8ddd4] hover:bg-[#2a2522] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-2 rounded-lg text-[#1A1A1A]/40 hover:text-[#1A1A1A] hover:bg-[#f5f3f0] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -432,12 +432,12 @@ export default function MediaLibrary({
                 <>
                   <button
                     onClick={() => setPage(1)}
-                    className="w-8 h-8 rounded-lg text-sm text-[#b0a69b] hover:text-[#e8ddd4] hover:bg-[#2a2522] transition-colors"
+                    className="w-8 h-8 rounded-lg text-sm text-[#1A1A1A]/50 hover:text-[#1A1A1A] hover:bg-[#f5f3f0] transition-colors"
                   >
                     1
                   </button>
                   {page > 4 && (
-                    <span className="px-1 text-[#6a6059]">...</span>
+                    <span className="px-1 text-[#1A1A1A]/25">...</span>
                   )}
                 </>
               )}
@@ -452,8 +452,8 @@ export default function MediaLibrary({
                     disabled={isFetching}
                     className={`w-8 h-8 rounded-lg text-sm transition-colors ${
                       p === page
-                        ? "bg-amber-600 text-white font-medium"
-                        : "text-[#b0a69b] hover:text-[#e8ddd4] hover:bg-[#2a2522]"
+                        ? "bg-[#D4AF37] text-black font-extrabold"
+                        : "text-[#1A1A1A]/50 hover:text-[#1A1A1A] hover:bg-[#f5f3f0]"
                     }`}
                   >
                     {p}
@@ -464,11 +464,11 @@ export default function MediaLibrary({
               {page < totalPages - 2 && (
                 <>
                   {page < totalPages - 3 && (
-                    <span className="px-1 text-[#6a6059]">...</span>
+                    <span className="px-1 text-[#1A1A1A]/25">...</span>
                   )}
                   <button
                     onClick={() => setPage(totalPages)}
-                    className="w-8 h-8 rounded-lg text-sm text-[#b0a69b] hover:text-[#e8ddd4] hover:bg-[#2a2522] transition-colors"
+                    className="w-8 h-8 rounded-lg text-sm text-[#1A1A1A]/50 hover:text-[#1A1A1A] hover:bg-[#f5f3f0] transition-colors"
                   >
                     {totalPages}
                   </button>
@@ -478,7 +478,7 @@ export default function MediaLibrary({
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages || isFetching}
-                className="p-2 rounded-lg text-[#b0a69b] hover:text-[#e8ddd4] hover:bg-[#2a2522] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-2 rounded-lg text-[#1A1A1A]/40 hover:text-[#1A1A1A] hover:bg-[#f5f3f0] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>

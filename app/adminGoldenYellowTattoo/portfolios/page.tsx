@@ -738,7 +738,7 @@ export default function PortfoliosPage() {
               setShowMediaLibrary(false);
             }}
             title="Pilih Gambar Portfolio"
-            prefix="portfolio/"
+            defaultPrefix="portfolio/"
           />
         </AdminPortal>
       )}
