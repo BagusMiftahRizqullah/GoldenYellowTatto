@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { usePublicPortfolios, usePublicLandingPageSection, usePublicPortfolioCategories } from '@/hooks/usePublicQueries';
 import { resolveImageUrl } from '@/lib/media-utils';
 import { useUIStore } from '@/stores/uiStore';
+import { PortfolioPageSkeleton } from '@/components/ui/SectionSkeleton';
 // ────────────────────────────────────────────────────────
 // Blur placeholder — solid color #f4efed (warna background section) dalam base64
 // ────────────────────────────────────────────────────────
@@ -442,12 +443,12 @@ export default function PortfolioPage() {
   const featuredRef = useRef<HTMLDivElement>(null);
 
   // ── Fetch page data & portfolios via React Query ─────
-  const { data: landingData } = usePublicLandingPageSection("page_portfolio");
+  const { data: landingData, isLoading: isLandingLoading } = usePublicLandingPageSection("page_portfolio");
   const pageData: PortfolioPageData = (landingData as Record<string, unknown> | undefined)
     ? { ...defaultPageData, ...(landingData as Partial<PortfolioPageData>) }
     : defaultPageData;
 
-  const { data: portfoliosData } = usePublicPortfolios({ limit: 500 });
+  const { data: portfoliosData, isLoading: isPortfoliosLoading } = usePublicPortfolios({ limit: 500 });
 
   const allItems: PortfolioItem[] = useMemo(() => {
     if (!portfoliosData?.portfolios) return [];
@@ -563,6 +564,11 @@ export default function PortfolioPage() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [lightboxIndex, prevImage, nextImage]);
 
+  // ── Loading State ──────────────────────────────────────
+  if (isLandingLoading || isPortfoliosLoading) {
+    return <PortfolioPageSkeleton />;
+  }
+
   // ── Empty State ────────────────────────────────────────
   if (allItems.length === 0) {
     return (
@@ -572,7 +578,7 @@ export default function PortfolioPage() {
           <div className="text-center">
             <p className="text-6xl font-serif font-bold text-[#1a1512]/10 mb-6">!</p>
             <p className="text-[10px] font-bold tracking-[0.3em] uppercase text-[#1a1512]/30 font-sans">
-              No portfolio works found. Please check back later.
+              Belum ada karya portfolio. Silakan periksa kembali nanti.
             </p>
           </div>
         </div>
