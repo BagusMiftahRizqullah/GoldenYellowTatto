@@ -3,9 +3,16 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { usePublicPortfolios, usePublicLandingPageSection } from '@/hooks/usePublicQueries';
+import { usePublicPortfolios, usePublicLandingPageSection, usePublicPortfolioCategories } from '@/hooks/usePublicQueries';
 import { resolveImageUrl } from '@/lib/media-utils';
 import { useUIStore } from '@/stores/uiStore';
+// ────────────────────────────────────────────────────────
+// Blur placeholder — solid color #f4efed (warna background section) dalam base64
+// ────────────────────────────────────────────────────────
+const BLUR_PLACEHOLDER =
+  'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMCwsKCwsM'
+  + 'Dw4SEA0ODQ4LDBIQEREREREREREREREREREREREREREQH/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/E'
+  + 'ABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==';
 // ────────────────────────────────────────────────────────
 // Types
 // ────────────────────────────────────────────────────────
@@ -411,6 +418,18 @@ function mapToPortfolioItem(api: ApiPortfolioItem): PortfolioItem {
 
 const ITEMS_PER_PAGE = 9;
 
+// ────────────────────────────────────────────────────────
+// Fisher-Yates Shuffle
+// ────────────────────────────────────────────────────────
+function shuffle<T>(array: T[]): T[] {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
 export default function PortfolioPage() {
   const { openSocialMediaModal } = useUIStore();
   const [activeCategory, setActiveCategory] = useState('All');
@@ -446,15 +465,31 @@ export default function PortfolioPage() {
     );
   }, [portfoliosData]);
 
-  // Featured items — first 5 items
+  // ── Shuffle: simpan hasil acak di ref agar stabil antar render ──
+  const shuffledAllRef = useRef<PortfolioItem[]>([]);
+
+  useEffect(() => {
+    shuffledAllRef.current = shuffle(allItems);
+  }, [allItems]);
+
+  // Featured items — first 5 items dari data original
   const featuredItems = useMemo(() => {
     return allItems.slice(0, 5);
   }, [allItems]);
 
   // Filter by category + search
+  // Saat kategori "All" dan tidak ada search, gunakan data yang di-shuffle
+  // agar item dari berbagai kategori tercampur secara acak.
   const filtered = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    return allItems.filter((item) => {
+
+    // Jika "All" tanpa search → gunakan shuffled
+    const source =
+      activeCategory === 'All' && !q
+        ? shuffledAllRef.current
+        : allItems;
+
+    return source.filter((item) => {
       const matchCategory = activeCategory === 'All' || item.category === activeCategory;
       const matchSearch =
         !q ||
@@ -612,20 +647,17 @@ export default function PortfolioPage() {
                             openLightbox(idx);
                           }}
                         >
-                          {!loadedImages.has(item.id) && (
-                            <div className="absolute inset-0 bg-[#1a1512] animate-pulse" />
-                          )}
-
-                          <img
+                          <Image
                             src={resolveImageUrl(item.image)}
                             alt={item.title}
-                            className={`absolute inset-0 w-full h-full object-cover transition-all duration-600 ease-out ${
-                              loadedImages.has(item.id)
-                                ? 'opacity-100 scale-100'
-                                : 'opacity-0 scale-105'
-                            } group-hover:scale-105`}
-                            onLoad={() => handleImageLoad(item.id)}
-                            loading="lazy"
+                            fill
+                            sizes="(max-width: 1024px) 100vw, 45vw"
+                            className="object-cover transition-all duration-600 ease-out group-hover:scale-105"
+                            placeholder="blur"
+                            blurDataURL={BLUR_PLACEHOLDER}
+                            priority={featuredIndex < 2}
+                            loading={featuredIndex < 2 ? undefined : 'lazy'}
+                            decoding="async"
                           />
 
                           <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex items-end p-4">
@@ -854,19 +886,23 @@ export default function PortfolioPage() {
                       }}
                     >
                       <div className={`relative ${aspect} bg-[#1a1512] overflow-hidden shadow-md hover:shadow-2xl hover:shadow-[#c9a84c]/10 transition-all duration-500`}>
-                        {/* Skeleton */}
                         {!loadedImages.has(item.id) && (
                           <div className="absolute inset-0 bg-[#1a1512] animate-pulse" />
                         )}
 
-                        <img
+                        <Image
                           src={resolveImageUrl(item.image)}
                           alt={item.title}
-                          className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
+                          fill
+                          sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                          className={`object-cover transition-all duration-700 ease-out ${
                             loadedImages.has(item.id) ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
                           } group-hover:scale-105`}
-                          onLoad={() => handleImageLoad(item.id)}
+                          placeholder="blur"
+                          blurDataURL={BLUR_PLACEHOLDER}
                           loading="lazy"
+                          decoding="async"
+                          onLoad={() => handleImageLoad(item.id)}
                         />
 
                         {/* Hover overlay — elegant dark gradient */}
