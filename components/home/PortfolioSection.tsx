@@ -1,13 +1,27 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePublicLandingPageSection, usePublicPortfolios, usePublicPortfolioCategories } from '@/hooks/usePublicQueries';
 import { resolveImageUrl } from '@/lib/media-utils';
 import type { PortfolioItem } from '@/lib/api-client';
 
-const defaultItems: PortfolioItem[] = [];
+/**
+ * Default portfolio items — image statis dari public/default-porto/
+ * Dirender langsung tanpa menunggu API response.
+ * Begitu API mengembalikan data, item-item ini otomatis tergantikan.
+ */
+const DEFAULT_IMAGES = Array.from({ length: 8 }, (_, i) => i + 1);
+
+const defaultItems: PortfolioItem[] = DEFAULT_IMAGES.map((n) => ({
+  id: `default-${n}`,
+  title: `Tattoo ${n}`,
+  imageUrl: `/default-porto/tato${n}.webp`,
+  category: 'Portfolio',
+  _isDefault: true, // flag agar tidak perlu resolveImageUrl via proxy
+} as PortfolioItem & { _isDefault: boolean }));
 
 const defaults = {
   title: 'OUR WORK',
@@ -30,6 +44,74 @@ function shuffleArray<T>(arr: T[]): T[] {
   return shuffled;
 }
 
+/** Blur placeholder — solid color #f4efed (warna background section) dalam base64 */
+const BLUR_PLACEHOLDER =
+  'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMCwsKCwsM'
+  + 'Dw4SEA0ODQ4LDBIQEREREREREREREREREREREREREREQH/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/E'
+  + 'ABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==';
+
+/** Image item — komponen kecil untuk rendering satu card portfolio */
+function PortfolioImageCard({
+  item,
+  idx,
+  isDesktop,
+}: {
+  item: PortfolioItem & { _isDefault?: boolean };
+  idx: number;
+  isDesktop: boolean;
+}) {
+  // Default image: path langsung dari public/, tidak perlu proxy resolveImageUrl
+  const imageSrc = (item as any)._isDefault ? item.imageUrl : resolveImageUrl(item.imageUrl);
+
+  // Container aspect ratio
+  const containerClass = isDesktop
+    ? 'aspect-[3/4]'
+    : 'aspect-[2/7]';
+
+  // 4 gambar pertama di-desktop & 6 gambar pertama di-mobile pakai priority (above the fold)
+  const isPriority = isDesktop ? idx < 4 : idx < 6;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: idx * 0.08, ease: 'easeOut' }}
+      className={`relative group overflow-hidden rounded-xl ${containerClass} cursor-pointer bg-[#f4efed]`}
+    >
+      {/* Optimized Image — Next/Image dengan placeholder blur & strategi loading yang tepat */}
+      <Image
+        src={imageSrc}
+        alt={item.title || 'Portfolio'}
+        fill
+        sizes={isDesktop ? '20vw' : '16.6vw'}
+        className="object-cover transition-transform duration-700 group-hover:scale-110"
+        placeholder="blur"
+        blurDataURL={BLUR_PLACEHOLDER}
+        priority={isPriority}
+        fetchPriority={isPriority ? 'high' : 'low'}
+        loading={isPriority ? undefined : 'lazy'}
+        decoding="async"
+      />
+
+      {/* Hover Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0f0b0a]/90 via-[#0f0b0a]/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 z-10" />
+
+      {/* Gold accent border on hover */}
+      <div className="absolute inset-2 md:inset-3 border border-[#C9A74B]/0 group-hover:border-[#C9A74B]/30 transition-all duration-500 z-10" />
+
+      {/* Info */}
+      <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 translate-y-4 group-hover:translate-y-0 transition-all duration-500 opacity-0 group-hover:opacity-100 z-20">
+        <p className="text-[9px] font-bold tracking-[0.2em] uppercase text-[#C9A74B] mb-1">
+          {item.portfolioCategory?.name ?? item.category ?? '—'}
+        </p>
+        <h3 className="text-sm font-serif font-bold text-[#F5EFE6]">
+          {item.title}
+        </h3>
+      </div>
+    </motion.div>
+  );
+}
+
 export default function PortfolioSection() {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
@@ -44,9 +126,9 @@ export default function PortfolioSection() {
   });
   const rawItems = portfolioRes?.portfolios ?? defaultItems;
 
-  // Acak urutan portfolio hanya saat kategori "All"
+  // Acak urutan portfolio hanya saat kategori "All" — default items tidak diacak
   const portfolioItems = useMemo(() => {
-    if (selectedCategory === 'All') {
+    if (selectedCategory === 'All' && rawItems.length > 0 && !(rawItems[0] as any)._isDefault) {
       return shuffleArray(rawItems);
     }
     return rawItems;
@@ -171,35 +253,7 @@ export default function PortfolioSection() {
             {/* Desktop: Grid 5 columns */}
             <div className="hidden lg:grid grid-cols-5 gap-3 md:gap-4 max-w-6xl mx-auto">
               {portfolioItems.slice(0, 5).map((item, idx) => (
-                <motion.div
-                  key={item.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: idx * 0.08, ease: 'easeOut' }}
-                  className="relative group overflow-hidden rounded-xl aspect-[3/4] cursor-pointer"
-                >
-                  {/* Image */}
-                  <div
-                    className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
-                    style={{ backgroundImage: `url(${resolveImageUrl(item.imageUrl)})` }}
-                  />
-
-                  {/* Hover Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0f0b0a]/90 via-[#0f0b0a]/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500" />
-
-                  {/* Gold accent border on hover */}
-                  <div className="absolute inset-2 md:inset-3 border border-[#C9A74B]/0 group-hover:border-[#C9A74B]/30 transition-all duration-500" />
-
-                  {/* Info */}
-                  <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 translate-y-4 group-hover:translate-y-0 transition-all duration-500 opacity-0 group-hover:opacity-100">
-                    <p className="text-[9px] font-bold tracking-[0.2em] uppercase text-[#C9A74B] mb-1">
-                      {item.portfolioCategory?.name ?? item.category ?? '—'}
-                    </p>
-                    <h3 className="text-sm font-serif font-bold text-[#F5EFE6]">
-                      {item.title}
-                    </h3>
-                  </div>
-                </motion.div>
+                <PortfolioImageCard key={item.id} item={item} idx={idx} isDesktop={true} />
               ))}
             </div>
 
@@ -216,32 +270,7 @@ export default function PortfolioSection() {
                   <div key={pageIdx} className="snap-center shrink-0 w-screen px-4">
                     <div className="grid grid-cols-6 gap-2 mx-auto">
                       {page.map((item, itemIdx) => (
-                        <motion.div
-                          key={item.id}
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.4, delay: (pageIdx * 6 + itemIdx) * 0.06, ease: 'easeOut' }}
-                          className="relative group overflow-hidden rounded-xl aspect-[2/7] cursor-pointer"
-                        >
-                          {/* Image */}
-                          <div
-                            className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
-                            style={{ backgroundImage: `url(${resolveImageUrl(item.imageUrl)})` }}
-                          />
-                          {/* Hover Overlay */}
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#0f0b0a]/90 via-[#0f0b0a]/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500" />
-                          {/* Gold accent border on hover */}
-                          <div className="absolute inset-2 border border-[#C9A74B]/0 group-hover:border-[#C9A74B]/30 transition-all duration-500" />
-                          {/* Info */}
-                          <div className="absolute bottom-0 left-0 right-0 p-2 translate-y-4 group-hover:translate-y-0 transition-all duration-500 opacity-0 group-hover:opacity-100">
-                            <p className="text-[7px] font-bold tracking-[0.1em] uppercase text-[#C9A74B] mb-0.5">
-                              {item.portfolioCategory?.name ?? item.category ?? '—'}
-                            </p>
-                            <h3 className="text-[10px] font-serif font-bold text-[#F5EFE6] leading-tight">
-                              {item.title}
-                            </h3>
-                          </div>
-                        </motion.div>
+                        <PortfolioImageCard key={item.id} item={item} idx={pageIdx * 6 + itemIdx} isDesktop={false} />
                       ))}
                       {Array.from({ length: 6 - page.length }).map((_, i) => (
                         <div key={`empty-${i}`} />

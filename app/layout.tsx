@@ -62,6 +62,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth">
+      <head>
+        {/* Preload 4 gambar default portfolio agar langsung tersedia di cache — above the fold di desktop */}
+        <link rel="preload" href="/default-porto/tato1.webp" as="image" type="image/webp" fetchPriority="high" />
+        <link rel="preload" href="/default-porto/tato2.webp" as="image" type="image/webp" fetchPriority="high" />
+        <link rel="preload" href="/default-porto/tato3.webp" as="image" type="image/webp" fetchPriority="high" />
+        <link rel="preload" href="/default-porto/tato4.webp" as="image" type="image/webp" fetchPriority="high" />
+      </head>
       <body suppressHydrationWarning className={`${inter.variable} ${cormorant.variable} font-sans bg-[#ede8e1] text-[#1A1A1A] antialiased`}>
         <Providers>
           <PublicShell>
