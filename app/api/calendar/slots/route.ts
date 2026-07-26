@@ -17,7 +17,32 @@ export async function GET(request: NextRequest) {
   let dbError: string | null = null;
 
   try {
-    // 0. Ambil konfigurasi slot dari DB
+    // 0. Cek operating days — tolak jika tanggal bukan hari operasional
+    const operatingDaysSetting = await prisma.siteSetting.findUnique({
+      where: { key: "booking_operating_days" },
+      select: { value: true },
+    });
+
+    if (operatingDaysSetting?.value) {
+      try {
+        const operatingDays: number[] = JSON.parse(operatingDaysSetting.value);
+        // react-day-picker: 0 = Minggu, 1 = Senin, ..., 6 = Sabtu
+        const dayOfWeek = new Date(date).getDay();
+        if (!operatingDays.includes(dayOfWeek)) {
+          // Kembalikan array kosong — bukan hari operasional
+          return NextResponse.json({
+            success: true,
+            date,
+            slots: [],
+            message: "Studio tidak beroperasi pada hari ini",
+          });
+        }
+      } catch {
+        // JSON tidak valid — lanjutkan dengan semua hari
+      }
+    }
+
+    // 1. Ambil konfigurasi slot dari DB
     const { slotTimes, maxBookings } = await getSlotConfig();
 
     // 1. Fetch event dari Google Calendar

@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { DayPicker } from "react-day-picker";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
-import { useCalendarSlots } from "@/hooks/usePublicQueries";
+import { useCalendarSlots, usePublicBookingSettings } from "@/hooks/usePublicQueries";
 import "react-day-picker/dist/style.css";
 
 interface SlotInfo {
@@ -45,11 +45,30 @@ export default function CalendarStep({
     onDateSelect(date);
   };
 
-  // Disable Sundays & past dates
-  const disabledDays = [
-    { dayOfWeek: [0] }, // Sunday
-    { before: new Date() },
-  ];
+  // Fetch booking settings for operating days
+  const { data: bookingSettings } = usePublicBookingSettings();
+
+  // Parse operating days dari settings
+  const operatingDays: number[] = useMemo(() => {
+    if (bookingSettings?.booking_operating_days) {
+      try {
+        const parsed = JSON.parse(bookingSettings.booking_operating_days);
+        if (Array.isArray(parsed)) return parsed;
+      } catch { /* fallback ke semua hari */ }
+    }
+    // Default: semua hari (0-6 = Minggu-Sabtu di react-day-picker)
+    return [0, 1, 2, 3, 4, 5, 6];
+  }, [bookingSettings?.booking_operating_days]);
+
+  // Disable hari yang TIDAK dioperasikan + past dates
+  const disabledDays = useMemo(() => {
+    const allDays = [0, 1, 2, 3, 4, 5, 6];
+    const disabledDayOfWeek = allDays.filter((d) => !operatingDays.includes(d));
+    return [
+      ...(disabledDayOfWeek.length > 0 ? [{ dayOfWeek: disabledDayOfWeek }] : []),
+      { before: new Date() },
+    ];
+  }, [operatingDays]);
 
   return (
     <div className="space-y-6">

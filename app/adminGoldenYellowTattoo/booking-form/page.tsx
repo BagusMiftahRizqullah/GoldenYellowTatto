@@ -11,6 +11,16 @@ interface PaymentMethod {
   accountName: string;
 }
 
+const DAY_LABELS: { value: number; label: string }[] = [
+  { value: 0, label: "Minggu" },
+  { value: 6, label: "Senin" },
+  { value: 5, label: "Selasa" },
+  { value: 4, label: "Rabu" },
+  { value: 3, label: "Kamis" },
+  { value: 2, label: "Jumat" },
+  { value: 1, label: "Sabtu" },
+];
+
 export default function BookingFormPage() {
   const { data: settings, isLoading: loading } = useBookingSettings();
   const updateSettings = useUpdateBookingSettings();
@@ -20,6 +30,7 @@ export default function BookingFormPage() {
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [timeSlotsInput, setTimeSlotsInput] = useState("");
   const [maxBookings, setMaxBookings] = useState("3");
+  const [operatingDays, setOperatingDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
   const [saved, setSaved] = useState(false);
 
   const saving = updateSettings.isPending;
@@ -45,6 +56,13 @@ export default function BookingFormPage() {
       }
       if (settings.booking_max_bookings) {
         setMaxBookings(settings.booking_max_bookings);
+      }
+      if (settings.booking_operating_days) {
+        try {
+          setOperatingDays(JSON.parse(settings.booking_operating_days));
+        } catch {
+          setOperatingDays([0, 1, 2, 3, 4, 5, 6]);
+        }
       }
     }
   }, [settings]);
@@ -77,6 +95,12 @@ export default function BookingFormPage() {
     );
   };
 
+  const toggleOperatingDay = (day: number) => {
+    setOperatingDays((prev) =>
+      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
+    );
+  };
+
   const handleSave = () => {
     setSaved(false);
     updateSettings.mutate(
@@ -86,6 +110,7 @@ export default function BookingFormPage() {
         booking_payment_methods: JSON.stringify(paymentMethods),
         booking_time_slots: timeSlotsInput,
         booking_max_bookings: maxBookings,
+        booking_operating_days: JSON.stringify(operatingDays),
       },
       {
         onSuccess: () => {
@@ -113,6 +138,40 @@ export default function BookingFormPage() {
         </h2>
         <p className="text-xs text-[#1A1A1A]/50 mt-1">
           Configure booking form including payment methods and deposit
+        </p>
+      </div>
+
+      {/* Operating Days */}
+      <div className="bg-white border border-[#C4BCB3]/40 rounded-xl p-6 space-y-4">
+        <h3 className="text-sm font-extrabold text-[#1A1A1A] tracking-[0.08em] uppercase flex items-center gap-2">
+          <span className="w-1 h-4 bg-[#D4AF37]" />
+          Hari Operasional
+        </h3>
+        <p className="text-xs text-[#1A1A1A]/50">
+          Pilih hari apa saja yang tersedia untuk booking. Hari yang tidak dicentang tidak akan bisa dipilih oleh customer.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {DAY_LABELS.map((day) => (
+            <label
+              key={day.value}
+              className={`flex items-center gap-2 px-4 py-2.5 border cursor-pointer transition-colors select-none ${
+                operatingDays.includes(day.value)
+                  ? "border-[#ba8426] bg-[#ba8426]/5 text-[#1a1512]"
+                  : "border-[#C4BCB3]/40 bg-white text-[#A89F91]"
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={operatingDays.includes(day.value)}
+                onChange={() => toggleOperatingDay(day.value)}
+                className="hidden"
+              />
+              <span className="text-xs font-medium">{day.label}</span>
+            </label>
+          ))}
+        </div>
+        <p className="text-[9px] text-[#A89F91]/60 mt-1">
+          Customer hanya bisa memilih tanggal yang jatuh pada hari yang dicentang. Default: semua hari.
         </p>
       </div>
 
