@@ -30,12 +30,46 @@ import {
   type PortfolioCategory,
 } from "@/hooks/useAdminQueries";
 
+/** Hasilkan array nomor halaman dengan ellipsis */
+function generatePageRange(current: number, total: number): (number | "ellipsis")[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+
+  const pages: (number | "ellipsis")[] = [];
+
+  // Selalu tampilkan halaman 1
+  pages.push(1);
+
+  if (current > 3) {
+    pages.push("ellipsis");
+  }
+
+  // Halaman di sekitar current
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+
+  for (let i = start; i <= end; i++) {
+    pages.push(i);
+  }
+
+  if (current < total - 2) {
+    pages.push("ellipsis");
+  }
+
+  // Selalu tampilkan halaman terakhir
+  if (total > 1) {
+    pages.push(total);
+  }
+
+  return pages;
+}
+
 export default function PortfoliosPage() {
   const [search, setSearch] = useState("");
   const [categorySlug, setCategorySlug] = useState("");
   const [page, setPage] = useState(1);
-
-  const limit = 10;
+  const [limit, setLimit] = useState(10);
 
   const {
     data: portfolioData,
@@ -49,7 +83,7 @@ export default function PortfoliosPage() {
 
   const portfolios: PortfolioItem[] = portfolioData?.portfolios ?? [];
   const totalPages = portfolioData?.totalPages ?? 1;
-  const total = portfolioData?.total ?? portfolios.length;
+  const total = portfolioData?.total ?? 0;
   const { data: artists = [] } = useArtists();
   const { data: categories = [] } = usePortfolioCategories();
 
@@ -75,6 +109,12 @@ export default function PortfoliosPage() {
 
   const saving = createMutation.isPending || updateMutation.isPending;
   const deleting = deleteMutation.isPending;
+
+  const pageRange = generatePageRange(page, totalPages);
+
+  // Info tampilan: "Menampilkan X–Y dari Z"
+  const showingFrom = total === 0 ? 0 : (page - 1) * limit + 1;
+  const showingTo = Math.min(page * limit, total);
 
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleDateString("en-US", {
@@ -182,7 +222,7 @@ export default function PortfoliosPage() {
         </button>
       </div>
 
-      {/* Search & Filter */}
+      {/* Search & Filter — Baris atas */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search
@@ -196,7 +236,7 @@ export default function PortfoliosPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Cari judul atau kategori..."
+            placeholder="Cari judul portofolio atau nama kategori..."
             className="w-full pl-9 pr-4 py-2.5 text-[11px] bg-white border border-[#C4BCB3]/40 rounded-lg focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-all text-[#1A1A1A] placeholder:text-[#1A1A1A]/30"
           />
         </div>
@@ -459,13 +499,38 @@ export default function PortfoliosPage() {
           )}
         </div>
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-[#C4BCB3]/10 bg-[#f5f3f0]/30">
-            <p className="text-[10px] text-[#1A1A1A]/40">
-              Halaman {page} dari {totalPages} ({total} item)
+        {/* Pagination + Info + Limit Selector */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 py-3 border-t border-[#C4BCB3]/10 bg-[#f5f3f0]/30">
+          {/* Info tampilan */}
+          <div className="flex items-center gap-3">
+            <p className="text-[10px] text-[#1A1A1A]/40 whitespace-nowrap">
+              {total === 0
+                ? "Tidak ada data"
+                : `Menampilkan ${showingFrom}–${showingTo} dari ${total} item`}
             </p>
-            <div className="flex items-center gap-1">
+
+            {/* Limit selector */}
+            <div className="flex items-center gap-1.5">
+              <label className="text-[10px] text-[#1A1A1A]/40">per halaman:</label>
+              <select
+                value={limit}
+                onChange={(e) => {
+                  setLimit(Number(e.target.value));
+                  setPage(1);
+                }}
+                className="px-2 py-1 text-[10px] bg-white border border-[#C4BCB3]/30 rounded-md focus:outline-none focus:border-[#D4AF37] text-[#1A1A1A]"
+              >
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={50}>50</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Tombol navigasi halaman — hanya tampil jika > 1 halaman */}
+          {totalPages > 1 && (
+            <div className="flex items-center gap-1 self-end sm:self-auto">
+              {/* Prev */}
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
@@ -473,19 +538,32 @@ export default function PortfoliosPage() {
               >
                 <ChevronLeft size={14} />
               </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setPage(p)}
-                  className={`w-8 h-8 flex items-center justify-center rounded-lg text-[10px] font-extrabold transition-all ${
-                    p === page
-                      ? "bg-[#D4AF37] text-black"
-                      : "text-[#1A1A1A]/40 hover:text-[#1A1A1A] hover:bg-[#D4AF37]/10"
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
+
+              {/* Nomor halaman + ellipsis */}
+              {pageRange.map((item, i) =>
+                item === "ellipsis" ? (
+                  <span
+                    key={`ellipsis-${i}`}
+                    className="w-8 h-8 flex items-center justify-center text-[10px] text-[#1A1A1A]/30"
+                  >
+                    …
+                  </span>
+                ) : (
+                  <button
+                    key={item}
+                    onClick={() => setPage(item)}
+                    className={`w-8 h-8 flex items-center justify-center rounded-lg text-[10px] font-extrabold transition-all ${
+                      item === page
+                        ? "bg-[#D4AF37] text-black"
+                        : "text-[#1A1A1A]/40 hover:text-[#1A1A1A] hover:bg-[#D4AF37]/10"
+                    }`}
+                  >
+                    {item}
+                  </button>
+                )
+              )}
+
+              {/* Next */}
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
@@ -494,8 +572,8 @@ export default function PortfoliosPage() {
                 <ChevronRight size={14} />
               </button>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Modal Create/Edit */}

@@ -16,6 +16,7 @@ export async function GET(req: NextRequest) {
       where.OR = [
         { title: { contains: search, mode: "insensitive" } },
         { category: { contains: search, mode: "insensitive" } },
+        { portfolioCategory: { name: { contains: search, mode: "insensitive" } } },
       ];
     }
     if (categoryId) {
