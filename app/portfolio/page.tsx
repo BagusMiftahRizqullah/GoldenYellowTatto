@@ -465,12 +465,8 @@ export default function PortfolioPage() {
     );
   }, [portfoliosData]);
 
-  // ── Shuffle: simpan hasil acak di ref agar stabil antar render ──
-  const shuffledAllRef = useRef<PortfolioItem[]>([]);
-
-  useEffect(() => {
-    shuffledAllRef.current = shuffle(allItems);
-  }, [allItems]);
+  // ── Shuffle: gunakan useMemo agar hasil acak tersedia langsung saat render ──
+  const shuffledAll = useMemo(() => shuffle(allItems), [allItems]);
 
   // Featured items — first 5 items dari data original
   const featuredItems = useMemo(() => {
@@ -486,7 +482,7 @@ export default function PortfolioPage() {
     // Jika "All" tanpa search → gunakan shuffled
     const source =
       activeCategory === 'All' && !q
-        ? shuffledAllRef.current
+        ? shuffledAll
         : allItems;
 
     return source.filter((item) => {
