@@ -4,7 +4,7 @@ import React, { useState, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { toPublicProxyUrl } from '@/lib/media-utils';
-import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
+import { usePublicLandingPageSection, usePublicStudioPhotos } from '@/hooks/usePublicQueries';
 import { useUIStore } from '@/stores/uiStore';
 
 // ────────────────────────────────────────────────────────────────
@@ -288,6 +288,7 @@ const cardVariant = {
 export default function StudioPage() {
   const { data: apiData, isLoading, isError } = usePublicLandingPageSection("page_studio");
   const data = apiData as unknown as StudioPageData | null | undefined;
+  const { data: studioPhotos, isLoading: photosLoading } = usePublicStudioPhotos();
   const [lightboxImage, setLightboxImage] = useState<GalleryImage | null>(null);
   const { openSocialMediaModal } = useUIStore();
 
@@ -326,6 +327,25 @@ export default function StudioPage() {
     }
     return { prefix: '', italic: title };
   }, [data?.experienceTitle]);
+
+  // Gabungkan gallery images dari landing page setting dengan foto dari database
+  const allGalleryImages = useMemo(() => {
+    const fromSettings: GalleryImage[] = (data?.galleryImages || []).map((img) => ({
+      id: `setting-${img.id}`,
+      src: img.src,
+      alt: img.alt,
+      aspectClass: img.aspectClass || "aspect-[3/4]",
+    }));
+    const fromDb: GalleryImage[] = (studioPhotos || [])
+      .filter((p: any) => p.imageUrl)
+      .map((p: any) => ({
+        id: `photo-${p.id}`,
+        src: p.imageUrl,
+        alt: p.title || "Studio Photo",
+        aspectClass: "aspect-[3/4]",
+      }));
+    return [...fromSettings, ...fromDb];
+  }, [data?.galleryImages, studioPhotos]);
 
   // Tampilkan skeleton saat loading
   if (isLoading) {
@@ -548,7 +568,7 @@ export default function StudioPage() {
             variants={staggerContainer}
             className="columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4"
           >
-            {(data.galleryImages || []).map((image) => (
+            {allGalleryImages.map((image) => (
               <motion.div
                 key={image.id}
                 variants={cardVariant}

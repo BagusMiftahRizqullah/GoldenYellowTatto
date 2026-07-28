@@ -53,6 +53,7 @@ const navItems: NavItem[] = [
       { href: "/adminGoldenYellowTattoo/portfolio-categories", icon: Tags, label: "Kategori Portofolio" },
     ],
   },
+  { href: "/adminGoldenYellowTattoo/studio-photos", icon: ImageIcon, label: "Galeri Studio" },
   { href: "/adminGoldenYellowTattoo/artists", icon: Paintbrush, label: "Artists" },
   { href: "/adminGoldenYellowTattoo/blogs", icon: FileText, label: "Blogs" },
   { href: "/adminGoldenYellowTattoo/appearance", icon: Palette, label: "Appearance" },

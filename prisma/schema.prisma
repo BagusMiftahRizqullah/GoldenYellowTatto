@@ -158,6 +158,16 @@ model BlogOnCategory {
   @@id([blogId, blogCategoryId])
 }
 
+model StudioPhoto {
+  id        String   @id @default(cuid())
+  title     String
+  imageUrl  String
+  alt       String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model SiteSetting {
   id          String   @id @default(cuid())
   key         String   @unique

@@ -55,10 +55,15 @@ import {
   type LandingPageSection as LandingPageSectionType,
   type SettingValue,
   type BookingSetting,
+  type StudioPhoto,
+  fetchStudioPhotos,
+  createStudioPhotoApi,
+  updateStudioPhotoApi,
+  deleteStudioPhotoApi,
 } from "@/lib/api-client";
 
 // ─── Re-export types ─────────────────────────────────
-export type { DashboardAnalytics, Booking, User, Blog, BlogCategory, Artist, PortfolioItem, PortfolioCategory, MediaItem, PaginatedMediaResponse, SettingValue, BookingSetting };
+export type { DashboardAnalytics, Booking, User, Blog, BlogCategory, Artist, PortfolioItem, PortfolioCategory, MediaItem, PaginatedMediaResponse, SettingValue, BookingSetting, StudioPhoto };
 export type { LandingPageSectionType as LandingPageSection };
 
 export type BookingStatus =
@@ -111,6 +116,9 @@ export const adminKeys = {
     [...adminKeys.all, "media", prefix ?? "", page ?? 1, pageSize ?? 20] as const,
   me: () => [...adminKeys.all, "me"] as const,
   bookingSettings: () => [...adminKeys.all, "bookingSettings"] as const,
+  studioPhotos: (params: Record<string, unknown>) =>
+    [...adminKeys.all, "studioPhotos", params] as const,
+  studioPhotoList: () => [...adminKeys.all, "studioPhotos"] as const,
 };
 
 // ─── Dashboard ───────────────────────────────────────
@@ -558,6 +566,50 @@ export function useUpdateBookingSettings() {
       updateBookingSettingsApi(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: adminKeys.bookingSettings() });
+    },
+  });
+}
+
+// ─── Studio Photos ───────────────────────────────────
+
+export function useStudioPhotos(params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+}) {
+  return useQuery({
+    queryKey: adminKeys.studioPhotos(params),
+    queryFn: () => fetchStudioPhotos(params),
+  });
+}
+
+export function useCreateStudioPhoto() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: Partial<StudioPhoto>) => createStudioPhotoApi(data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.studioPhotoList() });
+    },
+  });
+}
+
+export function useUpdateStudioPhoto() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...data }: { id: string } & Partial<StudioPhoto>) =>
+      updateStudioPhotoApi(id, data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.studioPhotoList() });
+    },
+  });
+}
+
+export function useDeleteStudioPhoto() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteStudioPhotoApi(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminKeys.studioPhotoList() });
     },
   });
 }

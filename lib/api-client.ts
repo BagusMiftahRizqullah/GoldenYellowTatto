@@ -104,6 +104,16 @@ export interface PortfolioCategory {
   slug: string;
 }
 
+export interface StudioPhoto {
+  id: string;
+  title: string;
+  imageUrl: string;
+  alt?: string;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface MediaItem {
   objectName: string;
   url: string;
@@ -681,6 +691,56 @@ export async function fetchCalendarSlots(
   date: string
 ): Promise<CalendarSlotsResponse> {
   return request(`/api/calendar/slots?date=${date}`);
+}
+
+// ─── Studio Photos ───────────────────────────────────
+
+export async function fetchStudioPhotos(params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+}): Promise<{ studioPhotos: StudioPhoto[]; total: number; page: number; totalPages: number }> {
+  const sp = new URLSearchParams();
+  if (params.page) sp.set("page", String(params.page));
+  if (params.limit) sp.set("limit", String(params.limit));
+  if (params.search) sp.set("search", params.search);
+  return request(`/api/admin/studio-photos?${sp.toString()}`);
+}
+
+export async function fetchPublicStudioPhotos(): Promise<StudioPhoto[]> {
+  const sp = new URLSearchParams();
+  sp.set("limit", "50");
+  const data = await request<{ studioPhotos: StudioPhoto[] }>(`/api/admin/studio-photos?${sp.toString()}`);
+  return data.studioPhotos ?? [];
+}
+
+export async function createStudioPhotoApi(
+  data: Partial<StudioPhoto>
+): Promise<void> {
+  return request("/api/admin/studio-photos", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateStudioPhotoApi(
+  id: string,
+  data: Partial<StudioPhoto>
+): Promise<void> {
+  return request("/api/admin/studio-photos", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, ...data }),
+  });
+}
+
+export async function deleteStudioPhotoApi(id: string): Promise<void> {
+  return request("/api/admin/studio-photos", {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id }),
+  });
 }
 
 // ─── Booking Settings ────────────────────────────────

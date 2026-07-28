@@ -11,6 +11,7 @@ import {
   fetchBookingSettings,
   fetchPublicBlogs,
   fetchPublicBlog,
+  fetchPublicStudioPhotos,
   type Artist,
   type PortfolioItem,
   type SettingValue,
@@ -19,6 +20,7 @@ import {
   type CalendarSlotsResponse,
   type LandingPageSection,
   type Blog,
+  type StudioPhoto,
 } from "@/lib/api-client";
 
 // ─── Re-export types ─────────────────────────────────
@@ -40,6 +42,7 @@ export const publicKeys = {
   blogs: (params: Record<string, unknown>) =>
     [...publicKeys.all, "blogs", params] as const,
   blog: (slug: string) => [...publicKeys.all, "blog", slug] as const,
+  studioPhotos: () => [...publicKeys.all, "studioPhotos"] as const,
 };
 
 // ─── Settings ────────────────────────────────────────
@@ -169,6 +172,16 @@ export function usePublicBlog(slug: string) {
     queryKey: publicKeys.blog(slug),
     queryFn: () => fetchPublicBlog(slug),
     enabled: !!slug,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+// ─── Studio Photos ──────────────────────────────────
+
+export function usePublicStudioPhotos() {
+  return useQuery({
+    queryKey: publicKeys.studioPhotos(),
+    queryFn: fetchPublicStudioPhotos,
     staleTime: 5 * 60 * 1000,
   });
 }
