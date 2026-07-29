@@ -5,6 +5,20 @@ import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { resolveImageUrl } from "@/lib/media-utils";
 
 // ────────────────────────────────────────────────────────────────
+// Helper: useStableCallback — menyimpan callback terbaru dalam ref
+// agar useEffect tidak perlu bergantung pada callback sebagai dep.
+// Mencegah infinite re-render loop saat parent memberikan inline fn.
+// ────────────────────────────────────────────────────────────────
+function useStableCallback<T extends (...args: never[]) => void>(fn: T): T {
+  const ref = useRef(fn);
+  ref.current = fn;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useCallback(((...args: Parameters<T>) => {
+    ref.current(...args);
+  }) as T, []);
+}
+
+// ────────────────────────────────────────────────────────────────
 // Tipe Props
 // ────────────────────────────────────────────────────────────────
 interface OptimizedImageProps {
@@ -108,16 +122,17 @@ export default function OptimizedImage({
     onError?.();
   }, [onError]);
 
-  const handleLoad = useCallback(() => {
+  const handleLoad = useStableCallback(() => {
     setIsLoaded(true);
     onLoad?.();
-  }, [onLoad]);
+  });
 
   useEffect(() => {
     if (imgRef.current?.complete) {
       handleLoad();
     }
-  }, [finalSrc, handleLoad]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finalSrc]);
 
   // ── Deteksi apakah className mengandung absolute positioning ──
   // Jika iya, positioning harus diterapkan ke wrapper <div>,

@@ -78,27 +78,32 @@ export function usePublicLandingPageSection(section: string) {
 
 // ─── Portfolios ──────────────────────────────────────
 
-export function usePublicPortfolios(params?: {
-  page?: number;
-  limit?: number;
-  search?: string;
-  categoryId?: string;
-  artistId?: string;
-}) {
+export function usePublicPortfolios(
+  params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    categoryId?: string;
+    artistId?: string;
+  },
+  options?: { enabled?: boolean },
+) {
   return useQuery({
     queryKey: publicKeys.portfolios(params ?? {}),
     queryFn: () => fetchPortfolios(params ?? {}),
     staleTime: 2 * 60 * 1000,
+    enabled: options?.enabled ?? true,
   });
 }
 
 // ─── Portfolio Categories (Public) ────────────────────
 
-export function usePublicPortfolioCategories() {
+export function usePublicPortfolioCategories(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: [...publicKeys.all, "portfolioCategories"] as const,
     queryFn: fetchPortfolioCategories,
     staleTime: 5 * 60 * 1000,
+    enabled: options?.enabled ?? true,
   });
 }
 

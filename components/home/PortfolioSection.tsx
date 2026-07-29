@@ -125,17 +125,44 @@ function PortfolioImageCard({
 
 export default function PortfolioSection() {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [triggerFetch, setTriggerFetch] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const router = useRouter();
 
   // Data site setting untuk judul & deskripsi section
   const { data: landingData } = usePublicLandingPageSection('landing_portfolio');
   const sectionData = { ...defaults, ...(landingData as Partial<typeof defaults>) };
 
-  // Ambil data portfolio dari API
-  const { data: portfolioRes } = usePublicPortfolios({
-    limit: 50,
-    ...(selectedCategory !== 'All' ? { categoryId: selectedCategory } : {}),
-  });
+  // ── IntersectionObserver: trigger fetch saat section masuk viewport ──
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    // Jika sudah pernah fetch, tidak perlu observer lagi
+    if (triggerFetch) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setTriggerFetch(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px' }, // preload 200px sebelum masuk viewport
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [triggerFetch]);
+
+  // Ambil data portfolio dari API — hanya setelah scroll/filter
+  const { data: portfolioRes } = usePublicPortfolios(
+    {
+      limit: 50,
+      ...(selectedCategory !== 'All' ? { categoryId: selectedCategory } : {}),
+    },
+    { enabled: triggerFetch },
+  );
   const rawItems = portfolioRes?.portfolios ?? defaultItems;
 
   // Acak urutan portfolio hanya saat kategori "All" — default items tidak diacak
@@ -146,8 +173,8 @@ export default function PortfolioSection() {
     return rawItems;
   }, [rawItems, selectedCategory]);
 
-  // Ambil kategori portfolio dari API
-  const { data: portfolioCategories } = usePublicPortfolioCategories();
+  // Ambil kategori portfolio dari API — hanya setelah scroll/filter
+  const { data: portfolioCategories } = usePublicPortfolioCategories({ enabled: triggerFetch });
   const categories: { id: string; name: string }[] = portfolioCategories ?? [];
 
   // Kategori 1 baris + MORE dropdown
@@ -181,7 +208,7 @@ export default function PortfolioSection() {
   };
 
   return (
-    <section className="py-20 md:py-28 bg-[#f4efed] relative overflow-hidden">
+    <section ref={sectionRef} className="py-20 md:py-28 bg-[#f4efed] relative overflow-hidden">
       <div className="container mx-auto px-4 lg:px-12">
         {/* Section Header */}
         <div className="text-center mb-10">
@@ -207,6 +234,7 @@ export default function PortfolioSection() {
                 key={catId}
                 onClick={() => {
                   setSelectedCategory(catId);
+                  if (!triggerFetch) setTriggerFetch(true);
                   setMoreOpen(false);
                 }}
                 className={`px-6 py-2.5 text-xs md:text-sm font-bold tracking-wider rounded-full border transition-colors ${
@@ -221,7 +249,10 @@ export default function PortfolioSection() {
             {moreCategories.length > 0 && (
               <div ref={moreRef} className="relative">
                 <button
-                  onClick={() => setMoreOpen(!moreOpen)}
+                  onClick={() => {
+                    setMoreOpen(!moreOpen);
+                    if (!triggerFetch) setTriggerFetch(true);
+                  }}
                   className={`px-6 py-2.5 text-xs md:text-sm font-bold tracking-wider rounded-full border transition-colors flex items-center gap-1.5 ${
                     moreCategories.includes(selectedCategory)
                       ? 'bg-[#ba8426] text-white border-[#ba8426]'
@@ -240,6 +271,7 @@ export default function PortfolioSection() {
                         key={catId}
                         onClick={() => {
                           setSelectedCategory(catId);
+                          if (!triggerFetch) setTriggerFetch(true);
                           setMoreOpen(false);
                         }}
                         className={`block w-full text-left px-5 py-2.5 text-xs md:text-sm font-bold tracking-wider transition-colors ${
