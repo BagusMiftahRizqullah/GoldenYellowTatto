@@ -1,19 +1,10 @@
 'use client';
 
 import React, { useState, useCallback, useMemo } from 'react';
-import Image from 'next/image';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import { motion } from 'framer-motion';
-import { toPublicProxyUrl } from '@/lib/media-utils';
 import { usePublicLandingPageSection, usePublicStudioPhotos } from '@/hooks/usePublicQueries';
 import { useUIStore } from '@/stores/uiStore';
-
-// ────────────────────────────────────────────────────────────────
-// Helper — resolve URL gambar untuk MinIO proxy publik
-// ────────────────────────────────────────────────────────────────
-function resolveImageSrc(url: string): string {
-  const proxyUrl = toPublicProxyUrl(url);
-  return proxyUrl ?? url;
-}
 
 // ────────────────────────────────────────────────────────────────
 // Types
@@ -171,6 +162,13 @@ function getFeatureIcon(iconName: string): React.ReactNode {
 }
 
 // ────────────────────────────────────────────────────────────────
+// Resolve font class
+// ────────────────────────────────────────────────────────────────
+function resolveFont(font: string): string {
+  return font === "font-serif" ? "serif" : "sans-serif";
+}
+
+// ────────────────────────────────────────────────────────────────
 // Sub-components
 // ────────────────────────────────────────────────────────────────
 
@@ -238,8 +236,8 @@ function Lightbox({
         className="relative max-w-4xl w-full max-h-[85vh] rounded-sm overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <Image
-          src={resolveImageSrc(image.src)}
+        <OptimizedImage
+          src={image.src}
           alt={image.alt}
           width={1200}
           height={900}
@@ -394,15 +392,17 @@ export default function StudioPage() {
       {/* ================================================================ */}
       {/* 1. HERO                                                          */}
       {/* ================================================================ */}
-      <section className="relative h-screen min-h-[600px] max-h-[900px] flex items-center justify-center bg-[#0f0b0a] overflow-hidden">
-        <Image
-          src={resolveImageSrc(data.heroImageUrl)}
-          alt="Golden Yellow Tattoo Studio interior"
-          fill
-          className="object-cover opacity-50 scale-105"
-          priority
-          sizes="100vw"
-        />
+      <section className="relative h-[60vh] md:h-[75vh] min-h-[500px] flex items-center justify-center bg-[#0f0b0a] overflow-hidden">
+        <div className="absolute inset-0">
+          <OptimizedImage
+            src={data.heroImageUrl}
+            alt="Golden Yellow Tattoo Studio interior"
+            fill
+            className="object-cover opacity-50 scale-105"
+            priority
+            sizes="100vw"
+          />
+        </div>
 
         <div className="absolute inset-0 bg-gradient-to-b from-[#0f0b0a]/70 via-[#0f0b0a]/40 to-[#0f0b0a]/80" />
         <div className="absolute inset-0 bg-gradient-to-tr from-[#ba8426]/10 via-transparent to-transparent" />
@@ -416,27 +416,27 @@ export default function StudioPage() {
         >
           <motion.p
             variants={fadeUpVariant}
-            className="text-[10px] md:text-[11px] font-extrabold tracking-[0.3em] uppercase text-[#ba8426]/80 mb-6 font-sans"
-            style={{ color: data.heroLabelColor }}
+            style={{ color: data.heroLabelColor, fontFamily: resolveFont(data.heroLabelFont), textAlign: 'center' }}
+            className="text-[10px] md:text-[11px] font-extrabold tracking-[0.3em] uppercase mb-6 w-full"
           >
             {data.heroLabel}
           </motion.p>
 
           <motion.h1
             variants={fadeUpVariant}
-            className="text-[3.2rem] sm:text-[4rem] md:text-[5.5rem] lg:text-[6.5rem] font-serif font-bold leading-[0.9] tracking-tight"
-            style={{ color: data.heroHeadingColor }}
+            style={{ color: data.heroHeadingColor, fontFamily: resolveFont(data.heroHeadingFont) }}
+            className="text-[3.2rem] sm:text-[4rem] md:text-[5.5rem] lg:text-[6.5rem] font-bold leading-[0.9] tracking-tight"
           >
             {data.heroHeadingLine1}{' '}
-            <span className="italic font-normal text-[#ba8426]">
+            <span className="italic font-normal" style={{ color: data.heroLabelColor }}>
               {data.heroHeadingLine2}
             </span>
           </motion.h1>
 
           <motion.p
             variants={fadeUpVariant}
-            className="text-sm md:text-base font-serif italic mt-8 max-w-xl mx-auto leading-relaxed"
-            style={{ color: `${data.heroDescriptionColor}99` }}
+            style={{ color: data.heroDescriptionColor, fontFamily: resolveFont(data.heroDescriptionFont) }}
+            className="text-sm md:text-base italic mt-8 max-w-xl mx-auto leading-relaxed"
           >
             {data.heroDescription}
           </motion.p>
@@ -469,8 +469,8 @@ export default function StudioPage() {
               className="w-full lg:w-1/2"
             >
               <div className="relative aspect-[4/5] overflow-hidden rounded-sm border border-[#C4BCB3]/20 shadow-2xl shadow-[#1a1512]/10">
-                <Image
-                  src={resolveImageSrc(data.storyImageUrl)}
+                <OptimizedImage
+                  src={data.storyImageUrl}
                   alt="Golden Yellow Tattoo studio interior — warm, premium atmosphere"
                   fill
                   className="object-cover"
@@ -490,7 +490,7 @@ export default function StudioPage() {
               <SectionLabel>{data.storyLabel}</SectionLabel>
 
               <h2
-                className="text-[1.8rem] md:text-[2.4rem] lg:text-[2.8rem] font-serif font-bold leading-tight mb-6"
+                className="text-[1.8rem] md:text-[2.4rem] lg:text-[2.8rem] font-serif font-bold leading-tight mb-6 text-center"
                 style={{ color: data.storyTitleColor }}
               >
                 {heroHeadingParts.part1}{' '}
@@ -575,8 +575,8 @@ export default function StudioPage() {
                 className={`${image.aspectClass} relative overflow-hidden rounded-sm cursor-pointer group break-inside-avoid`}
                 onClick={() => openLightbox(image)}
               >
-                <Image
-                  src={resolveImageSrc(image.src)}
+                <OptimizedImage
+                  src={image.src}
                   alt={image.alt}
                   width={800}
                   height={600}
@@ -706,8 +706,8 @@ export default function StudioPage() {
               className="w-full lg:w-1/2"
             >
               <div className="relative aspect-[4/5] overflow-hidden rounded-sm border border-[#F5EFE6]/10 shadow-2xl">
-                <Image
-                  src={resolveImageSrc(data.environmentImageUrl)}
+                <OptimizedImage
+                  src={data.environmentImageUrl}
                   alt="Soothing studio environment with warm ambient lighting"
                   fill
                   className="object-cover"

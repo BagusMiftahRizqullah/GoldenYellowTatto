@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import Image from 'next/image';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import Link from 'next/link';
 import { resolveImageUrl } from '@/lib/media-utils';
 import { useSettings } from '@/hooks/usePublicQueries';
@@ -102,14 +102,13 @@ export default function Navbar() {
         <div className="container mx-auto px-4 lg:px-12 h-20 md:h-24 flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center cursor-pointer">
-            <Image
+            <OptimizedImage
               src={navbarLogo}
               alt="Golden Yellow Tattoo"
               width={72}
               height={72}
               className="object-contain"
               priority
-              unoptimized
             />
           </Link>
 

@@ -5,6 +5,7 @@ import { Search, ChevronLeft, ChevronRight, Plus, Eye, Pencil, Trash2, Tag } fro
 import { useBlogs, useDeleteBlog } from "@/hooks/useAdminQueries";
 import Loading from "@/components/Loading";
 import AdminPortal from "@/components/admin/AdminPortal";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -85,11 +86,15 @@ export default function BlogsPage() {
                   <td className="p-3">
                     <div className="flex items-center gap-2.5">
                       {blog.coverImage ? (
-                        <img
-                          src={blog.coverImage}
-                          alt=""
-                          className="w-10 h-10 rounded object-cover shrink-0"
-                        />
+                        <div className="w-10 h-10 rounded overflow-hidden shrink-0 relative">
+                          <OptimizedImage
+                            src={blog.coverImage}
+                            alt=""
+                            fill
+                            className="object-cover"
+                            sizes="40px"
+                          />
+                        </div>
                       ) : (
                         <div className="w-10 h-10 rounded bg-[#C4BCB3]/20 shrink-0" />
                       )}
@@ -173,7 +178,15 @@ export default function BlogsPage() {
             <div key={blog.id} className="p-4 hover:bg-[#C4BCB3]/5 transition-colors">
               <div className="flex items-start gap-3 mb-3">
                 {blog.coverImage ? (
-                  <img src={blog.coverImage} alt="" className="w-14 h-14 rounded object-cover shrink-0" />
+                  <div className="w-14 h-14 rounded overflow-hidden shrink-0 relative">
+                    <OptimizedImage
+                      src={blog.coverImage}
+                      alt=""
+                      fill
+                      className="object-cover"
+                      sizes="56px"
+                    />
+                  </div>
                 ) : (
                   <div className="w-14 h-14 rounded bg-[#C4BCB3]/20 shrink-0" />
                 )}

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import { usePublicLandingPageSection, useGoogleReviews } from '@/hooks/usePublicQueries';
 
 interface AboutData {
@@ -141,10 +142,15 @@ export default function AboutUsSection() {
 
           {/* Right: Image */}
           <div className="w-full lg:w-7/12">
-            <div className="relative overflow-hidden rounded-2xl shadow-xl aspect-[16/9]">
-              <div
-                className="absolute inset-0 bg-cover bg-center hover:scale-105 transition-transform duration-700"
-                style={{ backgroundImage: `url(${about.imageUrl})` }}
+            <div className="relative overflow-hidden rounded-2xl shadow-xl aspect-[16/9] group">
+              <OptimizedImage
+                src={about.imageUrl}
+                alt="Golden Yellow Tattoo Studio — interior and atmosphere"
+                fill
+                sizes="(max-width: 1024px) 100vw, 60vw"
+                className="hover:scale-105 transition-transform duration-700"
+                placeholderColor="#d5cfc9"
+                priority={false}
               />
             </div>
           </div>

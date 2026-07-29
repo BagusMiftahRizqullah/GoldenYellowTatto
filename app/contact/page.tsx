@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, FormEvent, useMemo } from 'react';
-import Image from 'next/image';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import { motion } from 'framer-motion';
 import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
 import { useUIStore } from '@/stores/uiStore';
@@ -496,18 +496,20 @@ ${form.message || '-'}
       {/* ================================================================ */}
       {/* 1. HERO                                                          */}
       {/* ================================================================ */}
-      <section className="relative h-[55vh] md:h-[65vh] min-h-[450px] flex items-center justify-center bg-[#0f0b0a] overflow-hidden">
-        <Image
-          src={data.heroBackgroundImage || '/hero-bg.webp'}
-          alt="Contact Golden Yellow Tattoo"
-          fill
-          className="object-cover opacity-40 scale-105"
-          priority
-          sizes="100vw"
-        />
+      <section className="relative h-[60vh] md:h-[75vh] min-h-[500px] flex items-center justify-center bg-[#0f0b0a] overflow-hidden">
+        <div className="absolute inset-0">
+          <OptimizedImage
+            src={data.heroBackgroundImage || '/hero-bg.webp'}
+            alt="Contact Golden Yellow Tattoo"
+            fill
+            className="object-cover opacity-40 scale-105"
+            priority
+            sizes="100vw"
+          />
+        </div>
         <div className="absolute inset-0 bg-gradient-to-b from-[#0f0b0a]/70 via-[#0f0b0a]/50 to-[#0f0b0a]/85" />
         <div className="absolute inset-0 bg-gradient-to-tr from-[#ba8426]/10 via-transparent to-transparent" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#ba8426]/[0.05] rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#ba8426]/[0.06] rounded-full blur-3xl pointer-events-none" />
 
         <motion.div
           initial="hidden"
@@ -537,7 +539,7 @@ ${form.message || '-'}
             {data.heroSubtitle}
           </motion.p>
         </motion.div>
-        <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#f4efed] to-transparent pointer-events-none" />
+        <div className="absolute bottom-0 inset-x-0 h-40 bg-gradient-to-t from-[#f4efed] to-transparent pointer-events-none" />
       </section>
 
       {/* ================================================================ */}

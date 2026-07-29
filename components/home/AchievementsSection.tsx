@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
+import Image from "next/image";
 
 interface AwardItem {
   year: string;
@@ -26,31 +26,29 @@ const defaultAchievements: AwardItem[] = [
   { year: "2024", title: "BEST REALISM", subtitle: "Global Ink Masters" }
 ];
 
+// Filter emas untuk gambar arch dekoratif (bingkai pilar kiri/kanan)
+const archFilter = 'invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)';
+
+const ArchFrame = ({ src, alt, side }: { src: string; alt: string; side: 'left' | 'right' }) => (
+  <Image
+    src={src}
+    alt={alt}
+    width={28}
+    height={64}
+    className={`absolute ${side}-0 top-1/2 -translate-y-1/2 opacity-80 w-[18%] h-auto`}
+    style={{ filter: archFilter }}
+  />
+);
+
 const AwardItemComponent = ({ award }: { award: AwardItem }) => (
   <div className="flex items-center justify-center relative w-[28%] max-w-[200px] aspect-[4/3] shrink-0">
-    <Image 
-      src="/arch-left.webp" 
-      alt="Left Frame" 
-      width={28} 
-      height={64}
-      unoptimized
-      className="absolute left-0 top-1/2 -translate-y-1/2 opacity-80 w-[18%] h-auto"
-      style={{ filter: 'invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)' }}
-    />
+    <ArchFrame src="/arch-left.webp" alt="Left Frame" side="left" />
     <div className="flex flex-col items-center justify-center text-center px-3 w-full">
       <span className="text-[clamp(6px,1.4vw,10px)] font-bold tracking-[0.1em] uppercase text-[#1A1A1A] whitespace-normal w-full leading-tight">{award.title}</span>
       <span className="text-[clamp(10px,2.2vw,18px)] font-bold my-1 text-[#1A1A1A] leading-tight">{award.year}</span>
       <span className="text-[clamp(5px,1.1vw,9px)] font-bold tracking-[0.1em] uppercase text-gray-500 whitespace-normal w-full leading-tight">{award.subtitle}</span>
     </div>
-    <Image 
-      src="/arch-right.webp" 
-      alt="Right Frame" 
-      width={28} 
-      height={64}
-      unoptimized
-      className="absolute right-0 top-1/2 -translate-y-1/2 opacity-80 w-[18%] h-auto"
-      style={{ filter: 'invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)' }}
-    />
+    <ArchFrame src="/arch-right.webp" alt="Right Frame" side="right" />
   </div>
 );
 

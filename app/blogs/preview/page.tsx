@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { resolveImageUrl } from "@/lib/media-utils";
 
 // ============================================================
@@ -134,12 +135,16 @@ export default function BlogPreviewPage() {
       {data.coverImage && (
         <div className="container mx-auto px-4 lg:px-12 mb-10 md:mb-14">
           <div className="max-w-4xl mx-auto">
-            <div
-              role="img"
-              aria-label={data.title}
-              className="w-full aspect-[16/9] md:aspect-[21/9] bg-[#E4DED7] bg-cover bg-center"
-              style={{ backgroundImage: `url('${resolveImageUrl(data.coverImage, '/1tatoexample.webp')}')` }}
-            />
+            <div className="w-full aspect-[16/9] md:aspect-[21/9] relative bg-[#E4DED7]">
+              <OptimizedImage
+                src={resolveImageUrl(data.coverImage, "/1tatoexample.webp")}
+                alt={data.title}
+                fill
+                sizes="(max-width: 768px) 100vw, 80vw"
+                className="object-cover"
+                priority
+              />
+            </div>
           </div>
         </div>
       )}

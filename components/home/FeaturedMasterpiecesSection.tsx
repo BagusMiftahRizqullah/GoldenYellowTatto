@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 
 export default function FeaturedMasterpiecesSection() {
   const [isVisible, setIsVisible] = useState(false);
@@ -82,11 +83,13 @@ export default function FeaturedMasterpiecesSection() {
               <div className="w-full lg:w-3/5">
                 <div className="relative aspect-[16/9] md:aspect-[21/9] lg:aspect-[16/9] overflow-hidden bg-[#333]">
                   {/* Using standard img with loading="lazy" for performance */}
-                  <img 
-                    src={item.image} 
+                  <OptimizedImage
+                    src={item.image}
                     alt={item.title}
-                    loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover mix-blend-luminosity opacity-80 hover:opacity-100 hover:scale-105 transition-all duration-700 ease-out"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 60vw"
+                    className="mix-blend-luminosity opacity-80 hover:opacity-100 hover:scale-105 transition-all duration-700 ease-out"
+                    placeholderColor="#d5cfc9"
                   />
                 </div>
               </div>

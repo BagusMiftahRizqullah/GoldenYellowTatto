@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import Image from 'next/image';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePublicLandingPageSection, usePublicBlogs } from '@/hooks/usePublicQueries';
@@ -64,6 +64,10 @@ function calculateReadTime(content: string): string {
 // ────────────────────────────────────────────────────────────────
 // Reusable Sub-components
 // ────────────────────────────────────────────────────────────────
+function resolveFont(font: string): string {
+  return font === "font-serif" ? "serif" : "sans-serif";
+}
+
 function GoldDivider() {
   return (
     <div className="flex items-center justify-center gap-3 py-3">
@@ -317,12 +321,13 @@ function BlogCard({ post }: { post: DisplayBlog }) {
       <article className="flex flex-col h-full bg-white rounded-[20px] overflow-hidden border border-[#C4BCB3]/20 shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
         {/* Image */}
         <div className="relative aspect-[4/3] overflow-hidden bg-[#1a1512]">
-          <Image
+          <OptimizedImage
             src={post.image}
             alt={post.title}
             fill
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            placeholderColor="#1a1512"
           />
           <div className="absolute top-3 left-3">
             <CategoryBadge>{post.category}</CategoryBadge>
@@ -376,12 +381,13 @@ function FeaturedSideCard({ post }: { post: DisplayBlog }) {
       <article className="flex items-stretch bg-white rounded-2xl overflow-hidden border border-[#C4BCB3]/20 shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 flex-1">
         {/* Thumbnail */}
         <div className="relative w-[120px] md:w-[140px] lg:w-[160px] flex-shrink-0 bg-[#1a1512] overflow-hidden">
-          <Image
+          <OptimizedImage
             src={post.image}
             alt={post.title}
             fill
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             sizes="160px"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            placeholderColor="#1a1512"
           />
         </div>
 
@@ -417,12 +423,13 @@ function HeroBlogCard({ post }: { post: DisplayBlog }) {
       <article className="grid grid-cols-1 md:grid-cols-2 bg-white rounded-[20px] overflow-hidden border border-[#C4BCB3]/20 shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
         {/* Image */}
         <div className="relative aspect-[16/10] md:aspect-auto md:min-h-[360px] bg-[#1a1512] overflow-hidden m-2.5 rounded-[14px]">
-          <Image
+          <OptimizedImage
             src={post.image}
             alt={post.title}
             fill
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            placeholderColor="#1a1512"
           />
           <div className="absolute top-3 left-3">
             <CategoryBadge large>{post.category}</CategoryBadge>
@@ -556,20 +563,23 @@ export default function BlogsPage() {
       {/* ================================================================ */}
       {/* 1. HERO                                                          */}
       {/* ================================================================ */}
-      <section className="relative h-[55vh] md:h-[65vh] min-h-[450px] flex items-center justify-center bg-[#0f0b0a] overflow-hidden">
-        <Image
-          src="/hero-bg.webp"
-          alt={pageTitle}
-          fill
-          className="object-cover opacity-40 scale-105"
-          priority
-          sizes="100vw"
-        />
+      <section className="relative h-[60vh] md:h-[75vh] min-h-[500px] flex items-center justify-center bg-[#0f0b0a] overflow-hidden">
+        <div className="absolute inset-0">
+          <OptimizedImage
+            src={'/hero-bg.webp'}
+            alt={pageTitle}
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover opacity-40 scale-105"
+            placeholderColor="#0f0b0a"
+          />
+        </div>
 
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0f0b0a]/70 via-[#0f0b0a]/50 to-[#0f0b0a]/85" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0f0b0a]/70 via-[#0f0b0a]/40 to-[#0f0b0a]/80" />
         <div className="absolute inset-0 bg-gradient-to-tr from-[#ba8426]/10 via-transparent to-transparent" />
 
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#ba8426]/[0.05] rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#ba8426]/[0.06] rounded-full blur-3xl pointer-events-none" />
 
         <motion.div
           initial="hidden"
@@ -579,39 +589,39 @@ export default function BlogsPage() {
         >
           <motion.p
             variants={fadeUpVariant}
-            className="text-[10px] md:text-[11px] font-extrabold tracking-[0.3em] uppercase text-[#ba8426]/80 mb-6 font-sans"
+            style={{
+              color: blogPageData?.titleColor ? `${blogPageData.titleColor}cc` : '#ba8426cc',
+              fontFamily: resolveFont(blogPageData?.titleFont || 'font-sans'),
+            }}
+            className="text-[10px] md:text-[11px] font-extrabold tracking-[0.3em] uppercase mb-6"
           >
             Stories, Guides & Inspiration
           </motion.p>
 
           <motion.h1
             variants={fadeUpVariant}
-            style={{ color: blogPageData?.titleColor || '#F5EFE6' }}
-            className={`text-[2.8rem] sm:text-[3.5rem] md:text-[5rem] lg:text-[6rem] font-bold leading-[0.9] tracking-tight ${
-              blogPageData?.titleFont === 'font-sans' ? 'font-sans' : 'font-serif'
-            }`}
+            style={{
+              color: blogPageData?.titleColor || '#F5EFE6',
+              fontFamily: resolveFont(blogPageData?.titleFont || 'font-serif'),
+            }}
+            className="text-[2.8rem] sm:text-[3.5rem] md:text-[5rem] lg:text-[6rem] font-bold leading-[0.9] tracking-tight"
           >
             {pageTitle}
           </motion.h1>
 
           <motion.p
             variants={fadeUpVariant}
-            style={{ color: blogPageData?.descriptionColor || undefined }}
-            className={`text-sm md:text-base italic mt-6 max-w-xl mx-auto leading-relaxed ${
-              blogPageData?.descriptionFont === 'font-serif'
-                ? 'font-serif'
-                : 'font-sans'
-            } ${
-              blogPageData?.descriptionColor
-                ? ''
-                : 'text-[#F5EFE6]/55'
-            }`}
+            style={{
+              color: blogPageData?.descriptionColor || '#F5EFE68c',
+              fontFamily: resolveFont(blogPageData?.descriptionFont || 'font-sans'),
+            }}
+            className="text-sm md:text-base italic mt-8 max-w-xl mx-auto leading-relaxed"
           >
             {pageDescription}
           </motion.p>
         </motion.div>
 
-        <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#f4efed] to-transparent pointer-events-none" />
+        <div className="absolute bottom-0 inset-x-0 h-40 bg-gradient-to-t from-[#f4efed] to-transparent pointer-events-none" />
       </section>
 
       {/* ================================================================ */}
@@ -659,9 +669,12 @@ export default function BlogsPage() {
                   className="relative rounded-[20px] overflow-hidden bg-[#1a1512] min-h-[400px] hover:-translate-y-1 hover:shadow-2xl transition-all duration-300"
                 >
                   {/* Background image */}
-                  <div
-                    className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-105"
-                    style={{ backgroundImage: `url(${featuredPost.image})` }}
+                  <OptimizedImage
+                    src={featuredPost.image}
+                    alt={featuredPost.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 60vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
 
                   {/* Gradient overlay */}

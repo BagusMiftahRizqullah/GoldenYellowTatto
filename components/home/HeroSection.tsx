@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
 import { useUIStore } from "@/stores/uiStore";
 
@@ -69,12 +70,20 @@ export default function HeroSection() {
     <section className="relative w-full h-screen min-h-[650px] max-h-[900px] overflow-hidden">
       {/* Background: Fallback Image — selalu tampil sebagai layer dasar */}
       <div
-        className="absolute inset-0 w-full h-full bg-cover bg-center transition-opacity duration-700"
-        style={{
-          backgroundImage: `url('${hero.backgroundImage}')`,
-          opacity: isVideoMode && videoReady ? 0 : 1,
-        }}
-      />
+        className="absolute inset-0 w-full h-full transition-opacity duration-700"
+        style={{ opacity: isVideoMode && videoReady ? 0 : 1 }}
+      >
+        <OptimizedImage
+          src={hero.backgroundImage}
+          alt="Golden Yellow Tattoo — Premium tattoo studio background"
+          fill
+          priority
+          sizes="100vw"
+          quality={85}
+          objectFit="cover"
+          placeholderColor="#0f0b0a"
+        />
+      </div>
 
       {/* Background: Video — tampil di atas image saat sudah siap */}
       {isVideoMode && (

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { useUIStore } from "@/stores/uiStore";
 import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
 
@@ -47,11 +48,16 @@ export default function ConsultationBanner() {
     >
       {/* Background Image Overlay */}
       {bgImageUrl && (
-        <img
-          src={bgImageUrl}
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover opacity-30"
-        />
+        <div className="absolute inset-0 opacity-30">
+          <OptimizedImage
+            src={bgImageUrl}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover"
+            placeholderColor={backgroundColor}
+          />
+        </div>
       )}
 
       <div className="relative container mx-auto px-4 lg:px-12 flex flex-row justify-between items-center gap-1.5 md:gap-4 lg:gap-0">

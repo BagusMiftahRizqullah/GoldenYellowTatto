@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { useUIStore } from "@/stores/uiStore";
 import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
 
@@ -32,12 +33,16 @@ export default function CTABanner() {
       style={{ backgroundColor: bgColor }}
     >
       {/* Background Image with Overlay */}
-      <div
-        role="img"
-        aria-label="Black and grey back tattoo masterpiece"
-        className="absolute inset-0 bg-cover bg-center mix-blend-luminosity opacity-40"
-        style={{ backgroundImage: `url('${bgImageUrl}')` }}
-      ></div>
+      <div className="absolute inset-0 mix-blend-luminosity opacity-40">
+        <OptimizedImage
+          src={bgImageUrl}
+          alt="Black and grey back tattoo masterpiece"
+          fill
+          sizes="100vw"
+          className="object-cover"
+          placeholderColor={bgColor}
+        />
+      </div>
       <div className="absolute inset-0 bg-gradient-to-r from-[#1A1A1A] via-[#1A1A1A]/80 to-transparent"></div>
 
       <div className="container mx-auto px-4 lg:px-12 flex flex-col items-start md:items-center text-left md:text-center relative z-10">

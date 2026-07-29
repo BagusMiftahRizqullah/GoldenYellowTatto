@@ -1,19 +1,12 @@
 'use client';
 
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
-import Image from 'next/image';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import { motion } from 'framer-motion';
 import { usePublicPortfolios, usePublicLandingPageSection, usePublicPortfolioCategories } from '@/hooks/usePublicQueries';
 import { resolveImageUrl } from '@/lib/media-utils';
 import { useUIStore } from '@/stores/uiStore';
 import { PortfolioPageSkeleton } from '@/components/ui/SectionSkeleton';
-// ────────────────────────────────────────────────────────
-// Blur placeholder — solid color #f4efed (warna background section) dalam base64
-// ────────────────────────────────────────────────────────
-const BLUR_PLACEHOLDER =
-  'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMCwsKCwsM'
-  + 'Dw4SEA0ODQ4LDBIQEREREREREREREREREREREREREREQH/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/E'
-  + 'ABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==';
 // ────────────────────────────────────────────────────────
 // Types
 // ────────────────────────────────────────────────────────
@@ -243,7 +236,7 @@ function HeroSection({ data }: { data: PortfolioPageData }) {
     <section className="relative w-full h-screen min-h-[700px] max-h-[1080px] overflow-hidden">
       {/* Background Image — blurred tattoo studio */}
       <div className="absolute inset-0">
-        <Image
+        <OptimizedImage
           src={data.heroBackgroundImage || "/hero-bg.webp"}
           alt="Golden Yellow Tattoo Portfolio"
           fill
@@ -649,17 +642,14 @@ export default function PortfolioPage() {
                             openLightbox(idx);
                           }}
                         >
-                          <Image
+                            <OptimizedImage
                             src={resolveImageUrl(item.image)}
                             alt={item.title}
                             fill
                             sizes="(max-width: 1024px) 100vw, 45vw"
                             className="object-cover transition-all duration-600 ease-out group-hover:scale-105"
-                            placeholder="blur"
-                            blurDataURL={BLUR_PLACEHOLDER}
+                            placeholderColor="#1a1512"
                             priority={featuredIndex < 2}
-                            loading={featuredIndex < 2 ? undefined : 'lazy'}
-                            decoding="async"
                           />
 
                           <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex items-end p-4">
@@ -892,7 +882,7 @@ export default function PortfolioPage() {
                           <div className="absolute inset-0 bg-[#1a1512] animate-pulse" />
                         )}
 
-                        <Image
+                        <OptimizedImage
                           src={resolveImageUrl(item.image)}
                           alt={item.title}
                           fill
@@ -900,10 +890,7 @@ export default function PortfolioPage() {
                           className={`object-cover transition-all duration-700 ease-out ${
                             loadedImages.has(item.id) ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
                           } group-hover:scale-105`}
-                          placeholder="blur"
-                          blurDataURL={BLUR_PLACEHOLDER}
-                          loading="lazy"
-                          decoding="async"
+                          placeholderColor="#1a1512"
                           onLoad={() => handleImageLoad(item.id)}
                         />
 

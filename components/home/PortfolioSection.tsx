@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import Image from 'next/image';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePublicLandingPageSection, usePublicPortfolios, usePublicPortfolioCategories } from '@/hooks/usePublicQueries';
@@ -44,12 +44,6 @@ function shuffleArray<T>(arr: T[]): T[] {
   return shuffled;
 }
 
-/** Blur placeholder — solid color #f4efed (warna background section) dalam base64 */
-const BLUR_PLACEHOLDER =
-  'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMCwsKCwsM'
-  + 'Dw4SEA0ODQ4LDBIQEREREREREREREREREREREREREREQH/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/E'
-  + 'ABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==';
-
 /** Image item — komponen kecil untuk rendering satu card portfolio */
 function PortfolioImageCard({
   item,
@@ -78,19 +72,15 @@ function PortfolioImageCard({
       transition={{ duration: 0.4, delay: idx * 0.08, ease: 'easeOut' }}
       className={`relative group overflow-hidden rounded-xl ${containerClass} cursor-pointer bg-[#f4efed]`}
     >
-      {/* Optimized Image — Next/Image dengan placeholder blur & strategi loading yang tepat */}
-      <Image
+      {/* Optimized Image — placeholderColor sebagai backdrop sebelum gambar dimuat */}
+      <OptimizedImage
         src={imageSrc}
         alt={item.title || 'Portfolio'}
         fill
         sizes={isDesktop ? '20vw' : '16.6vw'}
         className="object-cover transition-transform duration-700 group-hover:scale-110"
-        placeholder="blur"
-        blurDataURL={BLUR_PLACEHOLDER}
+        placeholderColor="#f4efed"
         priority={isPriority}
-        fetchPriority={isPriority ? 'high' : 'low'}
-        loading={isPriority ? undefined : 'lazy'}
-        decoding="async"
       />
 
       {/* Hover Overlay */}
