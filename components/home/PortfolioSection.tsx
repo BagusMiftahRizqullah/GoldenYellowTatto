@@ -66,10 +66,9 @@ function PortfolioImageCard({
   isDesktop: boolean;
   onSelect?: (id: string) => void;
 }) {
-  // Default image: path langsung dari public/, tidak perlu proxy resolveImageUrl
   // Default items tidak memiliki id yang valid untuk navigasi, jadi abaikan klik
   const isDefault = isDefaultItem(item);
-  const imageSrc = isDefault ? item.imageUrl : resolveImageUrl(item.imageUrl);
+  const imageSrc = resolveImageUrl(item.imageUrl);
 
   // Container aspect ratio
   const containerClass = isDesktop
@@ -93,7 +92,6 @@ function PortfolioImageCard({
       onClick={handleClick}
       className={`relative group overflow-hidden rounded-xl ${containerClass} ${!isDefault ? 'cursor-pointer' : ''} bg-[#f4efed]`}
     >
-      {/* Optimized Image — placeholderColor sebagai backdrop sebelum gambar dimuat */}
       <OptimizedImage
         src={imageSrc}
         alt={item.title || 'Portfolio'}
@@ -133,27 +131,12 @@ export default function PortfolioSection() {
   const { data: landingData } = usePublicLandingPageSection('landing_portfolio');
   const sectionData = { ...defaults, ...(landingData as Partial<typeof defaults>) };
 
-  // ── IntersectionObserver: trigger fetch saat section masuk viewport ──
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-
-    // Jika sudah pernah fetch, tidak perlu observer lagi
-    if (triggerFetch) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setTriggerFetch(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '200px' }, // preload 200px sebelum masuk viewport
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [triggerFetch]);
+  // Handler: trigger fetch saat user berinteraksi dengan mobile scroll
+  const handleMobileInteraction = () => {
+    if (!triggerFetch) {
+      setTriggerFetch(true);
+    }
+  };
 
   // Ambil data portfolio dari API — hanya setelah scroll/filter
   const { data: portfolioRes } = usePublicPortfolios(
@@ -173,8 +156,8 @@ export default function PortfolioSection() {
     return rawItems;
   }, [rawItems, selectedCategory]);
 
-  // Ambil kategori portfolio dari API — hanya setelah scroll/filter
-  const { data: portfolioCategories } = usePublicPortfolioCategories({ enabled: triggerFetch });
+  // Ambil kategori portfolio dari API — selalu tampil agar filter button terlihat
+  const { data: portfolioCategories } = usePublicPortfolioCategories();
   const categories: { id: string; name: string }[] = portfolioCategories ?? [];
 
   // Kategori 1 baris + MORE dropdown
@@ -306,8 +289,12 @@ export default function PortfolioSection() {
               ))}
             </div>
 
-            {/* Mobile: Snap-scroll pages, 6 items per page */}
-            <div className="flex overflow-x-auto snap-x snap-mandatory lg:hidden pb-4 hide-scrollbar">
+            {/* Mobile: Snap-scroll pages, 6 items per page — fetch API saat user berinteraksi */}
+            <div
+              className="flex overflow-x-auto snap-x snap-mandatory lg:hidden pb-4 hide-scrollbar"
+              onTouchStart={handleMobileInteraction}
+              onScroll={handleMobileInteraction}
+            >
               {portfolioItems
                 .reduce<PortfolioItem[][]>((acc, item, i) => {
                   const page = Math.floor(i / 6);
