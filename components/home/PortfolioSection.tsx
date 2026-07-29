@@ -99,19 +99,19 @@ function PortfolioImageCard({
         alt={item.title || 'Portfolio'}
         fill
         sizes={isDesktop ? '20vw' : '16.6vw'}
-        className="object-cover transition-transform duration-700 group-hover:scale-110"
+        className="object-cover transition-transform duration-700 md:group-hover:scale-110 active:scale-[0.97]"
         placeholderColor="#f4efed"
         priority={isPriority}
       />
 
       {/* Hover Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0f0b0a]/90 via-[#0f0b0a]/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 z-10" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0f0b0a]/90 via-[#0f0b0a]/30 to-transparent opacity-0 md:group-hover:opacity-100 transition-all duration-500 z-10" />
 
       {/* Gold accent border on hover */}
-      <div className="absolute inset-2 md:inset-3 border border-[#C9A74B]/0 group-hover:border-[#C9A74B]/30 transition-all duration-500 z-10" />
+      <div className="absolute inset-2 md:inset-3 border border-[#C9A74B]/0 md:group-hover:border-[#C9A74B]/30 transition-all duration-500 z-10" />
 
       {/* Info */}
-      <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 translate-y-4 group-hover:translate-y-0 transition-all duration-500 opacity-0 group-hover:opacity-100 z-20">
+      <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 md:translate-y-4 md:group-hover:translate-y-0 md:group-hover:opacity-100 opacity-0 md:opacity-0 transition-all duration-500 z-20">
         <p className="text-[9px] font-bold tracking-[0.2em] uppercase text-[#C9A74B] mb-1">
           {item.portfolioCategory?.name ?? item.category ?? '—'}
         </p>
