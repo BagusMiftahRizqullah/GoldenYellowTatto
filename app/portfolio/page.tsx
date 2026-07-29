@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useRef } from "react";
+import React, { useState, useCallback, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Eye, X, ChevronLeft, ChevronRight, Calendar } from "lucide-react";
@@ -518,6 +518,33 @@ export default function PortfolioPage() {
     staleTime: 5 * 60 * 1000,
     initialData: defaults,
   });
+
+  // ═══ Tangkap query param "selected" dari landing page ═══
+  // Saat user klik card di landing page → /portfolio?selected=<id>
+  const [selectedIdFromUrl, setSelectedIdFromUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const selected = params.get("selected");
+    if (selected) {
+      setSelectedIdFromUrl(selected);
+      // Bersihkan query parameter dari URL tanpa reload
+      const url = new URL(window.location.href);
+      url.searchParams.delete("selected");
+      window.history.replaceState({}, "", url.toString());
+    }
+  }, []);
+
+  // Setelah data portfolio siap, cari item yang sesuai & buka lightbox
+  useEffect(() => {
+    if (selectedIdFromUrl && data?.items) {
+      const item = data.items.find((i) => i.id === selectedIdFromUrl);
+      if (item) {
+        setLightboxItem(item);
+        setSelectedIdFromUrl(null);
+      }
+    }
+  }, [selectedIdFromUrl, data]);
 
   // Category change handler — reset to page 1
   const handleCategoryChange = useCallback((slug: string) => {
