@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import OptimizedImage from '@/components/ui/OptimizedImage';
 import { motion } from 'framer-motion';
 import { usePublicPortfolios, usePublicLandingPageSection, usePublicPortfolioCategories } from '@/hooks/usePublicQueries';
@@ -424,7 +425,7 @@ function shuffle<T>(array: T[]): T[] {
   return shuffled;
 }
 
-export default function PortfolioPage() {
+function PortfolioPageContent() {
   const { openSocialMediaModal } = useUIStore();
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -434,6 +435,7 @@ export default function PortfolioPage() {
   const [featuredIndex, setFeaturedIndex] = useState(0);
 
   const featuredRef = useRef<HTMLDivElement>(null);
+  const hasOpenedLightboxRef = useRef(false);
 
   // ── Fetch page data & portfolios via React Query ─────
   const { data: landingData, isLoading: isLandingLoading } = usePublicLandingPageSection("page_portfolio");
@@ -447,6 +449,18 @@ export default function PortfolioPage() {
     if (!portfoliosData?.portfolios) return [];
     return (portfoliosData.portfolios as unknown as ApiPortfolioItem[]).map(mapToPortfolioItem);
   }, [portfoliosData]);
+
+  // ── Deteksi query param "selected" dari landing page untuk membuka lightbox ──
+  const searchParams = useSearchParams();
+  const selectedId = searchParams.get('selected');
+
+  // Reset filter ke "All" saat ada selectedId dari landing page
+  useEffect(() => {
+    if (!selectedId || allItems.length === 0) return;
+    setActiveCategory('All');
+    setSearchQuery('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId, allItems]);
 
   const categories: string[] = useMemo(() => {
     if (!portfoliosData?.portfolios) return [];
@@ -489,6 +503,20 @@ export default function PortfolioPage() {
       return matchCategory && matchSearch;
     });
   }, [allItems, activeCategory, searchQuery]);
+
+  // Buka lightbox setelah filtered ter-update dengan filter yang sudah di-reset
+  useEffect(() => {
+    if (!selectedId || filtered.length === 0 || hasOpenedLightboxRef.current) return;
+    const idx = filtered.findIndex((item) => item.id === selectedId);
+    if (idx !== -1) {
+      hasOpenedLightboxRef.current = true;
+      // Hapus query param "selected" dari URL agar tidak di-trigger ulang
+      const url = new URL(window.location.href);
+      url.searchParams.delete('selected');
+      window.history.replaceState({}, '', url.toString());
+      setLightboxIndex(idx);
+    }
+  }, [selectedId, filtered]);
 
   // Pagination
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
@@ -1056,5 +1084,16 @@ export default function PortfolioPage() {
         />
       )}
     </main>
+  );
+}
+
+// ────────────────────────────────────────────────────────
+// Wrapper dengan Suspense boundary (wajib untuk useSearchParams)
+// ────────────────────────────────────────────────────────
+export default function PortfolioPage() {
+  return (
+    <Suspense fallback={<PortfolioPageSkeleton />}>
+      <PortfolioPageContent />
+    </Suspense>
   );
 }

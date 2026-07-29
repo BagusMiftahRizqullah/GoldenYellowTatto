@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import OptimizedImage from '@/components/ui/OptimizedImage';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePublicLandingPageSection, usePublicPortfolios, usePublicPortfolioCategories } from '@/hooks/usePublicQueries';
 import { resolveImageUrl } from '@/lib/media-utils';
@@ -58,13 +59,17 @@ function PortfolioImageCard({
   item,
   idx,
   isDesktop,
+  onSelect,
 }: {
   item: PortfolioItem;
   idx: number;
   isDesktop: boolean;
+  onSelect?: (id: string) => void;
 }) {
   // Default image: path langsung dari public/, tidak perlu proxy resolveImageUrl
-  const imageSrc = isDefaultItem(item) ? item.imageUrl : resolveImageUrl(item.imageUrl);
+  // Default items tidak memiliki id yang valid untuk navigasi, jadi abaikan klik
+  const isDefault = isDefaultItem(item);
+  const imageSrc = isDefault ? item.imageUrl : resolveImageUrl(item.imageUrl);
 
   // Container aspect ratio
   const containerClass = isDesktop
@@ -74,12 +79,19 @@ function PortfolioImageCard({
   // 4 gambar pertama di-desktop & 6 gambar pertama di-mobile pakai priority (above the fold)
   const isPriority = isDesktop ? idx < 4 : idx < 6;
 
+  const handleClick = () => {
+    if (!isDefault && onSelect) {
+      onSelect(item.id);
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: idx * 0.08, ease: 'easeOut' }}
-      className={`relative group overflow-hidden rounded-xl ${containerClass} cursor-pointer bg-[#f4efed]`}
+      onClick={handleClick}
+      className={`relative group overflow-hidden rounded-xl ${containerClass} ${!isDefault ? 'cursor-pointer' : ''} bg-[#f4efed]`}
     >
       {/* Optimized Image — placeholderColor sebagai backdrop sebelum gambar dimuat */}
       <OptimizedImage
@@ -113,6 +125,7 @@ function PortfolioImageCard({
 
 export default function PortfolioSection() {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const router = useRouter();
 
   // Data site setting untuk judul & deskripsi section
   const { data: landingData } = usePublicLandingPageSection('landing_portfolio');
@@ -160,6 +173,11 @@ export default function PortfolioSection() {
     if (id === 'All') return 'ALL';
     const cat = categories.find((c) => c.id === id);
     return cat?.name?.toUpperCase() ?? id.toUpperCase();
+  };
+
+  // Navigasi ke halaman /portfolio dengan query param selected
+  const handleImageSelect = (id: string) => {
+    router.push(`/portfolio?selected=${id}`);
   };
 
   return (
@@ -252,7 +270,7 @@ export default function PortfolioSection() {
             {/* Desktop: Grid 5 columns */}
             <div className="hidden lg:grid grid-cols-5 gap-3 md:gap-4 max-w-6xl mx-auto">
               {portfolioItems.slice(0, 5).map((item, idx) => (
-                <PortfolioImageCard key={item.id} item={item} idx={idx} isDesktop={true} />
+                <PortfolioImageCard key={item.id} item={item} idx={idx} isDesktop={true} onSelect={handleImageSelect} />
               ))}
             </div>
 
@@ -266,11 +284,11 @@ export default function PortfolioSection() {
                   return acc;
                 }, [])
                 .map((page, pageIdx) => (
-                  <div key={pageIdx} className="snap-center shrink-0 w-screen px-4">
-                    <div className="grid grid-cols-6 gap-2 mx-auto">
-                      {page.map((item, itemIdx) => (
-                        <PortfolioImageCard key={item.id} item={item} idx={pageIdx * 6 + itemIdx} isDesktop={false} />
-                      ))}
+                    <div key={pageIdx} className="snap-center shrink-0 w-screen px-4">
+                      <div className="grid grid-cols-6 gap-2 mx-auto">
+                        {page.map((item, itemIdx) => (
+                          <PortfolioImageCard key={item.id} item={item} idx={pageIdx * 6 + itemIdx} isDesktop={false} onSelect={handleImageSelect} />
+                        ))}
                       {Array.from({ length: 6 - page.length }).map((_, i) => (
                         <div key={`empty-${i}`} />
                       ))}
