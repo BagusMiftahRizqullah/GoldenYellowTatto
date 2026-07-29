@@ -149,6 +149,14 @@ const defaultData: Record<string, Record<string, unknown>> = {
       { iconName: "Users", title: "BUILT ON TRUST", description: "Honest communication and long-term relationships with every client." },
     ],
   },
+  page_portfolio: {
+    title: "PORTFOLIO",
+    titleColor: "#ffffff",
+    titleFont: "font-serif",
+    description: "Jelajahi karya-karya terbaik kami. Setiap tato dibuat dengan dedikasi, presisi, dan sentuhan artistik dari seniman berpengalaman.",
+    descriptionColor: "#ffffff",
+    descriptionFont: "font-sans",
+  },
   page_studio: {
     heroLabel: "Welcome to Our Sanctuary",
     heroLabelColor: "#ba8426",
