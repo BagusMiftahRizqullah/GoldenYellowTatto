@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { resolveImageUrl } from "@/lib/media-utils";
 
 // ────────────────────────────────────────────────────────────────
@@ -79,6 +79,7 @@ export default function OptimizedImage({
 }: OptimizedImageProps): React.ReactElement {
   const [imgError, setImgError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   // ── Auto-resolve URL ──────────────────────────────────────────
   // resolveImageUrl akan:
@@ -93,6 +94,30 @@ export default function OptimizedImage({
   );
 
   const finalSrc = imgError ? fallbackSrc : resolvedSrc;
+
+  // ── Reset loading state setiap kali src gambar berubah ────────
+  // Penting: saat fallback diaktifkan (finalSrc berubah),
+  // isLoaded harus di-reset agar skeleton loader muncul kembali
+  // dan opacity transition berjalan dari 0 → 1 untuk gambar baru.
+  useEffect(() => {
+    setIsLoaded(false);
+  }, [finalSrc]);
+
+  const handleError = useCallback(() => {
+    setImgError(true);
+    onError?.();
+  }, [onError]);
+
+  const handleLoad = useCallback(() => {
+    setIsLoaded(true);
+    onLoad?.();
+  }, [onLoad]);
+
+  useEffect(() => {
+    if (imgRef.current?.complete) {
+      handleLoad();
+    }
+  }, [finalSrc, handleLoad]);
 
   // ── Deteksi apakah className mengandung absolute positioning ──
   // Jika iya, positioning harus diterapkan ke wrapper <div>,
@@ -113,16 +138,6 @@ export default function OptimizedImage({
     if (isAbsolute) return false; // mode absolute: gunakan <img>, hindari konflik width/fill next/image
     return isLocalStaticFile(finalSrc);
   }, [finalSrc, isDynamic, imgError, isAbsolute]);
-
-  const handleError = useCallback(() => {
-    setImgError(true);
-    onError?.();
-  }, [onError]);
-
-  const handleLoad = useCallback(() => {
-    setIsLoaded(true);
-    onLoad?.();
-  }, [onLoad]);
 
   // ── Cek apakah className sudah mengandung object-* ─────────
   // Jika iya, jangan override dengan inline style objectFit
@@ -146,6 +161,20 @@ export default function OptimizedImage({
     ...(extraImgStyle || {}),
   };
 
+  // ── Key unik untuk memaksa re-mount <img> saat src berubah ──
+  // Ini penting agar browser me-load ulang gambar ketika terjadi
+  // fallback dari src asli ke fallbackSrc setelah error.
+  const imgKey = useMemo(() => {
+    // Buat hash sederhana dari finalSrc untuk key
+    let hash = 0;
+    for (let i = 0; i < finalSrc.length; i++) {
+      const char = finalSrc.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32bit integer
+    }
+    return `${hash}-${imgError ? "err" : "ok"}`;
+  }, [finalSrc, imgError]);
+
   // ═══════════════════════════════════════════════════════════════
   // Render <img> biasa untuk URL dinamis / proxy
   // ═══════════════════════════════════════════════════════════════
@@ -154,12 +183,14 @@ export default function OptimizedImage({
     if (fill) {
       return (
         <div
-          className={`relative w-full h-full ${containerClassName}`}
+          className={`absolute inset-0 ${containerClassName}`}
           style={{ background: placeholderColor }}
         >
           {skeletonLoader}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            ref={imgRef}
+            key={imgKey}
             src={finalSrc}
             alt={alt}
             sizes={sizes}
@@ -184,6 +215,8 @@ export default function OptimizedImage({
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            ref={imgRef}
+            key={imgKey}
             src={finalSrc}
             alt={alt}
             sizes={sizes}
@@ -208,6 +241,8 @@ export default function OptimizedImage({
         {skeletonLoader}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          ref={imgRef}
+          key={imgKey}
           src={finalSrc}
           alt={alt}
           width={width ?? 800}
@@ -236,7 +271,7 @@ export default function OptimizedImage({
   if (fill) {
     return (
       <div
-        className={`relative w-full h-full ${containerClassName}`}
+        className={`absolute inset-0 ${containerClassName}`}
         style={{ background: placeholderColor }}
       >
         {skeletonLoader}

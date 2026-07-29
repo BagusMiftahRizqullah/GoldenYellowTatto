@@ -157,10 +157,15 @@ const fadeUpVariant = {
 };
 
 const staggerContainer = {
-  hidden: {},
+  hidden: { opacity: 0 },
   visible: {
+    opacity: 1,
     transition: { staggerChildren: 0.08 },
   },
+  exit: {
+    opacity: 0,
+    transition: { duration: 0.2 }
+  }
 };
 
 const cardVariant = {
@@ -415,75 +420,14 @@ function FeaturedSideCard({ post }: { post: DisplayBlog }) {
 }
 
 // ────────────────────────────────────────────────────────────────
-// Hero Blog Card (spans full grid width)
-// ────────────────────────────────────────────────────────────────
-function HeroBlogCard({ post }: { post: DisplayBlog }) {
-  return (
-    <Link href={`/blogs/${post.slug}`} className="group block">
-      <article className="grid grid-cols-1 md:grid-cols-2 bg-white rounded-[20px] overflow-hidden border border-[#C4BCB3]/20 shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
-        {/* Image */}
-        <div className="relative aspect-[16/10] md:aspect-auto md:min-h-[360px] bg-[#1a1512] overflow-hidden m-2.5 rounded-[14px]">
-          <OptimizedImage
-            src={post.image}
-            alt={post.title}
-            fill
-            sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            placeholderColor="#1a1512"
-          />
-          <div className="absolute top-3 left-3">
-            <CategoryBadge large>{post.category}</CategoryBadge>
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="flex flex-col justify-center p-8 md:p-8 lg:p-10">
-          <div className="flex items-center gap-2 mb-4 text-[13px] font-medium text-[#1a1512]/35 font-sans">
-            <span className="inline-flex items-center gap-1.5">
-              <ClockIcon />
-              {post.readTime}
-            </span>
-            <span className="font-extrabold text-[#1a1512]/15">•</span>
-            <span className="inline-flex items-center gap-1.5">
-              <DateIcon />
-              {post.date}
-            </span>
-            {post.author && (
-              <>
-                <span className="font-extrabold text-[#1a1512]/15">•</span>
-                <span>{post.author}</span>
-              </>
-            )}
-          </div>
-
-          <h3 className="text-[1.5rem] md:text-[1.8rem] lg:text-[2rem] font-serif font-bold text-[#1a1512] leading-tight mb-3 group-hover:text-[#ba8426] transition-colors line-clamp-3">
-            {post.title}
-          </h3>
-
-          <p className="text-sm md:text-[15px] font-sans text-[#1a1512]/45 leading-relaxed mb-5 line-clamp-3">
-            {post.excerpt}
-          </p>
-
-          <span className="inline-flex items-center gap-2 text-[10px] font-extrabold tracking-[0.15em] uppercase text-[#ba8426] font-sans group-hover:tracking-[0.22em] transition-all duration-300">
-            Read Article
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-            </svg>
-          </span>
-        </div>
-      </article>
-    </Link>
-  );
-}
-
-// ────────────────────────────────────────────────────────────────
 // Main Page Component
 // ────────────────────────────────────────────────────────────────
 export default function BlogsPage() {
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [filterOpen, setFilterOpen] = useState(false);
   const { data: blogPageData } = usePublicLandingPageSection("page_blog") as { data: BlogPageData | null | undefined };
-  const { data: blogsData, isLoading } = usePublicBlogs({ limit: 50 });
+  const queryParams = useMemo(() => ({ limit: 50 }), []);
+  const { data: blogsData, isLoading } = usePublicBlogs(queryParams);
 
   // ── Transform Blog[] → DisplayBlog[] ──────────────────────────
   const blogPosts: DisplayBlog[] = useMemo(() => {
@@ -787,29 +731,15 @@ export default function BlogsPage() {
               key={activeCategory}
               initial="hidden"
               animate="visible"
-              exit="hidden"
+              exit="exit"
               variants={staggerContainer}
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6"
             >
-              {filteredPosts.map((post, index) => {
-                // First post in the "all posts" section becomes a hero card spanning full width
-                if (index === 0) {
-                  return (
-                    <motion.div
-                      key={post.slug}
-                      variants={cardVariant}
-                      className="col-span-1 md:col-span-2 lg:col-span-3"
-                    >
-                      <HeroBlogCard post={post} />
-                    </motion.div>
-                  );
-                }
-                return (
-                  <motion.div key={post.slug} variants={cardVariant}>
-                    <BlogCard post={post} />
-                  </motion.div>
-                );
-              })}
+              {filteredPosts.map((post) => (
+                <motion.div key={post.slug} variants={cardVariant}>
+                  <BlogCard post={post} />
+                </motion.div>
+              ))}
             </motion.div>
           </AnimatePresence>
 
