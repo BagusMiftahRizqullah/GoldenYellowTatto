@@ -8,6 +8,15 @@ import { usePublicLandingPageSection, usePublicPortfolios, usePublicPortfolioCat
 import { resolveImageUrl } from '@/lib/media-utils';
 import type { PortfolioItem } from '@/lib/api-client';
 
+// ─── Type: Portfolio item dengan flag default ──────────
+interface DefaultPortfolioItem extends PortfolioItem {
+  _isDefault: true;
+}
+
+function isDefaultItem(item: PortfolioItem): item is DefaultPortfolioItem {
+  return '_isDefault' in item && (item as DefaultPortfolioItem)._isDefault === true;
+}
+
 /**
  * Default portfolio items — image statis dari public/default-porto/
  * Dirender langsung tanpa menunggu API response.
@@ -15,13 +24,13 @@ import type { PortfolioItem } from '@/lib/api-client';
  */
 const DEFAULT_IMAGES = Array.from({ length: 8 }, (_, i) => i + 1);
 
-const defaultItems: PortfolioItem[] = DEFAULT_IMAGES.map((n) => ({
+const defaultItems: DefaultPortfolioItem[] = DEFAULT_IMAGES.map((n) => ({
   id: `default-${n}`,
   title: `Tattoo ${n}`,
   imageUrl: `/default-porto/tato${n}.webp`,
   category: 'Portfolio',
   _isDefault: true, // flag agar tidak perlu resolveImageUrl via proxy
-} as PortfolioItem & { _isDefault: boolean }));
+} as DefaultPortfolioItem));
 
 const defaults = {
   title: 'OUR WORK',
@@ -50,12 +59,12 @@ function PortfolioImageCard({
   idx,
   isDesktop,
 }: {
-  item: PortfolioItem & { _isDefault?: boolean };
+  item: PortfolioItem;
   idx: number;
   isDesktop: boolean;
 }) {
   // Default image: path langsung dari public/, tidak perlu proxy resolveImageUrl
-  const imageSrc = (item as any)._isDefault ? item.imageUrl : resolveImageUrl(item.imageUrl);
+  const imageSrc = isDefaultItem(item) ? item.imageUrl : resolveImageUrl(item.imageUrl);
 
   // Container aspect ratio
   const containerClass = isDesktop
@@ -118,7 +127,7 @@ export default function PortfolioSection() {
 
   // Acak urutan portfolio hanya saat kategori "All" — default items tidak diacak
   const portfolioItems = useMemo(() => {
-    if (selectedCategory === 'All' && rawItems.length > 0 && !(rawItems[0] as any)._isDefault) {
+    if (selectedCategory === 'All' && rawItems.length > 0 && !isDefaultItem(rawItems[0])) {
       return shuffleArray(rawItems);
     }
     return rawItems;
