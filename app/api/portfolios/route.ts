@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { seededShuffle } from "@/lib/seeded-shuffle";
 
 export async function GET(request: NextRequest) {
   try {
@@ -8,6 +9,7 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get("limit") || "12");
     const categoryId = searchParams.get("categoryId") || "";
     const categorySlug = searchParams.get("categorySlug") || "";
+    const seed = searchParams.get("seed") || "portfolio-all";
 
     const skip = (page - 1) * limit;
 
@@ -24,7 +26,8 @@ export async function GET(request: NextRequest) {
     }
 
     // Ambil data portfolio
-    const [items, total] = await Promise.all([
+    const shouldShuffle = !categoryId && !categorySlug;
+    const [queriedItems, total] = await Promise.all([
       prisma.portfolioItem.findMany({
         where,
         include: {
@@ -45,11 +48,13 @@ export async function GET(request: NextRequest) {
         orderBy: {
           createdAt: "desc",
         },
-        skip,
-        take: limit,
+        ...(shouldShuffle ? {} : { skip, take: limit }),
       }),
       prisma.portfolioItem.count({ where }),
     ]);
+    const items = shouldShuffle
+      ? seededShuffle(queriedItems, seed).slice(skip, skip + limit)
+      : queriedItems;
 
     // Ambil semua kategori untuk filter
     const categories = await prisma.portfolioCategory.findMany({

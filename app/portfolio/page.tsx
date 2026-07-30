@@ -5,6 +5,7 @@ import PortfolioPageClient, {
   type PageSettings,
   type PortfolioResponse,
 } from "./PortfolioPageClient";
+import { createShuffleSeed, seededShuffle } from "@/lib/seeded-shuffle";
 
 export const revalidate = 60;
 
@@ -12,6 +13,7 @@ const getInitialPortfolioPage = unstable_cache(
   async (): Promise<{
     portfolio: PortfolioResponse;
     settings: PageSettings;
+    shuffleSeed: string;
   }> => {
     const [items, total, categories, setting] = await Promise.all([
       prisma.portfolioItem.findMany({
@@ -22,7 +24,6 @@ const getInitialPortfolioPage = unstable_cache(
           },
         },
         orderBy: { createdAt: "desc" },
-        take: 12,
       }),
       prisma.portfolioItem.count(),
       prisma.portfolioCategory.findMany({
@@ -47,12 +48,16 @@ const getInitialPortfolioPage = unstable_cache(
       }
     }
 
+    const shuffleSeed = createShuffleSeed();
+
     return {
       portfolio: {
-        items: items.map((item) => ({
-          ...item,
-          createdAt: item.createdAt.toISOString(),
-        })),
+        items: seededShuffle(items, shuffleSeed)
+          .slice(0, 12)
+          .map((item) => ({
+            ...item,
+            createdAt: item.createdAt.toISOString(),
+          })),
         total,
         page: 1,
         limit: 12,
@@ -60,19 +65,21 @@ const getInitialPortfolioPage = unstable_cache(
         categories,
       },
       settings,
+      shuffleSeed,
     };
   },
-  ["public-portfolio-page-v1"],
+  ["public-portfolio-page-v2-random-all"],
   { revalidate: 60 },
 );
 
 export default async function PortfolioPage() {
   try {
-    const { portfolio, settings } = await getInitialPortfolioPage();
+    const { portfolio, settings, shuffleSeed } = await getInitialPortfolioPage();
     return (
       <PortfolioPageClient
         initialData={portfolio}
         initialPageSettings={settings}
+        shuffleSeed={shuffleSeed}
       />
     );
   } catch (error) {
@@ -88,6 +95,7 @@ export default async function PortfolioPage() {
           categories: [],
         }}
         initialPageSettings={portfolioPageDefaults}
+        shuffleSeed="portfolio-fallback"
       />
     );
   }

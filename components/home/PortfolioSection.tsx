@@ -112,9 +112,11 @@ function PortfolioImageCard({
 export default function PortfolioSection({
   initialItems = [],
   initialCategories = [],
+  shuffleSeed,
 }: {
   initialItems?: PortfolioItem[];
   initialCategories?: { id: string; name: string }[];
+  shuffleSeed: string;
 }) {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [triggerFetch, setTriggerFetch] = useState(false);
@@ -136,7 +138,9 @@ export default function PortfolioSection({
   const { data: portfolioRes } = usePublicPortfolios(
     {
       limit: 12,
-      ...(selectedCategory !== 'All' ? { categoryId: selectedCategory } : {}),
+      ...(selectedCategory !== 'All'
+        ? { categoryId: selectedCategory }
+        : { seed: shuffleSeed }),
     },
     { enabled: triggerFetch },
   );

@@ -62,13 +62,16 @@ export const portfolioPageDefaults: PageSettings = {
 // ─── Fetch functions ──────────────────────────────────
 async function fetchPortfolios(
   page: number,
-  categorySlug?: string
+  categorySlug: string | undefined,
+  seed: string,
 ): Promise<PortfolioResponse> {
   const params = new URLSearchParams();
   params.set("page", String(page));
   params.set("limit", String(ITEMS_PER_PAGE));
   if (categorySlug) {
     params.set("categorySlug", categorySlug);
+  } else {
+    params.set("seed", seed);
   }
 
   const res = await fetch(
@@ -504,9 +507,11 @@ function FilterBar({
 export default function PortfolioPageClient({
   initialData,
   initialPageSettings,
+  shuffleSeed,
 }: {
   initialData: PortfolioResponse;
   initialPageSettings: PageSettings;
+  shuffleSeed: string;
 }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [activeCategory, setActiveCategory] = useState("");
@@ -515,8 +520,8 @@ export default function PortfolioPageClient({
 
   // Fetch portfolio data
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: ["public", "portfolios", currentPage, activeCategory],
-    queryFn: () => fetchPortfolios(currentPage, activeCategory || undefined),
+    queryKey: ["public", "portfolios", currentPage, activeCategory, shuffleSeed],
+    queryFn: () => fetchPortfolios(currentPage, activeCategory || undefined, shuffleSeed),
     staleTime: 30 * 1000,
     initialData:
       currentPage === 1 && activeCategory === "" ? initialData : undefined,

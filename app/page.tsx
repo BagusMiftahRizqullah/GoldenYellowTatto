@@ -11,6 +11,7 @@ import FadeInSection from "@/components/ui/FadeInSection";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { PortfolioItem } from "@/lib/api-client";
+import { createShuffleSeed, seededShuffle } from "@/lib/seeded-shuffle";
 
 export const revalidate = 60;
 
@@ -18,6 +19,7 @@ const getLandingPortfolio = unstable_cache(
   async (): Promise<{
     items: PortfolioItem[];
     categories: { id: string; name: string }[];
+    shuffleSeed: string;
   }> => {
     const [items, categories] = await Promise.all([
       prisma.portfolioItem.findMany({
@@ -34,7 +36,6 @@ const getLandingPortfolio = unstable_cache(
           },
         },
         orderBy: { updatedAt: "desc" },
-        take: 12,
       }),
       prisma.portfolioCategory.findMany({
         select: { id: true, name: true },
@@ -42,17 +43,21 @@ const getLandingPortfolio = unstable_cache(
       }),
     ]);
 
+    const shuffleSeed = createShuffleSeed();
+    const serializedItems = items.map((item) => ({
+      ...item,
+      published: true,
+      createdAt: item.createdAt.toISOString(),
+      updatedAt: item.updatedAt.toISOString(),
+    }));
+
     return {
-      items: items.map((item) => ({
-        ...item,
-        published: true,
-        createdAt: item.createdAt.toISOString(),
-        updatedAt: item.updatedAt.toISOString(),
-      })),
+      items: seededShuffle(serializedItems, shuffleSeed).slice(0, 12),
       categories,
+      shuffleSeed,
     };
   },
-  ["landing-portfolio-v1"],
+  ["landing-portfolio-v2-random-all"],
   { revalidate: 60 },
 );
 
@@ -60,6 +65,7 @@ export default async function Home() {
   let landingPortfolio: Awaited<ReturnType<typeof getLandingPortfolio>> = {
     items: [],
     categories: [],
+    shuffleSeed: "landing-portfolio-fallback",
   };
 
   try {
@@ -97,6 +103,7 @@ export default async function Home() {
         <PortfolioSection
           initialItems={landingPortfolio.items}
           initialCategories={landingPortfolio.categories}
+          shuffleSeed={landingPortfolio.shuffleSeed}
         />
       </FadeInSection>
 

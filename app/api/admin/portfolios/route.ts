@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { seededShuffle } from "@/lib/seeded-shuffle";
 
 export async function GET(req: NextRequest) {
   try {
@@ -10,6 +11,7 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get("search");
     const category = searchParams.get("category");
     const categoryId = searchParams.get("categoryId");
+    const seed = searchParams.get("seed");
 
     const where: Record<string, unknown> = {};
     if (search) {
@@ -25,7 +27,9 @@ export async function GET(req: NextRequest) {
       where.portfolioCategory = { slug: category };
     }
 
-    const [portfolios, total] = await Promise.all([
+    const shouldShuffle = Boolean(seed && !search && !category && !categoryId);
+    const skip = (page - 1) * limit;
+    const [queriedPortfolios, total] = await Promise.all([
       prisma.portfolioItem.findMany({
         where,
         include: {
@@ -33,11 +37,13 @@ export async function GET(req: NextRequest) {
           portfolioCategory: { select: { id: true, name: true, slug: true } },
         },
         orderBy: { updatedAt: "desc" },
-        skip: (page - 1) * limit,
-        take: limit,
+        ...(shouldShuffle ? {} : { skip, take: limit }),
       }),
       prisma.portfolioItem.count({ where }),
     ]);
+    const portfolios = shouldShuffle
+      ? seededShuffle(queriedPortfolios, seed!).slice(skip, skip + limit)
+      : queriedPortfolios;
 
     return NextResponse.json(
       {

@@ -85,6 +85,7 @@ export function usePublicPortfolios(
     search?: string;
     categoryId?: string;
     artistId?: string;
+    seed?: string;
   },
   options?: { enabled?: boolean },
 ) {
