@@ -106,8 +106,8 @@ export default function PublicShell({
               </h4>
               <ul className="space-y-3 text-[11px] font-medium tracking-[0.1em] uppercase text-white/70">
                 <li>
-                  <a href="/" className="hover:text-white md:hover:text-[#ba8426] transition-colors">
-                    Tattoo Bali
+                  <a href="/bali-tattoo-prices" className="hover:text-white md:hover:text-[#ba8426] transition-colors">
+                    Bali Tattoo Prices
                   </a>
                 </li>
                 <li>

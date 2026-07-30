@@ -11,6 +11,7 @@ import {
   fetchBookingSettings,
   fetchPublicBlogs,
   fetchPublicBlog,
+  fetchPublicBlogCategories,
   fetchPublicStudioPhotos,
   type Artist,
   type PortfolioItem,
@@ -20,11 +21,12 @@ import {
   type CalendarSlotsResponse,
   type LandingPageSection,
   type Blog,
+  type BlogCategory,
   type StudioPhoto,
 } from "@/lib/api-client";
 
 // ─── Re-export types ─────────────────────────────────
-export type { Artist, PortfolioItem, SettingValue, BookingSetting, CalendarSlot, CalendarSlotsResponse, LandingPageSection, Blog };
+export type { Artist, PortfolioItem, SettingValue, BookingSetting, CalendarSlot, CalendarSlotsResponse, LandingPageSection, Blog, BlogCategory };
 
 // ─── Query Key Factory ───────────────────────────────
 
@@ -42,6 +44,7 @@ export const publicKeys = {
   blogs: (params: Record<string, unknown>) =>
     [...publicKeys.all, "blogs", params] as const,
   blog: (slug: string) => [...publicKeys.all, "blog", slug] as const,
+  blogCategories: () => [...publicKeys.all, "blogCategories"] as const,
   studioPhotos: () => [...publicKeys.all, "studioPhotos"] as const,
 };
 
@@ -183,6 +186,14 @@ export function usePublicBlogs(params: {
     queryKey: publicKeys.blogs(params),
     queryFn: () => fetchPublicBlogs(params),
     staleTime: 2 * 60 * 1000,
+  });
+}
+
+export function usePublicBlogCategories() {
+  return useQuery({
+    queryKey: publicKeys.blogCategories(),
+    queryFn: fetchPublicBlogCategories,
+    staleTime: 5 * 60 * 1000,
   });
 }
 

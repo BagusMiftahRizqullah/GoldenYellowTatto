@@ -113,8 +113,6 @@ interface FormData {
   name: string;
   email: string;
   phone: string;
-  tattooStyle: string;
-  preferredArtist: string;
   message: string;
 }
 
@@ -234,21 +232,6 @@ const defaultData: ContactPageData = {
   ctaButtonText: 'Book a Consultation',
   ctaButtonUrl: '/booking',
 };
-
-const tattooStyles = [
-  'Fine Line',
-  'Realism',
-  'Traditional / Neo-Traditional',
-  'Blackwork / Dotwork',
-  'Watercolor',
-  'Japanese',
-  'Tribal / Geometric',
-  'Custom Illustrative',
-  'Cover-Up',
-  'Not Sure Yet',
-];
-
-const artists = ['Any Artist', 'Made', 'Nyoman', 'Ketut'];
 
 // ────────────────────────────────────────────────────────────────
 // Helpers
@@ -452,13 +435,11 @@ export default function ContactPage() {
     name: '',
     email: '',
     phone: '',
-    tattooStyle: '',
-    preferredArtist: '',
     message: '',
   });
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
@@ -472,8 +453,6 @@ export default function ContactPage() {
 *Name:* ${form.name}
 *Email:* ${form.email}
 *WhatsApp:* ${form.phone}
-*Tattoo Style:* ${form.tattooStyle || '-'}
-*Preferred Artist:* ${form.preferredArtist || '-'}
 *Message:*
 ${form.message || '-'}
     `.trim();
@@ -714,59 +693,6 @@ ${form.message || '-'}
                   placeholder="+62 812 3456 7890"
                   className="w-full bg-[#faf8f6] border border-[#C4BCB3]/35 px-4 py-3.5 text-[13px] font-sans text-[#1a1512] placeholder:text-[#1a1512]/25 focus:outline-none focus:border-[#ba8426]/60 transition-colors"
                 />
-              </div>
-
-              {/* Row 2: Tattoo Style + Preferred Artist */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-[10px] font-extrabold tracking-[0.15em] uppercase text-[#1a1512]/50 mb-2 font-sans">
-                    Tattoo Style
-                  </label>
-                  <div className="relative">
-                    <select
-                      name="tattooStyle"
-                      value={form.tattooStyle}
-                      onChange={handleChange}
-                      className="w-full bg-[#faf8f6] border border-[#C4BCB3]/35 px-4 py-3.5 text-[13px] font-sans text-[#1a1512] focus:outline-none focus:border-[#ba8426]/60 transition-colors appearance-none pr-10"
-                    >
-                      <option value="" className="text-[#1a1512]/35">Select a style</option>
-                      {tattooStyles.map((s) => (
-                        <option key={s} value={s} className="text-[#1a1512]">
-                          {s}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[#1a1512]/25">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-[10px] font-extrabold tracking-[0.15em] uppercase text-[#1a1512]/50 mb-2 font-sans">
-                    Preferred Artist
-                  </label>
-                  <div className="relative">
-                    <select
-                      name="preferredArtist"
-                      value={form.preferredArtist}
-                      onChange={handleChange}
-                      className="w-full bg-[#faf8f6] border border-[#C4BCB3]/35 px-4 py-3.5 text-[13px] font-sans text-[#1a1512] focus:outline-none focus:border-[#ba8426]/60 transition-colors appearance-none pr-10"
-                    >
-                      {artists.map((a) => (
-                        <option key={a} value={a} className="text-[#1a1512]">
-                          {a}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[#1a1512]/25">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
               </div>
 
               {/* Message */}

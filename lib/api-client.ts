@@ -67,6 +67,7 @@ export interface BlogCategory {
   id: string;
   name: string;
   slug: string;
+  publishedBlogCount?: number;
 }
 
 export interface BlogCategoryRelation {
@@ -408,6 +409,12 @@ export async function fetchPublicBlogs(params: {
   if (params.limit) sp.set("limit", String(params.limit));
   if (params.search) sp.set("search", params.search);
   return request(`/api/blogs?${sp.toString()}`);
+}
+
+/** Public: ambil kategori blog beserta jumlah artikel published */
+export async function fetchPublicBlogCategories(): Promise<BlogCategory[]> {
+  const data = await request<{ categories: BlogCategory[] }>("/api/blog-categories");
+  return data.categories ?? [];
 }
 
 export async function createBlogApi(data: Partial<Blog>): Promise<Blog> {

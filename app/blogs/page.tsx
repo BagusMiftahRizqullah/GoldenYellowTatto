@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import OptimizedImage from '@/components/ui/OptimizedImage';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { usePublicLandingPageSection, usePublicBlogs } from '@/hooks/usePublicQueries';
+import { usePublicBlogCategories, usePublicLandingPageSection, usePublicBlogs } from '@/hooks/usePublicQueries';
 import type { Blog } from '@/lib/api-client';
 import { resolveImageUrl } from '@/lib/media-utils';
 
@@ -36,6 +36,7 @@ interface DisplayBlog {
   excerpt: string;
   date: string;
   category: string;
+  categorySlugs: string[];
   readTime: string;
   image: string;
   author?: string;
@@ -323,9 +324,9 @@ function FilterPopup({
 function BlogCard({ post }: { post: DisplayBlog }) {
   return (
     <Link href={`/blogs/${post.slug}`} className="group block h-full">
-      <article className="flex flex-col h-full bg-white rounded-[20px] overflow-hidden border border-[#C4BCB3]/20 shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+      <article className="flex h-full flex-col overflow-hidden rounded-[24px] border border-[#1a1512]/[0.07] bg-white shadow-[0_10px_35px_rgba(26,21,18,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#ba8426]/25 hover:shadow-[0_22px_55px_rgba(26,21,18,0.10)]">
         {/* Image */}
-        <div className="relative aspect-[4/3] overflow-hidden bg-[#1a1512]">
+        <div className="relative aspect-[16/10] overflow-hidden bg-[#1a1512]">
           <OptimizedImage
             src={post.image}
             alt={post.title}
@@ -340,7 +341,7 @@ function BlogCard({ post }: { post: DisplayBlog }) {
         </div>
 
         {/* Content */}
-        <div className="flex flex-col flex-1 p-5">
+        <div className="flex flex-1 flex-col p-6">
           {/* Meta row */}
           <div className="flex items-center gap-2 mb-2.5 flex-wrap">
             <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#1a1512]/35 font-sans">
@@ -355,12 +356,12 @@ function BlogCard({ post }: { post: DisplayBlog }) {
           </div>
 
           {/* Title */}
-          <h3 className="text-[15px] md:text-base font-serif font-bold text-[#1a1512] leading-snug mb-2 group-hover:text-[#ba8426] transition-colors line-clamp-2">
+          <h3 className="mb-3 line-clamp-2 font-serif text-lg font-bold leading-snug text-[#1a1512] transition-colors group-hover:text-[#ba8426]">
             {post.title}
           </h3>
 
           {/* Excerpt */}
-          <p className="text-[11px] md:text-xs font-sans text-[#1a1512]/45 leading-relaxed mb-4 flex-1 line-clamp-2">
+          <p className="mb-5 line-clamp-3 flex-1 font-sans text-sm leading-relaxed text-[#1a1512]/50">
             {post.excerpt}
           </p>
 
@@ -382,8 +383,8 @@ function BlogCard({ post }: { post: DisplayBlog }) {
 // ────────────────────────────────────────────────────────────────
 function FeaturedSideCard({ post }: { post: DisplayBlog }) {
   return (
-    <Link href={`/blogs/${post.slug}`} className="group block">
-      <article className="flex items-stretch bg-white rounded-2xl overflow-hidden border border-[#C4BCB3]/20 shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 flex-1">
+    <Link href={`/blogs/${post.slug}`} className="group block h-full">
+      <article className="flex h-full flex-1 items-stretch overflow-hidden rounded-[24px] border border-[#1a1512]/[0.07] bg-white shadow-[0_10px_35px_rgba(26,21,18,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#ba8426]/25 hover:shadow-lg">
         {/* Thumbnail */}
         <div className="relative w-[120px] md:w-[140px] lg:w-[160px] flex-shrink-0 bg-[#1a1512] overflow-hidden">
           <OptimizedImage
@@ -419,15 +420,80 @@ function FeaturedSideCard({ post }: { post: DisplayBlog }) {
   );
 }
 
+function FeaturedPostsSkeleton() {
+  return (
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(320px,0.85fr)]" role="status" aria-label="Loading featured articles">
+      <div className="min-h-[430px] animate-pulse overflow-hidden rounded-[28px] bg-[#1a1512]/10">
+        <div className="flex h-full min-h-[430px] flex-col justify-end bg-gradient-to-t from-[#1a1512]/20 to-transparent p-8">
+          <div className="mb-4 h-3 w-32 rounded-full bg-white/40" />
+          <div className="mb-3 h-8 w-4/5 rounded bg-white/50" />
+          <div className="h-4 w-3/5 rounded bg-white/30" />
+        </div>
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
+        {[0, 1].map((item) => (
+          <div key={item} className="flex min-h-[205px] animate-pulse overflow-hidden rounded-[24px] border border-[#ba8426]/10 bg-white">
+            <div className="w-2/5 bg-[#1a1512]/10" />
+            <div className="flex flex-1 flex-col justify-center gap-3 p-5">
+              <div className="h-3 w-20 rounded-full bg-[#ba8426]/20" />
+              <div className="h-5 w-full rounded bg-[#1a1512]/10" />
+              <div className="h-4 w-3/4 rounded bg-[#1a1512]/5" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <span className="sr-only">Loading featured articles...</span>
+    </div>
+  );
+}
+
+function BlogGridSkeleton() {
+  return (
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading articles">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <div key={index} className="animate-pulse overflow-hidden rounded-[24px] border border-[#ba8426]/10 bg-white">
+          <div className="aspect-[16/10] bg-[#1a1512]/10" />
+          <div className="space-y-3 p-6">
+            <div className="h-3 w-24 rounded-full bg-[#ba8426]/20" />
+            <div className="h-6 w-full rounded bg-[#1a1512]/10" />
+            <div className="h-4 w-5/6 rounded bg-[#1a1512]/5" />
+            <div className="h-3 w-28 rounded bg-[#ba8426]/10" />
+          </div>
+        </div>
+      ))}
+      <span className="sr-only">Loading articles...</span>
+    </div>
+  );
+}
+
+function BlogErrorState({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="mx-auto max-w-xl rounded-[28px] border border-[#ba8426]/15 bg-white px-6 py-12 text-center shadow-[0_18px_60px_rgba(26,21,18,0.06)]" role="alert">
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#ba8426]/10 text-xl text-[#ba8426]">!</span>
+      <h2 className="mt-5 font-serif text-2xl font-bold text-[#1a1512]">We could not load the articles</h2>
+      <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#1a1512]/55">Please check your connection and try again. You can also return later for the latest tattoo guides and studio stories.</p>
+      <button type="button" onClick={onRetry} className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#ba8426] px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#9e7020]">Try Again</button>
+    </div>
+  );
+}
+
 // ────────────────────────────────────────────────────────────────
 // Main Page Component
 // ────────────────────────────────────────────────────────────────
 export default function BlogsPage() {
   const [activeCategory, setActiveCategory] = useState<string>('all');
-  const [filterOpen, setFilterOpen] = useState(false);
   const { data: blogPageData } = usePublicLandingPageSection("page_blog") as { data: BlogPageData | null | undefined };
   const queryParams = useMemo(() => ({ limit: 50 }), []);
-  const { data: blogsData } = usePublicBlogs(queryParams);
+  const { data: blogsData, isLoading, isFetching, isError, refetch } = usePublicBlogs(queryParams);
+  const {
+    data: blogCategories = [],
+    isLoading: isCategoriesLoading,
+    isFetching: isCategoriesFetching,
+    isError: isCategoriesError,
+    refetch: refetchCategories,
+  } = usePublicBlogCategories();
+  const showInitialLoading = (isLoading && !blogsData) || (isCategoriesLoading && blogCategories.length === 0);
+  const hasFetchError = isError || isCategoriesError;
 
   // ── Transform Blog[] → DisplayBlog[] ──────────────────────────
   const blogPosts: DisplayBlog[] = useMemo(() => {
@@ -444,6 +510,7 @@ export default function BlogsPage() {
         excerpt: blog.excerpt || '',
         date: formatDate(blog.createdAt),
         category: categoryName,
+        categorySlugs: blog.categories?.map(({ blogCategory }) => blogCategory.slug) ?? [],
         readTime: calculateReadTime(blog.content),
         image: resolveImageUrl(blog.coverImage, '/1tatoexample.webp'),
         author: blog.author?.name,
@@ -453,21 +520,15 @@ export default function BlogsPage() {
 
   // ── Categories dinamis dari data ──────────────────────────────
   const categories: CategoryItem[] = useMemo(() => {
-    const counts: Record<string, number> = {};
-    blogPosts.forEach((p) => {
-      counts[p.category] = (counts[p.category] ?? 0) + 1;
-    });
     return [
       { label: 'All', value: 'all', count: blogPosts.length },
-      ...Object.entries(counts)
-        .sort(([, a], [, b]) => b - a)
-        .map(([name, count]) => ({
-          label: name,
-          value: name,
-          count,
-        })),
+      ...blogCategories.map((category) => ({
+        label: category.name,
+        value: category.slug,
+        count: category.publishedBlogCount ?? 0,
+      })),
     ];
-  }, [blogPosts]);
+  }, [blogCategories, blogPosts.length]);
 
   const pageTitle = blogPageData?.title || 'OUR BLOG';
   const pageDescription =
@@ -487,15 +548,20 @@ export default function BlogsPage() {
 
   const filteredPosts = useMemo(() => {
     if (activeCategory === 'all') return blogPosts;
-    return blogPosts.filter((p) => p.category === activeCategory);
+    return blogPosts.filter((post) => post.categorySlugs.includes(activeCategory));
   }, [activeCategory, blogPosts]);
 
   return (
     <main className="min-h-screen bg-[#f4efed] overflow-x-hidden">
+      {(isFetching || isCategoriesFetching) && !showInitialLoading && (
+        <div className="fixed inset-x-0 top-0 z-[10001] h-0.5 overflow-hidden bg-[#ba8426]/15" aria-label="Refreshing articles">
+          <div className="h-full w-1/3 animate-[blogLoadingBar_1.2s_ease-in-out_infinite] bg-[#ba8426]" />
+        </div>
+      )}
       {/* ================================================================ */}
       {/* 1. HERO                                                          */}
       {/* ================================================================ */}
-      <section className="relative h-[60vh] md:h-[75vh] min-h-[500px] flex items-center justify-center bg-[#0f0b0a] overflow-hidden">
+      <section className="relative flex h-[58vh] min-h-[460px] max-h-[680px] items-center justify-center overflow-hidden bg-[#0f0b0a]">
         <div className="absolute inset-0">
           <OptimizedImage
             src={'/hero-bg.webp'}
@@ -551,6 +617,15 @@ export default function BlogsPage() {
           >
             {pageDescription}
           </motion.p>
+
+          {blogPageData?.primaryButtonText && blogPageData?.primaryButtonLink && (
+            <motion.div variants={fadeUpVariant} className="mt-8">
+              <Link href={blogPageData.primaryButtonLink} className="inline-flex items-center gap-2 rounded-full border border-[#ba8426]/40 bg-[#ba8426]/10 px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#F5EFE6] transition-colors hover:bg-[#ba8426]">
+                {blogPageData.primaryButtonText}
+                <ArrowRightIcon />
+              </Link>
+            </motion.div>
+          )}
         </motion.div>
 
         <div className="absolute bottom-0 inset-x-0 h-40 bg-gradient-to-t from-[#f4efed] to-transparent pointer-events-none" />
@@ -588,9 +663,13 @@ export default function BlogsPage() {
             </div>
           </motion.div>
 
-          {featuredPost ? (
+          {showInitialLoading ? (
+            <FeaturedPostsSkeleton />
+          ) : hasFetchError ? (
+            <BlogErrorState onRetry={() => void Promise.all([refetch(), refetchCategories()])} />
+          ) : featuredPost ? (
             /* Featured Grid: 3fr 2fr (left: main, right: 2 stacked) */
-            <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-5">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(320px,0.85fr)]">
               {/* LEFT: Primary featured (large image overlay) */}
               <Link href={`/blogs/${featuredPost.slug}`} className="group block">
                 <motion.article
@@ -598,7 +677,7 @@ export default function BlogsPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-80px' }}
                   transition={{ duration: 0.7, ease: 'easeOut' }}
-                  className="relative rounded-[20px] overflow-hidden bg-[#1a1512] min-h-[400px] hover:-translate-y-1 hover:shadow-2xl transition-all duration-300"
+                  className="relative min-h-[430px] overflow-hidden rounded-[28px] bg-[#1a1512] transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl lg:min-h-[500px]"
                 >
                   {/* Background image */}
                   <OptimizedImage
@@ -650,7 +729,7 @@ export default function BlogsPage() {
                 whileInView="visible"
                 viewport={{ once: true, margin: '-80px' }}
                 variants={staggerContainer}
-                className="flex flex-col gap-4"
+                className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-2"
               >
                 {sidePosts.map((post) => (
                   <motion.div key={post.slug} variants={cardVariant}>
@@ -676,82 +755,70 @@ export default function BlogsPage() {
       {/* ================================================================ */}
       <section className="py-10 md:py-20 bg-[#f4efed]">
         <div className="container mx-auto px-4 lg:px-12">
-          {/* Header with Filter */}
-          <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-3.5">
-              <span className="block w-8 h-px bg-[#ba8426]/60" />
-              <h2 className="text-[1.4rem] md:text-[1.8rem] font-serif font-bold text-[#1a1512]">
-                All Posts
-              </h2>
-              <span className="block w-8 h-px bg-[#ba8426]/60 hidden md:block" />
+          <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="mb-3 flex items-center gap-3">
+                <span className="block h-px w-8 bg-[#ba8426]/60" />
+                <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#ba8426]">Explore the archive</p>
+              </div>
+              <h2 className="font-serif text-[1.8rem] font-bold leading-none text-[#1a1512] md:text-[2.35rem]">More stories</h2>
             </div>
-
-            {/* Desktop filter button */}
-            <button
-              onClick={() => setFilterOpen(true)}
-              className="hidden md:inline-flex items-center gap-2 px-5 py-2.5 bg-[#ba8426] text-white rounded-full text-sm font-semibold hover:bg-[#D4AF37] transition-colors duration-200 shadow-md shadow-[#ba8426]/30"
-            >
-              <FilterIcon />
-              Filter
-            </button>
+            {!showInitialLoading && !hasFetchError && (
+              <p className="text-xs font-medium text-[#1a1512]/45">{blogPosts.length} published {blogPosts.length === 1 ? 'article' : 'articles'}</p>
+            )}
           </div>
 
-          {/* Mobile: browse tabs (pill-style) */}
-          <div className="flex md:hidden items-center gap-1 bg-[#1a1512]/5 rounded-full p-1 mb-6 overflow-x-auto">
+          {/* Category navigation */}
+          {!showInitialLoading && !hasFetchError && <nav aria-label="Filter articles by category" className="mb-8 flex items-center gap-2 overflow-x-auto border-y border-[#1a1512]/[0.07] py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {categories.map((cat) => (
               <button
                 key={cat.value}
                 onClick={() => setActiveCategory(cat.value)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
+                aria-pressed={activeCategory === cat.value}
+                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-semibold transition-all duration-200 ${
                   activeCategory === cat.value
-                    ? 'bg-[#ba8426] text-white shadow-md shadow-[#ba8426]/30'
-                    : 'text-[#1a1512]/50 hover:text-[#1a1512]'
+                    ? 'bg-[#1a1512] text-[#F5EFE6] shadow-md'
+                    : 'bg-white text-[#1a1512]/60 ring-1 ring-[#1a1512]/[0.08] hover:text-[#ba8426] hover:ring-[#ba8426]/30'
                 }`}
               >
                 {cat.label}
+                <span className={`text-[10px] ${activeCategory === cat.value ? 'text-[#ba8426]' : 'text-[#1a1512]/30'}`}>{cat.count ?? 0}</span>
               </button>
             ))}
-          </div>
+          </nav>}
 
-          {/* Grid: 3 columns. First card spans 2 cols as hero */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeCategory}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              variants={staggerContainer}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6"
-            >
-              {filteredPosts.map((post) => (
-                <motion.div key={post.slug} variants={cardVariant}>
-                  <BlogCard post={post} />
+          {showInitialLoading ? (
+            <BlogGridSkeleton />
+          ) : !hasFetchError ? (
+            <>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeCategory}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  variants={staggerContainer}
+                  className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+                >
+                  {filteredPosts.map((post) => (
+                    <motion.div key={post.slug} variants={cardVariant}>
+                      <BlogCard post={post} />
+                    </motion.div>
+                  ))}
                 </motion.div>
-              ))}
-            </motion.div>
-          </AnimatePresence>
+              </AnimatePresence>
 
-          {filteredPosts.length === 0 && (
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-center text-sm font-sans text-[#1a1512]/40 py-20 font-serif italic"
-            >
-              No articles found in this category.
-            </motion.p>
-          )}
+              {filteredPosts.length === 0 && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-[24px] border border-dashed border-[#ba8426]/25 bg-white/50 px-6 py-16 text-center">
+                  <p className="font-serif text-lg italic text-[#1a1512]/50">
+                    No articles found in this category.
+                  </p>
+                </motion.div>
+              )}
+            </>
+          ) : null}
         </div>
       </section>
-
-      {/* Filter Popup (Mobile) */}
-      <FilterPopup
-        isOpen={filterOpen}
-        onClose={() => setFilterOpen(false)}
-        activeCategory={activeCategory}
-        onSelectCategory={setActiveCategory}
-        categories={categories}
-        totalPosts={blogPosts.length}
-      />
 
       {/* ================================================================ */}
       {/* 4. NEWSLETTER CTA                                                  */}
@@ -833,6 +900,10 @@ export default function BlogsPage() {
         @keyframes popupSlideIn {
           from { opacity: 0; transform: translateY(12px) scale(0.98); }
           to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes blogLoadingBar {
+          0% { transform: translateX(-120%); }
+          100% { transform: translateX(420%); }
         }
       `}</style>
     </main>

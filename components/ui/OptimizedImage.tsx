@@ -106,6 +106,7 @@ export default function OptimizedImage({
   const [imgError, setImgError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
+  const previousResolvedSrcRef = useRef<string | null>(null);
 
   // ── Auto-resolve URL ──────────────────────────────────────────
   // resolveImageUrl akan:
@@ -152,10 +153,20 @@ export default function OptimizedImage({
   // isLoaded harus di-reset agar skeleton loader muncul kembali
   // dan opacity transition berjalan dari 0 → 1 untuk image baru.
   useEffect(() => {
-    setIsLoaded(false);
-  }, [finalSrc]);
+    if (previousResolvedSrcRef.current === null) {
+      previousResolvedSrcRef.current = resolvedSrc;
+      return;
+    }
+
+    if (previousResolvedSrcRef.current !== resolvedSrc) {
+      previousResolvedSrcRef.current = resolvedSrc;
+      setImgError(false);
+      setIsLoaded(false);
+    }
+  }, [resolvedSrc]);
 
   const handleError = useCallback(() => {
+    setIsLoaded(false);
     setImgError(true);
     onError?.();
   }, [onError]);
@@ -165,12 +176,12 @@ export default function OptimizedImage({
     onLoad?.();
   });
 
-  useEffect(() => {
-    if (imgRef.current?.complete) {
+  const handleImageRef = useCallback((node: HTMLImageElement | null) => {
+    imgRef.current = node;
+    if (node?.complete && node.naturalWidth > 0) {
       handleLoad();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finalSrc]);
+  }, [finalSrc, handleLoad]);
 
   // ── Deteksi apakah className mengandung absolute positioning ──
   // Jika iya, positioning harus diterapkan ke wrapper <div>,
@@ -244,7 +255,7 @@ export default function OptimizedImage({
           {skeletonLoader}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            ref={imgRef}
+            ref={handleImageRef}
             key={imgKey}
             src={dynamicImage.src}
             srcSet={dynamicImage.srcSet}
@@ -273,7 +284,7 @@ export default function OptimizedImage({
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            ref={imgRef}
+            ref={handleImageRef}
             key={imgKey}
             src={dynamicImage.src}
             srcSet={dynamicImage.srcSet}
@@ -302,7 +313,7 @@ export default function OptimizedImage({
         {skeletonLoader}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          ref={imgRef}
+          ref={handleImageRef}
           key={imgKey}
           src={dynamicImage.src}
           srcSet={dynamicImage.srcSet}

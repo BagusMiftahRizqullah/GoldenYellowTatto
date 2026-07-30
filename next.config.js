@@ -78,7 +78,6 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/home', destination: '/', permanent: true },
-      { source: '/tattoo-bali', destination: '/', permanent: true },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'www.goldenyellowtattoo.com' }],
