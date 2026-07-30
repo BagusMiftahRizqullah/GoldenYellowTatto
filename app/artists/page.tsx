@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { motion } from "framer-motion";
 import { usePublicArtists, usePublicPortfolios } from "@/hooks/usePublicQueries";
 import { resolveImageUrl } from "@/lib/media-utils";
@@ -84,6 +85,7 @@ function HeroSection({ data }: { data: ArtistsPageData }) {
           fill
           className="object-cover scale-110 blur-[2px]"
           priority
+          sizes="100vw"
         />
       </div>
 
@@ -323,10 +325,13 @@ function ArtistsGridSection({ data }: { data: ArtistsPageData }) {
                 {/* Portrait */}
                 <div className="relative flex-shrink-0 w-20 h-24 sm:w-32 sm:h-40 md:w-36 md:h-44 lg:w-40 lg:h-48 overflow-hidden rounded-sm">
                   {artist.photo ? (
-                    <Image
+                    <OptimizedImage
                       src={resolveImageUrl(artist.photo)}
                       alt={artist.name}
                       fill
+                      sizes="(max-width: 640px) 80px, (max-width: 768px) 128px, 160px"
+                      responsiveWidths={[160, 240, 320, 480]}
+                      quality={74}
                       className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                   ) : (
@@ -480,10 +485,13 @@ function GallerySection({ artistNames }: { artistNames: string[] }) {
                   onClick={() => setSelectedIndex(selectedIndex === i ? null : i)}
                   className="group relative aspect-square overflow-hidden rounded-sm cursor-pointer border border-[#1a1512]/20 hover:border-[#ba8426]/30 transition-all duration-300"
                 >
-                  <Image
+                  <OptimizedImage
                     src={resolveImageUrl(item.imageUrl)}
                     alt={item.title}
                     fill
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    responsiveWidths={[240, 360, 480, 640]}
+                    quality={72}
                     className="object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   {/* Overlay */}

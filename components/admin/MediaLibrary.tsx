@@ -408,8 +408,11 @@ export default function MediaLibrary({
                     <img
                       src={item.url}
                       alt={item.objectName}
+                      width={320}
+                      height={320}
                       className="w-full h-full object-cover"
                       loading="lazy"
+                      decoding="async"
                     />
 
                     {/* Overlay Hover */}

@@ -10,12 +10,15 @@ function convertContentImageUrls(html: string): string {
   if (!html) return html;
   return html.replace(
     /<img[^>]+src="([^"]*)"([^>]*)>/g,
-    (match, src, rest) => {
+    (_match, src, rest) => {
       const proxyUrl = toPublicProxyUrl(src);
-      if (proxyUrl) {
-        return `<img src="${proxyUrl}"${rest}>`;
-      }
-      return match;
+      const optimizedSrc = proxyUrl
+        ? `${proxyUrl}?w=1200&f=webp&q=78`
+        : src;
+      const cleanRest = rest.replace(/\s*\/\s*$/, "");
+      const hasLoading = /\sloading=/.test(cleanRest);
+      const hasDecoding = /\sdecoding=/.test(cleanRest);
+      return `<img src="${optimizedSrc}"${cleanRest}${hasLoading ? "" : ' loading="lazy"'}${hasDecoding ? "" : ' decoding="async"'}>`;
     }
   );
 }

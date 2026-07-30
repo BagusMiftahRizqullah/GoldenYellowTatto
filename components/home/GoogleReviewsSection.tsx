@@ -125,7 +125,12 @@ export default function GoogleReviewsSection() {
                   <img
                     src={review.avatar}
                     alt={review.name}
+                    width={32}
+                    height={32}
                     className="w-8 h-8 rounded-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
                   />
                 ) : (
                   <div className="w-8 h-8 rounded-full bg-[#ba8426]/20 flex items-center justify-center text-[#ba8426] text-xs font-bold">

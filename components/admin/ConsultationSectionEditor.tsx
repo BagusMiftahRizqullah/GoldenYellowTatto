@@ -247,7 +247,11 @@ export default function ConsultationSectionEditor() {
               <img
                 src={bgPreviewUrl}
                 alt="Preview background"
+                width={800}
+                height={128}
                 className="w-full h-32 object-cover"
+                loading="lazy"
+                decoding="async"
               />
               <button
                 onClick={handleRemoveBgImage}
@@ -285,7 +289,11 @@ export default function ConsultationSectionEditor() {
             <img
               src={bgPreviewUrl}
               alt=""
+              width={800}
+              height={320}
               className="absolute inset-0 w-full h-full object-cover opacity-30"
+              loading="lazy"
+              decoding="async"
             />
           )}
           <p className="relative text-[8px] font-bold uppercase tracking-[0.15em] text-white/50 mb-2">Preview</p>

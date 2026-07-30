@@ -409,7 +409,11 @@ export default function BookingsPage() {
                   <img
                     src={toProxyUrl(selectedBooking.referenceImage) || selectedBooking.referenceImage}
                     alt="Reference"
+                    width={640}
+                    height={384}
                     className="w-full max-h-48 object-cover rounded border border-[#C4BCB3]/30 cursor-pointer"
+                    loading="lazy"
+                    decoding="async"
                     onClick={() => window.open(toProxyUrl(selectedBooking.referenceImage) || selectedBooking.referenceImage!, "_blank")}
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = "none";
@@ -425,7 +429,11 @@ export default function BookingsPage() {
                   <img
                     src={toProxyUrl(selectedBooking.dpProofUrl) || selectedBooking.dpProofUrl}
                     alt="DP Proof"
+                    width={640}
+                    height={384}
                     className="w-full max-h-48 object-cover rounded border border-[#C4BCB3]/30 cursor-pointer"
+                    loading="lazy"
+                    decoding="async"
                     onClick={() => window.open(toProxyUrl(selectedBooking.dpProofUrl) || selectedBooking.dpProofUrl!, "_blank")}
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = "none";

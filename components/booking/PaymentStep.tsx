@@ -167,7 +167,10 @@ export default function PaymentStep({
               <img
                 src={preview}
                 alt="Transfer Proof"
+                width={800}
+                height={600}
                 className="max-h-36 sm:max-h-44 md:max-h-52 lg:max-h-64 mx-auto object-contain rounded w-full"
+                decoding="async"
               />
               <p className="text-[10px] sm:text-xs md:text-sm text-[#A89F91] font-sans">
                 Klik untuk mengganti gambar

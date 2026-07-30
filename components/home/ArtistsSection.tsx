@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
 import { useUIStore } from '@/stores/uiStore';
 import SocialMediaModal from '@/components/ui/SocialMediaModal';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 
 interface Artist {
   name: string;
@@ -91,9 +92,13 @@ export default function ArtistsSection() {
                 )}
 
                 {/* Actual Image */}
-                <img
+                <OptimizedImage
                   src={artist.photo}
                   alt={artist.name}
+                  fill
+                  sizes="(max-width: 768px) 50vw, 25vw"
+                  responsiveWidths={[240, 360, 480, 640]}
+                  quality={74}
                   className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
                     imageLoaded[i] ? 'opacity-100' : 'opacity-0'
                   } ${
@@ -106,7 +111,6 @@ export default function ArtistsSection() {
                   onLoad={() =>
                     setImageLoaded((prev) => ({ ...prev, [i]: true }))
                   }
-                  loading="lazy"
                 />
 
                 {/* Hover Overlay */}

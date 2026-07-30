@@ -221,6 +221,7 @@ function HeroSection({ data }: { data: AboutPageData }) {
           fill
           className="object-cover scale-110 blur-[2px]"
           priority
+          sizes="100vw"
         />
       </div>
 
@@ -369,7 +370,7 @@ function FrameImageSection({ frameImageUrl }: { frameImageUrl: string }) {
                 alt="Golden Yellow Tattoo Studio — Where Art Comes to Life"
                 fill
                 className="object-cover object-center"
-                priority
+                sizes="(max-width: 1024px) 100vw, 896px"
               />
               <div className="absolute inset-0 shadow-[inset_0_0_40px_rgba(0,0,0,0.15)] pointer-events-none" />
             </div>

@@ -107,6 +107,9 @@ export default function Navbar() {
               alt="Golden Yellow Tattoo"
               width={72}
               height={72}
+              sizes="72px"
+              responsiveWidths={[72, 144]}
+              quality={80}
               className="object-contain"
               priority
             />

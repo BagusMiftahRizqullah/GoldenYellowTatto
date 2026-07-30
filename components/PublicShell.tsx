@@ -2,11 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import Navbar from "@/components/Navbar";
-import Image from "next/image";
 import React from "react";
 import { resolveImageUrl } from "@/lib/media-utils";
 import SocialMediaModal from "@/components/ui/SocialMediaModal";
 import { useSettings } from "@/hooks/usePublicQueries";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 
 export default function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -44,13 +44,15 @@ export default function PublicShell({ children }: { children: React.ReactNode })
           <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8 mb-16">
             {/* Logo Col */}
             <div className="md:col-span-4 flex flex-col items-start">
-              <Image
+              <OptimizedImage
                 src={footerLogo}
                 alt="Golden Yellow Tattoo"
                 width={72}
                 height={72}
+                sizes="72px"
+                responsiveWidths={[72, 144]}
+                quality={80}
                 className="mb-4 object-contain"
-                unoptimized
               />
               {footerAddress && (
                 <p className="text-[11px] font-sans text-white/70 leading-relaxed max-w-xs mb-2">

@@ -318,7 +318,11 @@ export default function BlogFormPage() {
               <img
                 src={form.coverImage}
                 alt="Cover Preview"
+                width={320}
+                height={160}
                 className="h-40 object-cover border border-[#C4BCB3]/20 rounded-lg"
+                loading="lazy"
+                decoding="async"
               />
               <button
                 type="button"
