@@ -44,16 +44,6 @@ const defaults = {
   primaryButtonLink: '/portfolio',
 };
 
-/** Fisher-Yates shuffle — mengacak urutan array (immutable) */
-function shuffleArray<T>(arr: T[]): T[] {
-  const shuffled = [...arr];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
-}
-
 /** Image item — komponen kecil untuk rendering satu card portfolio */
 function PortfolioImageCard({
   item,
@@ -75,9 +65,6 @@ function PortfolioImageCard({
     ? 'aspect-[3/4]'
     : 'aspect-[2/7]';
 
-  // 4 gambar pertama di-desktop & 6 gambar pertama di-mobile pakai priority (above the fold)
-  const isPriority = isDesktop ? idx < 4 : idx < 6;
-
   const handleClick = () => {
     if (!isDefault && onSelect) {
       onSelect(item.id);
@@ -96,10 +83,11 @@ function PortfolioImageCard({
         src={imageSrc}
         alt={item.title || 'Portfolio'}
         fill
-        sizes={isDesktop ? '20vw' : '16.6vw'}
+        sizes={isDesktop ? '(min-width: 1280px) 220px, 20vw' : '15vw'}
+        responsiveWidths={isDesktop ? [240, 360, 480, 640] : [96, 128, 160, 240, 320]}
+        quality={70}
         className="object-cover transition-transform duration-700 md:group-hover:scale-110 active:scale-[0.97]"
         placeholderColor="#f4efed"
-        priority={isPriority}
       />
 
       {/* Hover Overlay */}
@@ -121,7 +109,13 @@ function PortfolioImageCard({
   );
 }
 
-export default function PortfolioSection() {
+export default function PortfolioSection({
+  initialItems = [],
+  initialCategories = [],
+}: {
+  initialItems?: PortfolioItem[];
+  initialCategories?: { id: string; name: string }[];
+}) {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [triggerFetch, setTriggerFetch] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -138,27 +132,25 @@ export default function PortfolioSection() {
     }
   };
 
-  // Ambil data portfolio dari API — hanya setelah scroll/filter
+  // Data awal sudah ikut dalam HTML dari server. API hanya dipakai saat filter/interaksi.
   const { data: portfolioRes } = usePublicPortfolios(
     {
-      limit: 50,
+      limit: 12,
       ...(selectedCategory !== 'All' ? { categoryId: selectedCategory } : {}),
     },
     { enabled: triggerFetch },
   );
-  const rawItems = portfolioRes?.portfolios ?? defaultItems;
-
-  // Acak urutan portfolio hanya saat kategori "All" — default items tidak diacak
-  const portfolioItems = useMemo(() => {
-    if (selectedCategory === 'All' && rawItems.length > 0 && !isDefaultItem(rawItems[0])) {
-      return shuffleArray(rawItems);
-    }
-    return rawItems;
-  }, [rawItems, selectedCategory]);
+  const portfolioItems = useMemo(
+    () => portfolioRes?.portfolios ?? (initialItems.length > 0 ? initialItems : defaultItems),
+    [portfolioRes, initialItems],
+  );
 
   // Ambil kategori portfolio dari API — selalu tampil agar filter button terlihat
-  const { data: portfolioCategories } = usePublicPortfolioCategories();
-  const categories: { id: string; name: string }[] = portfolioCategories ?? [];
+  const { data: portfolioCategories } = usePublicPortfolioCategories({
+    enabled: initialCategories.length === 0,
+  });
+  const categories: { id: string; name: string }[] =
+    portfolioCategories ?? initialCategories;
 
   // Kategori 1 baris + MORE dropdown
   const MAX_VISIBLE = 4; // termasuk ALL

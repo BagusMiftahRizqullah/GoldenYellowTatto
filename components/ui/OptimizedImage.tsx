@@ -127,12 +127,16 @@ export default function OptimizedImage({
     }
 
     const maxWidth = Math.max(width ?? 800, 400) * 2;
+    const requestedWidths = responsiveWidths?.filter(
+      (candidate) => candidate > 0 && candidate <= 1920,
+    );
+    const widthCandidates = requestedWidths?.length
+      ? requestedWidths
+      : [320, 480, 640, 800, 1200, 1600]
+          .filter((candidate) => candidate <= maxWidth)
+          .concat(Math.min(maxWidth, 1920));
     const widths = Array.from(
-      new Set(
-        (responsiveWidths ?? [320, 480, 640, 800, 1200, 1600])
-          .filter((candidate) => candidate > 0 && candidate <= maxWidth)
-          .concat(Math.min(maxWidth, 1920)),
-      ),
+      new Set(widthCandidates),
     ).sort((a, b) => a - b);
 
     return {

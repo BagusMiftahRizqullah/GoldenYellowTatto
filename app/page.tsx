@@ -8,8 +8,66 @@ import AboutUsSection from "@/components/home/AboutUsSection";
 import FAQSection from "@/components/home/FAQSection";
 import CTABanner from "@/components/home/CTABanner";
 import FadeInSection from "@/components/ui/FadeInSection";
+import { unstable_cache } from "next/cache";
+import { prisma } from "@/lib/prisma";
+import type { PortfolioItem } from "@/lib/api-client";
 
-export default function Home() {
+export const revalidate = 60;
+
+const getLandingPortfolio = unstable_cache(
+  async (): Promise<{
+    items: PortfolioItem[];
+    categories: { id: string; name: string }[];
+  }> => {
+    const [items, categories] = await Promise.all([
+      prisma.portfolioItem.findMany({
+        select: {
+          id: true,
+          title: true,
+          imageUrl: true,
+          category: true,
+          categoryId: true,
+          createdAt: true,
+          updatedAt: true,
+          portfolioCategory: {
+            select: { id: true, name: true, slug: true },
+          },
+        },
+        orderBy: { updatedAt: "desc" },
+        take: 12,
+      }),
+      prisma.portfolioCategory.findMany({
+        select: { id: true, name: true },
+        orderBy: { name: "asc" },
+      }),
+    ]);
+
+    return {
+      items: items.map((item) => ({
+        ...item,
+        published: true,
+        createdAt: item.createdAt.toISOString(),
+        updatedAt: item.updatedAt.toISOString(),
+      })),
+      categories,
+    };
+  },
+  ["landing-portfolio-v1"],
+  { revalidate: 60 },
+);
+
+export default async function Home() {
+  let landingPortfolio: Awaited<ReturnType<typeof getLandingPortfolio>> = {
+    items: [],
+    categories: [],
+  };
+
+  try {
+    landingPortfolio = await getLandingPortfolio();
+  } catch (error) {
+    console.error("Failed to prepare landing portfolio:", error);
+  }
+
   return (
     <div className="flex flex-col w-full bg-[#f4efed] text-[#1a1512]">
       {/* 1. Hero */}
@@ -36,7 +94,10 @@ export default function Home() {
 
       {/* 5. OUR WORK — Portfolio */}
       <FadeInSection delay={0.1} yOffset={50}>
-        <PortfolioSection />
+        <PortfolioSection
+          initialItems={landingPortfolio.items}
+          initialCategories={landingPortfolio.categories}
+        />
       </FadeInSection>
 
       {/* 6. Consultation Banner */}

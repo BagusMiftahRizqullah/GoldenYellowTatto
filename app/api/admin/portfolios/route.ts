@@ -39,12 +39,19 @@ export async function GET(req: NextRequest) {
       prisma.portfolioItem.count({ where }),
     ]);
 
-    return NextResponse.json({
-      portfolios,
-      total,
-      page,
-      totalPages: Math.ceil(total / limit),
-    });
+    return NextResponse.json(
+      {
+        portfolios,
+        total,
+        page,
+        totalPages: Math.ceil(total / limit),
+      },
+      {
+        headers: {
+          "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
+        },
+      },
+    );
   } catch (error) {
     console.error("Get portfolios error:", error);
     return NextResponse.json({ error: "Gagal mengambil data portofolio" }, { status: 500 });
