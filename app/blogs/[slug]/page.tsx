@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Calendar, User, Tag } from "lucide-react";
 import { resolveImageUrl } from "@/lib/media-utils";
+import { LoadingPage } from "@/components/Loading";
 
 export default function BlogDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -13,22 +14,7 @@ export default function BlogDetailPage() {
 
   // ── Loading ─────────────────────────────────────────
   if (isLoading) {
-    return (
-      <main className="min-h-screen bg-[#f4efed] pt-24 pb-16">
-        <div className="max-w-3xl mx-auto px-4">
-          <div className="animate-pulse space-y-6">
-            <div className="h-10 bg-gray-200 dark:bg-[#2a2522] rounded w-3/4" />
-            <div className="h-6 bg-gray-200 dark:bg-[#2a2522] rounded w-1/3" />
-            <div className="aspect-video bg-gray-200 dark:bg-[#2a2522] rounded-xl" />
-            <div className="space-y-3">
-              <div className="h-4 bg-gray-200 dark:bg-[#2a2522] rounded" />
-              <div className="h-4 bg-gray-200 dark:bg-[#2a2522] rounded w-5/6" />
-              <div className="h-4 bg-gray-200 dark:bg-[#2a2522] rounded w-4/6" />
-            </div>
-          </div>
-        </div>
-      </main>
-    );
+    return <LoadingPage />;
   }
 
   // ── Error / Not Found ───────────────────────────────

@@ -1,8 +1,3 @@
-"use client";
+import { LoadingPage } from "@/components/Loading";
 
-import React from "react";
-import { ContactPageSkeleton } from "@/components/ui/SectionSkeleton";
-
-export default function ContactLoading() {
-  return <ContactPageSkeleton />;
-}
+export default LoadingPage;

@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import OptimizedImage from '@/components/ui/OptimizedImage';
 import { usePublicLandingPageSection, useGoogleReviews } from '@/hooks/usePublicQueries';
+import { LoadingInline } from '@/components/Loading';
 
 interface AboutData {
   title: string;
@@ -106,7 +107,7 @@ export default function AboutUsSection() {
   }, [hasAnimated, displayRating]);
 
   if (isLoading) {
-    return null;
+    return <section className="bg-[#f4efed] py-20"><LoadingInline /></section>;
   }
 
   return (

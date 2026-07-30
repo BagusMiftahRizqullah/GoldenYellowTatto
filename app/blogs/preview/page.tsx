@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { resolveImageUrl } from "@/lib/media-utils";
+import { LoadingPage } from "@/components/Loading";
 
 // ============================================================
 // Komponen Pembantu (sama persis dengan blog detail page)
@@ -69,11 +70,7 @@ export default function BlogPreviewPage() {
   // Loading State
   // ==========================================
   if (loading) {
-    return (
-      <main className="min-h-screen bg-white flex items-center justify-center">
-        <div className="w-6 h-6 border-2 border-[#C4BCB3] border-t-[#D4AF37] rounded-full animate-spin" />
-      </main>
-    );
+    return <LoadingPage />;
   }
 
   // ==========================================

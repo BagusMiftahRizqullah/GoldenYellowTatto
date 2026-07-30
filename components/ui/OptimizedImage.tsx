@@ -202,9 +202,11 @@ export default function OptimizedImage({
     ...(extraImgStyle || {}),
   };
 
-  // ── Skeleton loader — dipakai di semua mode render ──────────
+  // ── Themed image spinner — dipakai di semua mode render ─────
   const skeletonLoader = !isLoaded && (
-    <div className="absolute inset-0 animate-pulse bg-[#d5cfc9]" />
+    <div className="absolute inset-0 flex items-center justify-center bg-[#d5cfc9]">
+      <div className="h-6 w-6 animate-spin rounded-full border-2 border-transparent border-r-[#ba8426]/30 border-t-[#ba8426]" role="status" aria-label="Loading image" />
+    </div>
   );
 
   // ── Style image untuk mode absolute (posisi diterapkan ke wrapper) ──

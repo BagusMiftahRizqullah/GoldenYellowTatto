@@ -1,8 +1,3 @@
-"use client";
+import { LoadingPage } from "@/components/Loading";
 
-import React from "react";
-import { StudioPageSkeleton } from "@/components/ui/SectionSkeleton";
-
-export default function StudioLoading() {
-  return <StudioPageSkeleton />;
-}
+export default LoadingPage;

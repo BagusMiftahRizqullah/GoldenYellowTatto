@@ -5,6 +5,7 @@ import { DayPicker } from "react-day-picker";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
 import { useCalendarSlots, usePublicBookingSettings } from "@/hooks/usePublicQueries";
+import { LoadingInline } from "@/components/Loading";
 import "react-day-picker/dist/style.css";
 
 interface SlotInfo {
@@ -114,14 +115,7 @@ export default function CalendarStep({
           )}
 
           {loadingSlots && (
-            <div className="space-y-2">
-              {[0, 1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="w-full border border-[#ba8426]/10 p-3 animate-pulse bg-[#ba8426]/5 h-12"
-                />
-              ))}
-            </div>
+            <LoadingInline />
           )}
 
           {slotError && (

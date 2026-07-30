@@ -5,6 +5,7 @@ import { usePublicLandingPageSection } from '@/hooks/usePublicQueries';
 import { useUIStore } from '@/stores/uiStore';
 import SocialMediaModal from '@/components/ui/SocialMediaModal';
 import OptimizedImage from '@/components/ui/OptimizedImage';
+import { LoadingInline } from '@/components/Loading';
 
 interface Artist {
   name: string;
@@ -86,9 +87,9 @@ export default function ArtistsSection() {
             >
               {/* Photo Container */}
               <div className="relative aspect-[3/4] bg-[#1A1A1A] overflow-hidden mb-4">
-                {/* Skeleton loader */}
+                {/* Image loader */}
                 {!imageLoaded[i] && (
-                  <div className="absolute inset-0 bg-[#1A1A1A] animate-pulse" />
+                  <div className="absolute inset-0 flex items-center justify-center bg-[#1A1A1A]"><LoadingInline /></div>
                 )}
 
                 {/* Actual Image */}

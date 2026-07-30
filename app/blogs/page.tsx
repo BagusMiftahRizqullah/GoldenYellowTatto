@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { usePublicLandingPageSection, usePublicBlogs } from '@/hooks/usePublicQueries';
 import type { Blog } from '@/lib/api-client';
 import { resolveImageUrl } from '@/lib/media-utils';
+import { LoadingPage } from '@/components/Loading';
 
 // ────────────────────────────────────────────────────────────────
 // Types
@@ -492,14 +493,7 @@ export default function BlogsPage() {
 
   // ── Loading state ─────────────────────────────────────────────
   if (isLoading) {
-    return (
-      <main className="min-h-screen bg-[#f4efed] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-10 h-10 border-2 border-[#ba8426]/30 border-t-[#ba8426] rounded-full animate-spin" />
-          <p className="text-sm font-sans text-[#1a1512]/40">Loading articles...</p>
-        </div>
-      </main>
-    );
+    return <LoadingPage />;
   }
 
   return (

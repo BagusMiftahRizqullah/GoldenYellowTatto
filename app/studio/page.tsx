@@ -5,6 +5,7 @@ import OptimizedImage from '@/components/ui/OptimizedImage';
 import { motion } from 'framer-motion';
 import { usePublicLandingPageSection, usePublicStudioPhotos } from '@/hooks/usePublicQueries';
 import { useUIStore } from '@/stores/uiStore';
+import { LoadingPage } from '@/components/Loading';
 
 // ────────────────────────────────────────────────────────────────
 // Types
@@ -347,14 +348,7 @@ export default function StudioPage() {
 
   // Tampilkan skeleton saat loading
   if (isLoading) {
-    return (
-      <main className="min-h-screen bg-[#f4efed] flex items-center justify-center">
-        <div className="text-center space-y-6">
-          <div className="w-16 h-16 border-4 border-[#ba8426]/30 border-t-[#ba8426] rounded-full animate-spin mx-auto" />
-          <p className="text-[#4a3b2f] font-serif text-lg animate-pulse">Loading studio...</p>
-        </div>
-      </main>
-    );
+    return <LoadingPage />;
   }
 
   // Tampilkan pesan error atau fallback jika data gagal dimuat

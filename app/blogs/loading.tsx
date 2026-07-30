@@ -1,8 +1,3 @@
-"use client";
+import { LoadingPage } from "@/components/Loading";
 
-import React from "react";
-import { BlogsPageSkeleton } from "@/components/ui/SectionSkeleton";
-
-export default function BlogsLoading() {
-  return <BlogsPageSkeleton />;
-}
+export default LoadingPage;

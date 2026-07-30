@@ -9,6 +9,7 @@ import { resolveImageUrl } from "@/lib/media-utils";
 import type { Artist as ApiArtist } from "@/lib/api-client";
 import { useUIStore } from "@/stores/uiStore";
 import SocialMediaModal from "@/components/ui/SocialMediaModal";
+import { LoadingPage } from "@/components/Loading";
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 interface Artist {
@@ -648,7 +649,7 @@ export default function ArtistsPage() {
   // Loading state didelegasikan ke loading.tsx
   // Jika data belum tersedia, return null untuk memicu loading.tsx
   if (!apiArtists) {
-    return null;
+    return <LoadingPage />;
   }
 
   return (

@@ -12,6 +12,7 @@ import {
   Heart,
 } from "lucide-react";
 import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
+import { LoadingInline } from "@/components/Loading";
 
 // Mapping name ikon ke komponen Lucide
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -67,22 +68,10 @@ export default function StatsBanner() {
       ? ((fetchedData as Record<string, unknown>).items as FeatureItem[])
       : defaults;
 
-  // Skeleton loading
   if (isLoading && !fetchedData) {
     return (
       <section className="py-16 bg-[#f4efed] border-y border-black/5">
-        <div className="container mx-auto px-4 lg:px-8 animate-pulse">
-          <div className="h-7 w-64 bg-[#d5cfc9] rounded mx-auto mb-12" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-6">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="flex flex-col items-center">
-                <div className="w-[42px] h-[42px] bg-[#d5cfc9] rounded-full mb-5" />
-                <div className="h-4 w-24 bg-[#d5cfc9] rounded mb-4" />
-                <div className="h-3 w-36 bg-[#d5cfc9] rounded" />
-              </div>
-            ))}
-          </div>
-        </div>
+        <LoadingInline />
       </section>
     );
   }

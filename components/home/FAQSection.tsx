@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
 import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
+import { LoadingInline } from "@/components/Loading";
 
 interface FAQItem {
   question: string;
@@ -110,9 +110,7 @@ export default function FAQSection() {
 
           {/* FAQ List */}
           {isLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 size={24} className="animate-spin text-[#ba8426]" />
-            </div>
+            <div className="py-8"><LoadingInline /></div>
           ) : (
             <div className="flex flex-col">
               {faqs.map((faq: FAQItem, index: number) => (

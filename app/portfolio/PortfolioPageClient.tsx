@@ -8,6 +8,7 @@ import OptimizedImage from "@/components/ui/OptimizedImage";
 import { getBaseUrl } from "@/lib/getBaseUrl";
 import { useUIStore } from "@/stores/uiStore";
 import SocialMediaModal from "@/components/ui/SocialMediaModal";
+import Loading from "@/components/Loading";
 
 // ─── Types ────────────────────────────────────────────
 export interface PortfolioCategory {
@@ -348,19 +349,6 @@ function Pagination({
   );
 }
 
-// ─── Skeleton Card ────────────────────────────────────
-function PortfolioCardSkeleton() {
-  return (
-    <div className="overflow-hidden rounded-xl bg-white shadow-sm">
-      <div className="aspect-[4/3] animate-pulse bg-[#d5cfc9]" />
-      <div className="p-4">
-        <div className="mb-2 h-4 w-3/4 animate-pulse rounded bg-[#d5cfc9]" />
-        <div className="h-3 w-1/2 animate-pulse rounded bg-[#d5cfc9]" />
-      </div>
-    </div>
-  );
-}
-
 // ─── Portfolio Card ───────────────────────────────────
 function PortfolioCard({
   item,
@@ -638,11 +626,7 @@ export default function PortfolioPageClient({
 
         {/* Loading state */}
         {isLoading && (
-          <div className="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-3">
-            {Array.from({ length: ITEMS_PER_PAGE }).map((_, i) => (
-              <PortfolioCardSkeleton key={i} />
-            ))}
-          </div>
+          <Loading message="Loading portfolio" />
         )}
 
         {/* Error state */}

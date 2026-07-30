@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { useUIStore } from "@/stores/uiStore";
 import SocialMediaModal from "@/components/ui/SocialMediaModal";
+import { LoadingPage } from "@/components/Loading";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -730,14 +731,7 @@ export default function AboutPage() {
   }, []);
 
   if (loading) {
-    return (
-      <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-8 h-8 border-2 border-[#ba8426] border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-[#1a1512]/50 font-sans">Loading...</p>
-        </div>
-      </main>
-    );
+    return <LoadingPage />;
   }
 
   return (
