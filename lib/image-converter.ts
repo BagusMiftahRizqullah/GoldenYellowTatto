@@ -1,7 +1,7 @@
 import sharp from "sharp";
 
 /**
- * Format gambar yang perlu dikonversi ke WebP.
+ * Format image yang perlu dikonversi ke WebP.
  * SVG dan GIF tidak dikonversi karena SVG adalah vector (bukan raster)
  * dan GIF memiliki animasi yang tidak didukung WebP statis.
  */
@@ -26,7 +26,7 @@ export interface ConvertedImage {
 }
 
 /**
- * Konversi buffer gambar ke WebP dengan kompresi adaptif.
+ * Konversi buffer image ke WebP dengan kompresi adaptif.
  * 
  * Algoritma:
  * 1. Konversi ke WebP dengan quality 80
@@ -34,7 +34,7 @@ export interface ConvertedImage {
  * 3. Jika masih > 2MB di quality 10, perkecil dimensi maksimal ke 2048px
  * 4. Jika masih > 2MB, lanjutkan perkecil dimensi (2048 → 1600 → 1200 → 800)
  * 
- * Untuk format non-gambar (video) atau format yang tidak perlu dikonversi
+ * Untuk format non-image (video) atau format yang tidak perlu dikonversi
  * (SVG, GIF, WebP existing), return buffer asli tanpa perubahan.
  *
  * @param buffer - Buffer file hasil upload
@@ -47,14 +47,14 @@ export async function convertToWebP(
 ): Promise<ConvertedImage> {
   // Hanya konversi JPEG & PNG
   if (!CONVERTIBLE_TYPES.has(contentType)) {
-    console.log(`[image-converter] Skip konversi: ${contentType} (tidak perlu)`);
+    console.log(`[image-converter] Skipping conversion: ${contentType} (not needed)`);
     return { buffer, contentType };
   }
 
-  // Cek apakah ini SVG dengan mendeteksi konten (kadang MIME type salah)
+  // Cek apakah ini SVG dengan mendeteksi content (kadang MIME type salah)
   const header = buffer.slice(0, 100).toString().toLowerCase();
   if (header.includes("<svg") || header.includes("<?xml")) {
-    console.log(`[image-converter] Terdeteksi SVG, skip konversi`);
+    console.log(`[image-converter] SVG detected; skipping conversion`);
     return { buffer, contentType: "image/svg+xml" };
   }
 
@@ -81,7 +81,7 @@ export async function convertToWebP(
       }
 
       console.log(
-        `[image-converter] WebP q${quality}: ${(webpBuffer.length / 1024).toFixed(1)}KB, masih > 2MB, coba q${quality - 10}...`
+        `[image-converter] WebP q${quality}: ${(webpBuffer.length / 1024).toFixed(1)}KB, still > 2 MB; trying q${quality - 10}...`
       );
     }
 
@@ -110,7 +110,7 @@ export async function convertToWebP(
           result = await sharp(buffer).webp({ quality: MIN_QUALITY }).toBuffer();
           usedQuality = MIN_QUALITY;
           console.log(
-            `[image-converter] Dimensi asli (${originalWidth}x${originalHeight}) sudah <= ${maxDim}px, gunakan q${MIN_QUALITY}`
+            `[image-converter] Original dimensions (${originalWidth}x${originalHeight}) are already <= ${maxDim}px; using q${MIN_QUALITY}`
           );
           break;
         }
@@ -135,7 +135,7 @@ export async function convertToWebP(
     // ─── Fallback: jika semua gagal, gunakan hasil resize terkecil ───
     if (!result) {
       console.log(
-        `[image-converter] ⚠️ Semua upaya kompresi gagal, gunakan resize 800px @ q10 sebagai fallback`
+        `[image-converter] ⚠️ All compression attempts failed; using an 800 px resize at q10 as fallback`
       );
       const imageForResize = sharp(buffer);
       const meta = await imageForResize.metadata();
@@ -158,8 +158,8 @@ export async function convertToWebP(
 
     console.log(
       `[image-converter] ✅ Kompresi selesai: ${contentType} → image/webp | ` +
-      `Ukuran: ${(originalSize / 1024).toFixed(1)}KB → ${(convertedSize / 1024).toFixed(1)}KB ` +
-      `(${((1 - convertedSize / originalSize) * 100).toFixed(0)}% lebih kecil) | ` +
+      `Size: ${(originalSize / 1024).toFixed(1)}KB → ${(convertedSize / 1024).toFixed(1)}KB ` +
+      `(${((1 - convertedSize / originalSize) * 100).toFixed(0)}% smaller) | ` +
       `q${usedQuality}`
     );
 
@@ -168,7 +168,7 @@ export async function convertToWebP(
       contentType: "image/webp",
     };
   } catch (error) {
-    console.error(`[image-converter] Gagal konversi ${contentType}:`, error);
+    console.error(`[image-converter] Failed to convert ${contentType}:`, error);
     // Return original jika konversi gagal
     return { buffer, contentType };
   }

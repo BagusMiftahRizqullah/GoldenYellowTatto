@@ -25,7 +25,7 @@ export default function ConsultationBanner() {
   const centerText = sectionData?.centerText ?? "LET'S DO CONSULTATION";
   const buttonText = sectionData?.buttonText ?? "BOOK NOW";
 
-  // ── Warna ─────────────────────────────────────────────
+  // ── Color ─────────────────────────────────────────────
   const leftTitleColor = sectionData?.leftTitleColor ?? "#ba8426";
   const leftSubtitleColor = sectionData?.leftSubtitleColor ?? "#ffffff";
   const centerTextColor = sectionData?.centerTextColor ?? "#ba8426";
@@ -61,7 +61,7 @@ export default function ConsultationBanner() {
       )}
 
       <div className="relative container mx-auto px-4 lg:px-12 flex flex-row justify-between items-center gap-1.5 md:gap-4 lg:gap-0">
-        {/* Left — Judul + Subtitle */}
+        {/* Left — Title + Subtitle */}
         <div className="hidden lg:block lg:w-1/4">
           <h3
             className={`text-[1.9rem] ${leftTitleFont} leading-tight mb-1 whitespace-pre-line`}
@@ -77,7 +77,7 @@ export default function ConsultationBanner() {
           </p>
         </div>
 
-        {/* Center — Teks Tengah */}
+        {/* Center text */}
         <div className="text-left lg:text-center lg:w-2/4 shrink-0">
           <h2
             className={`text-[0.85rem] md:text-[2rem] lg:text-[2.5rem] ${centerTextFont} tracking-wider uppercase whitespace-nowrap`}
@@ -87,7 +87,7 @@ export default function ConsultationBanner() {
           </h2>
         </div>
 
-        {/* Right — Tombol */}
+        {/* Right button */}
         <div className="flex justify-end lg:justify-end lg:w-1/4 shrink-0">
           <button
             onClick={openSocialMediaModal}

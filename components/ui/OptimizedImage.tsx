@@ -22,31 +22,31 @@ function useStableCallback<T extends (...args: never[]) => void>(fn: T): T {
 // Tipe Props
 // ────────────────────────────────────────────────────────────────
 interface OptimizedImageProps {
-  /** URL gambar (lokal /public, proxy API, atau absolut jarak jauh) */
+  /** URL image (lokal /public, proxy API, atau absolut jarak jauh) */
   src: string;
   /** Alt text untuk aksesibilitas dan SEO */
   alt: string;
-  /** Lebar gambar (dipakai saat fill=false) */
+  /** Lebar image (dipakai saat fill=false) */
   width?: number;
-  /** Tinggi gambar (dipakai saat fill=false) */
+  /** Tinggi image (dipakai saat fill=false) */
   height?: number;
   /** Class CSS tambahan untuk tag <img> atau <Image> */
   className?: string;
   /** Prioritas loading (true = preload, untuk LCP image) */
   priority?: boolean;
-  /** Kualitas gambar (1-100, default 85) — hanya untuk next/image */
+  /** Kualitas image (1-100, default 85) — hanya untuk next/image */
   quality?: number;
   /** Object fit seperti cover / contain / fill / none / scale-down */
   objectFit?: "cover" | "contain" | "fill" | "none" | "scale-down";
   /** Border radius */
   borderRadius?: string;
-  /** Apakah gambar berasal dari URL dinamis (proxy API / CDN)? */
+  /** Apakah image berasal dari URL dinamis (proxy API / CDN)? */
   isDynamic?: boolean;
-  /** Fallback src jika gambar gagal dimuat */
+  /** Fallback src jika image gagal dimuat */
   fallbackSrc?: string;
   /** Sizes attribute untuk responsive images */
   sizes?: string;
-  /** Kandidat lebar untuk srcSet gambar dari public media proxy */
+  /** Kandidat lebar untuk srcSet image dari public media proxy */
   responsiveWidths?: number[];
   /** Apakah harus mengisi container (fill mode)? */
   fill?: boolean;
@@ -147,10 +147,10 @@ export default function OptimizedImage({
     };
   }, [finalSrc, quality, responsiveWidths, width]);
 
-  // ── Reset loading state setiap kali src gambar berubah ────────
+  // ── Reset loading state setiap kali src image berubah ────────
   // Penting: saat fallback diaktifkan (finalSrc berubah),
   // isLoaded harus di-reset agar skeleton loader muncul kembali
-  // dan opacity transition berjalan dari 0 → 1 untuk gambar baru.
+  // dan opacity transition berjalan dari 0 → 1 untuk image baru.
   useEffect(() => {
     setIsLoaded(false);
   }, [finalSrc]);
@@ -207,7 +207,7 @@ export default function OptimizedImage({
     <div className="absolute inset-0 animate-pulse bg-[#d5cfc9]" />
   );
 
-  // ── Style gambar untuk mode absolute (posisi diterapkan ke wrapper) ──
+  // ── Style image untuk mode absolute (posisi diterapkan ke wrapper) ──
   const absoluteImgStyle: React.CSSProperties = {
     ...(!hasObjectFitClass ? { objectFit } : {}),
     ...(borderRadius ? { borderRadius } : {}),
@@ -215,7 +215,7 @@ export default function OptimizedImage({
   };
 
   // ── Key unik untuk memaksa re-mount <img> saat src berubah ──
-  // Ini penting agar browser me-load ulang gambar ketika terjadi
+  // Ini penting agar browser me-load ulang image ketika terjadi
   // fallback dari src asli ke fallbackSrc setelah error.
   const imgKey = useMemo(() => {
     // Buat hash sederhana dari finalSrc untuk key
@@ -265,7 +265,7 @@ export default function OptimizedImage({
     // ── Non-fill, absolute mode ──────────────────────────────────
     // Render <img> langsung tanpa wrapper agar class Tailwind
     // (seperti absolute + w-[18%] + h-auto) langsung diterapkan
-    // ke elemen gambar, menghindari masalah height collapse.
+    // ke elemen image, menghindari masalah height collapse.
     if (isAbsolute) {
       return (
         <>

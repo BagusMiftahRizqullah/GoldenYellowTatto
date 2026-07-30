@@ -65,9 +65,9 @@ export default function FAQSectionEditor({ onBack }: Props) {
     setMessage("");
     try {
       await saveMutation.mutateAsync({ section: "faq", data: data as unknown as Record<string, unknown> });
-      setMessage("✅ FAQ berhasil disimpan");
+      setMessage("✅ FAQ saved successfully");
     } catch {
-      setMessage("❌ Gagal menyimpan");
+      setMessage("❌ Failed to save");
     } finally {
       setTimeout(() => setMessage(""), 3000);
     }
@@ -75,7 +75,7 @@ export default function FAQSectionEditor({ onBack }: Props) {
 
   const handleReset = () => {
     setData({ ...defaults });
-    setMessage("🔄 Dikembalikan ke default");
+    setMessage("🔄 Restored to defaults");
     setTimeout(() => setMessage(""), 3000);
   };
 
@@ -124,16 +124,16 @@ export default function FAQSectionEditor({ onBack }: Props) {
           className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50 hover:text-[#ba8426] mb-6 transition-colors"
         >
           <ArrowLeft size={14} />
-          Kembali ke Menu Appearance
+          Back to the Appearance menu
         </button>
       )}
 
       <div className="bg-white rounded-xl border border-[#ba8426]/10 p-6 space-y-6">
         <h2 className="text-lg font-bold text-[#0f0b0a]">FAQ Section</h2>
 
-        {/* ─── Judul Section ──────────────────── */}
+        {/* ─── Title Section ──────────────────── */}
         <div className="space-y-2">
-          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Judul FAQ</label>
+          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Title FAQ</label>
           <input
             type="text"
             value={data.title}
@@ -143,21 +143,21 @@ export default function FAQSectionEditor({ onBack }: Props) {
           />
           <div className="grid grid-cols-2 gap-4 mt-1">
             <ColorPicker
-              label="Warna Judul"
+              label="Color Title"
               value={data.titleColor}
               onChange={(c) => updateField("titleColor", c)}
             />
             <FontSelector
-              label="Font Judul"
+              label="Font Title"
               value={data.titleFont}
               onChange={(f) => updateField("titleFont", f)}
             />
           </div>
         </div>
 
-        {/* ─── Deskripsi ──────────────────────── */}
+        {/* ─── Description ──────────────────────── */}
         <div className="space-y-2">
-          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Deskripsi</label>
+          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Description</label>
           <input
             type="text"
             value={data.description}
@@ -167,23 +167,23 @@ export default function FAQSectionEditor({ onBack }: Props) {
           />
           <div className="grid grid-cols-2 gap-4 mt-1">
             <ColorPicker
-              label="Warna Deskripsi"
+              label="Description Color"
               value={data.descriptionColor}
               onChange={(c) => updateField("descriptionColor", c)}
             />
             <FontSelector
-              label="Font Deskripsi"
+              label="Description Font"
               value={data.descriptionFont}
               onChange={(f) => updateField("descriptionFont", f)}
             />
           </div>
         </div>
 
-        {/* ─── Daftar FAQ ─────────────────────── */}
+        {/* ─── FAQ List ─────────────────────── */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">
-              Daftar FAQ
+              FAQ List
             </label>
             <button
               type="button"
@@ -191,13 +191,13 @@ export default function FAQSectionEditor({ onBack }: Props) {
               className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold text-[#ba8426] bg-[#ba8426]/10 rounded-lg hover:bg-[#ba8426]/20 transition-colors"
             >
               <Plus size={14} />
-              Tambah FAQ
+              Add FAQ
             </button>
           </div>
 
           {data.items.length === 0 && (
             <p className="text-xs text-[#0f0b0a]/30 italic py-4 text-center">
-              Belum ada item FAQ. Klik "Tambah FAQ" untuk menambahkan.
+              No FAQ items yet. Click "Add FAQ" to create one.
             </p>
           )}
 
@@ -214,7 +214,7 @@ export default function FAQSectionEditor({ onBack }: Props) {
                       onClick={() => moveItem(index, "up")}
                       disabled={index === 0}
                       className="text-[#0f0b0a]/20 hover:text-[#0f0b0a]/50 disabled:opacity-20"
-                      title="Pindahkan ke atas"
+                      title="Move up"
                     >
                       <GripVertical size={14} />
                     </button>
@@ -223,7 +223,7 @@ export default function FAQSectionEditor({ onBack }: Props) {
                       onClick={() => moveItem(index, "down")}
                       disabled={index === data.items.length - 1}
                       className="text-[#0f0b0a]/20 hover:text-[#0f0b0a]/50 disabled:opacity-20 rotate-180"
-                      title="Pindahkan ke bawah"
+                      title="Move down"
                     >
                       <GripVertical size={14} />
                     </button>
@@ -243,27 +243,27 @@ export default function FAQSectionEditor({ onBack }: Props) {
 
                 <div>
                   <label className="block text-[10px] font-bold text-[#0f0b0a]/40 uppercase tracking-wider mb-1">
-                    Pertanyaan
+                    Question
                   </label>
                   <input
                     type="text"
                     value={item.question}
                     onChange={(e) => updateItem(index, "question", e.target.value)}
                     className="w-full px-3 py-2 border border-[#0f0b0a]/10 rounded-lg text-sm text-[#0f0b0a] bg-white focus:outline-none focus:ring-2 focus:ring-[#ba8426]/30 focus:border-[#ba8426]/50 transition"
-                    placeholder="Masukkan pertanyaan..."
+                    placeholder="Enter a question..."
                   />
                 </div>
 
                 <div>
                   <label className="block text-[10px] font-bold text-[#0f0b0a]/40 uppercase tracking-wider mb-1">
-                    Jawaban
+                    Answer
                   </label>
                   <textarea
                     value={item.answer}
                     onChange={(e) => updateItem(index, "answer", e.target.value)}
                     rows={3}
                     className="w-full px-3 py-2 border border-[#0f0b0a]/10 rounded-lg text-sm text-[#0f0b0a] bg-white focus:outline-none focus:ring-2 focus:ring-[#ba8426]/30 focus:border-[#ba8426]/50 transition resize-vertical"
-                    placeholder="Masukkan jawaban..."
+                    placeholder="Enter an answer..."
                   />
                 </div>
               </div>
@@ -278,7 +278,7 @@ export default function FAQSectionEditor({ onBack }: Props) {
             className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-[#0f0b0a]/50 hover:text-red-500 bg-[#0f0b0a]/5 rounded-lg transition-colors uppercase tracking-[0.1em]"
           >
             <RotateCcw size={14} />
-            Reset Default
+            Reset to Default
           </button>
 
           <div className="flex items-center gap-3">
@@ -295,7 +295,7 @@ export default function FAQSectionEditor({ onBack }: Props) {
               ) : (
                 <Save size={16} />
               )}
-              Simpan FAQ Section
+              Save FAQ Section
             </button>
           </div>
         </div>

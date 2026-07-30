@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     console.error("Get bookings error:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil data booking" },
+      { error: "Failed to retrieve booking data" },
       { status: 500 }
     );
   }
@@ -71,7 +71,7 @@ export async function PATCH(req: NextRequest) {
 
     if (!id) {
       return NextResponse.json(
-        { error: "ID wajib diisi" },
+        { error: "ID is required" },
         { status: 400 }
       );
     }
@@ -102,7 +102,7 @@ export async function PATCH(req: NextRequest) {
       ];
       if (!validStatuses.includes(status)) {
         return NextResponse.json(
-          { error: "Status tidak valid" },
+          { error: "Invalid status" },
           { status: 400 }
         );
       }
@@ -121,7 +121,7 @@ export async function PATCH(req: NextRequest) {
   } catch (error) {
     console.error("Update booking error:", error);
     return NextResponse.json(
-      { error: "Gagal update booking" },
+      { error: "Failed to update the booking" },
       { status: 500 }
     );
   }

@@ -50,7 +50,7 @@ function CTABannerSkeleton() {
   );
 }
 
-// ─── Skeleton Halaman Portfolio ───────────────────────
+// ─── Skeleton Page Portfolio ───────────────────────
 export default function PortfolioLoading() {
   return (
     <main className="relative min-h-screen bg-[#f4efed]">

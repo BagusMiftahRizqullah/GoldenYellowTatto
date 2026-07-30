@@ -7,7 +7,7 @@ import crypto from "crypto";
 
 // Daftar MIME type yang diizinkan untuk upload via presigned URL
 const ALLOWED_UPLOAD_TYPES = new Set([
-  // Gambar
+  // Image
   "image/jpeg",
   "image/jpg",
   "image/png",
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
 
     if (!fileName) {
       return NextResponse.json(
-        { error: "fileName wajib diisi" },
+        { error: "fileName is required" },
         { status: 400 }
       );
     }
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
     if (!contentType || !ALLOWED_UPLOAD_TYPES.has(contentType)) {
       return NextResponse.json(
         {
-          error: `Tipe file tidak didukung: ${contentType || "tidak diketahui"}. Gunakan JPEG, PNG, GIF, WebP, SVG, HEIC, MP4, WebM, atau OGG`,
+          error: `Unsupported file type: ${contentType || "unknown"}. Use JPEG, PNG, GIF, WebP, SVG, HEIC, MP4, WebM, or OGG`,
         },
         { status: 400 }
       );
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("Presigned URL generation error:", error);
     return NextResponse.json(
-      { error: "Gagal generate presigned URL" },
+      { error: "Failed to generate a presigned URL" },
       { status: 500 }
     );
   }

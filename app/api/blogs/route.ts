@@ -52,7 +52,7 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     console.error("Get public blogs error:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil data blog" },
+      { error: "Failed to retrieve blog data" },
       { status: 500 }
     );
   }

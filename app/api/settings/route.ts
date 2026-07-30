@@ -11,6 +11,6 @@ export async function GET() {
     return NextResponse.json({ settings: map });
   } catch (error) {
     console.error("Get public settings error:", error);
-    return NextResponse.json({ error: "Gagal mengambil settings" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to retrieve settings" }, { status: 500 });
   }
 }

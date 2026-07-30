@@ -16,7 +16,7 @@ const DEFAULT_SOCIAL_LINKS = {
   social_facebook: "https://facebook.com/goldenyellowtattoo",
 };
 
-/** Definisi visual per platform (warna, gradien, ikon). */
+/** Definisi visual per platform (color, gradien, ikon). */
 const PLATFORM_CONFIG: Record<
   string,
   {
@@ -91,7 +91,7 @@ function buildSocialLinks(
       settings?.[settingKey] ||
       DEFAULT_SOCIAL_LINKS[settingKey as keyof typeof DEFAULT_SOCIAL_LINKS] ||
       "";
-    if (!url) continue; // skip jika URL kosong (admin sengaja mengosongkan)
+    if (!url) continue; // Skip blank URLs intentionally left empty by the administrator
     const cfg = PLATFORM_CONFIG[platformId];
     if (!cfg) continue;
     links.push({

@@ -12,7 +12,7 @@ export async function GET() {
       return NextResponse.json(
         { 
           success: false, 
-          error: 'Google Places API belum dikonfigurasi',
+          error: 'Google Places API has not been configured',
           data: null 
         },
         { status: 500 }
@@ -59,7 +59,7 @@ export async function GET() {
     return NextResponse.json(
       { 
         success: false, 
-        error: error instanceof Error ? error.message : 'Gagal mengambil data Google Reviews',
+        error: error instanceof Error ? error.message : 'Failed to retrieve Google Reviews data',
         data: null 
       },
       { status: 500 }

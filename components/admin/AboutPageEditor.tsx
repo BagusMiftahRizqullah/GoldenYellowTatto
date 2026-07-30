@@ -147,9 +147,9 @@ export default function AboutPageEditor({ onBack }: Props) {
     setMessage("");
     try {
       await saveMutation.mutateAsync({ section: "page_about", data: data as unknown as Record<string, unknown> });
-      setMessage("✅ About page berhasil disimpan");
+      setMessage("✅ About page saved successfully");
     } catch {
-      setMessage("❌ Gagal menyimpan");
+      setMessage("❌ Failed to save");
     } finally {
       setTimeout(() => setMessage(""), 3000);
     }
@@ -225,7 +225,7 @@ export default function AboutPageEditor({ onBack }: Props) {
       <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">{label}</label>
       <input type="text" value={value} onChange={(e) => onChange(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]" />
       <div className="flex gap-4">
-        <ColorPicker value={colorValue} onChange={onColorChange} label="Warna" />
+        <ColorPicker value={colorValue} onChange={onColorChange} label="Color" />
         <FontSelector value={fontValue} onChange={onFontChange} label="Font" />
       </div>
     </div>
@@ -235,7 +235,7 @@ export default function AboutPageEditor({ onBack }: Props) {
     <div className="max-w-4xl mx-auto">
       {onBack && (
         <button onClick={onBack} className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50 hover:text-[#ba8426] mb-6 transition-colors">
-          <ArrowLeft size={14} /> Kembali ke Menu Appearance
+          <ArrowLeft size={14} /> Back to the Appearance menu
         </button>
       )}
       <div className="bg-white rounded-xl border border-[#ba8426]/10 p-6 space-y-8">
@@ -247,7 +247,7 @@ export default function AboutPageEditor({ onBack }: Props) {
           <FieldGroup label="Background Image URL" value={data.heroBackgroundImage} onChange={(v) => setData({ ...data, heroBackgroundImage: v })} colorValue="" onColorChange={() => {}} fontValue="" onFontChange={() => {}} />
           <div className="flex gap-4">
             <div className="flex-1">
-              <ColorPicker value={data.heroBackgroundImage} onChange={(v) => setData({ ...data, heroBackgroundImage: v })} label="Background (khusus URL, abaikan warna)" />
+              <ColorPicker value={data.heroBackgroundImage} onChange={(v) => setData({ ...data, heroBackgroundImage: v })} label="Background (URL only; ignore color)" />
             </div>
           </div>
           <FieldGroup label="Label" value={data.heroLabel} onChange={(v) => setData({ ...data, heroLabel: v })} colorValue={data.heroLabelColor} onColorChange={(v) => setData({ ...data, heroLabelColor: v })} fontValue={data.heroLabelFont} onFontChange={(v) => setData({ ...data, heroLabelFont: v })} />
@@ -269,15 +269,15 @@ export default function AboutPageEditor({ onBack }: Props) {
           <SectionHeader title="📖 Story Section" />
           <FieldGroup label="Label" value={data.storyLabel} onChange={(v) => setData({ ...data, storyLabel: v })} colorValue={data.storyLabelColor} onColorChange={(v) => setData({ ...data, storyLabelColor: v })} fontValue={data.storyLabelFont} onFontChange={(v) => setData({ ...data, storyLabelFont: v })} />
           <div className="space-y-2">
-            <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Heading Baris 1</label>
+            <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Heading Line 1</label>
             <input type="text" value={data.storyHeading1} onChange={(e) => setData({ ...data, storyHeading1: e.target.value })} className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]" />
           </div>
           <div className="space-y-2">
-            <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Heading Baris 2 (warna gold)</label>
+            <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Heading Line 2 (gold)</label>
             <input type="text" value={data.storyHeading2} onChange={(e) => setData({ ...data, storyHeading2: e.target.value })} className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]" />
           </div>
           <div className="flex gap-4">
-            <ColorPicker value={data.storyHeadingColor} onChange={(v) => setData({ ...data, storyHeadingColor: v })} label="Warna Heading" />
+            <ColorPicker value={data.storyHeadingColor} onChange={(v) => setData({ ...data, storyHeadingColor: v })} label="Heading Color" />
             <FontSelector value={data.storyHeadingFont} onChange={(v) => setData({ ...data, storyHeadingFont: v })} label="Font Heading" />
           </div>
 
@@ -298,7 +298,7 @@ export default function AboutPageEditor({ onBack }: Props) {
               </div>
             ))}
             <button onClick={addParagraph} className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.1em] uppercase text-[#ba8426] hover:text-[#d4a03c] transition-colors">
-              <Plus size={14} /> Tambah Paragraf
+              <Plus size={14} /> Add Paragraph
             </button>
           </div>
 
@@ -310,18 +310,18 @@ export default function AboutPageEditor({ onBack }: Props) {
           <SectionHeader title="🏆 Awards Section" />
           <FieldGroup label="Label" value={data.awardsLabel} onChange={(v) => setData({ ...data, awardsLabel: v })} colorValue={data.awardsLabelColor} onColorChange={(v) => setData({ ...data, awardsLabelColor: v })} fontValue={data.awardsLabelFont} onFontChange={(v) => setData({ ...data, awardsLabelFont: v })} />
           <div className="space-y-2">
-            <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Heading Baris 1</label>
+            <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Heading Line 1</label>
             <input type="text" value={data.awardsHeading1} onChange={(e) => setData({ ...data, awardsHeading1: e.target.value })} className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]" />
           </div>
           <div className="space-y-2">
-            <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Heading Baris 2 (warna gold)</label>
+            <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Heading Line 2 (gold)</label>
             <input type="text" value={data.awardsHeading2} onChange={(e) => setData({ ...data, awardsHeading2: e.target.value })} className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]" />
           </div>
           <div className="flex gap-4">
-            <ColorPicker value={data.awardsHeadingColor} onChange={(v) => setData({ ...data, awardsHeadingColor: v })} label="Warna Heading" />
+            <ColorPicker value={data.awardsHeadingColor} onChange={(v) => setData({ ...data, awardsHeadingColor: v })} label="Heading Color" />
             <FontSelector value={data.awardsHeadingFont} onChange={(v) => setData({ ...data, awardsHeadingFont: v })} label="Font Heading" />
           </div>
-          <FieldGroup label="Deskripsi" value={data.awardsDescription} onChange={(v) => setData({ ...data, awardsDescription: v })} colorValue={data.awardsDescriptionColor} onColorChange={(v) => setData({ ...data, awardsDescriptionColor: v })} fontValue={data.awardsDescriptionFont} onFontChange={(v) => setData({ ...data, awardsDescriptionFont: v })} />
+          <FieldGroup label="Description" value={data.awardsDescription} onChange={(v) => setData({ ...data, awardsDescription: v })} colorValue={data.awardsDescriptionColor} onColorChange={(v) => setData({ ...data, awardsDescriptionColor: v })} fontValue={data.awardsDescriptionFont} onFontChange={(v) => setData({ ...data, awardsDescriptionFont: v })} />
 
           {/* Stats */}
           <div className="space-y-3">
@@ -332,7 +332,7 @@ export default function AboutPageEditor({ onBack }: Props) {
                   type="number"
                   value={stat.value}
                   onChange={(e) => updateStat(i, "value", e.target.value)}
-                  placeholder="Nilai"
+                  placeholder="Value"
                   className="w-20 px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
                 />
                 <input
@@ -355,7 +355,7 @@ export default function AboutPageEditor({ onBack }: Props) {
               </div>
             ))}
             <button onClick={addStat} className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.1em] uppercase text-[#ba8426] hover:text-[#d4a03c] transition-colors">
-              <Plus size={14} /> Tambah Statistik
+              <Plus size={14} /> Add Statistic
             </button>
           </div>
 
@@ -368,7 +368,7 @@ export default function AboutPageEditor({ onBack }: Props) {
                   type="text"
                   value={award.title}
                   onChange={(e) => updateAward(i, "title", e.target.value)}
-                  placeholder="Judul"
+                  placeholder="Title"
                   className="col-span-4 px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
                 />
                 <input
@@ -382,23 +382,23 @@ export default function AboutPageEditor({ onBack }: Props) {
                   type="text"
                   value={award.location}
                   onChange={(e) => updateAward(i, "location", e.target.value)}
-                  placeholder="Lokasi"
+                  placeholder="Location"
                   className="px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
                 />
                 <input
                   type="text"
                   value={award.category}
                   onChange={(e) => updateAward(i, "category", e.target.value)}
-                  placeholder="Kategori"
+                  placeholder="Category"
                   className="px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
                 />
                 <button onClick={() => removeAward(i)} className="col-span-4 flex items-center gap-1 text-[11px] text-red-400 hover:text-red-600 transition-colors">
-                  <Trash2 size={12} /> Hapus
+                  <Trash2 size={12} /> Delete
                 </button>
               </div>
             ))}
             <button onClick={addAward} className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.1em] uppercase text-[#ba8426] hover:text-[#d4a03c] transition-colors">
-              <Plus size={14} /> Tambah Award
+              <Plus size={14} /> Add Award
             </button>
           </div>
         </div>
@@ -406,23 +406,23 @@ export default function AboutPageEditor({ onBack }: Props) {
         {/* ── CTA Section ── */}
         <div className="space-y-4">
           <SectionHeader title="📣 CTA Section" />
-          <FieldGroup label="Judul" value={data.ctaTitle} onChange={(v) => setData({ ...data, ctaTitle: v })} colorValue={data.ctaTitleColor} onColorChange={(v) => setData({ ...data, ctaTitleColor: v })} fontValue={data.ctaTitleFont} onFontChange={(v) => setData({ ...data, ctaTitleFont: v })} />
-          <FieldGroup label="Deskripsi" value={data.ctaDescription} onChange={(v) => setData({ ...data, ctaDescription: v })} colorValue={data.ctaDescriptionColor} onColorChange={(v) => setData({ ...data, ctaDescriptionColor: v })} fontValue={data.ctaDescriptionFont} onFontChange={(v) => setData({ ...data, ctaDescriptionFont: v })} />
+          <FieldGroup label="Title" value={data.ctaTitle} onChange={(v) => setData({ ...data, ctaTitle: v })} colorValue={data.ctaTitleColor} onColorChange={(v) => setData({ ...data, ctaTitleColor: v })} fontValue={data.ctaTitleFont} onFontChange={(v) => setData({ ...data, ctaTitleFont: v })} />
+          <FieldGroup label="Description" value={data.ctaDescription} onChange={(v) => setData({ ...data, ctaDescription: v })} colorValue={data.ctaDescriptionColor} onColorChange={(v) => setData({ ...data, ctaDescriptionColor: v })} fontValue={data.ctaDescriptionFont} onFontChange={(v) => setData({ ...data, ctaDescriptionFont: v })} />
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Teks Tombol Utama</label>
+              <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Primary Button Text</label>
               <input type="text" value={data.ctaButtonText} onChange={(e) => setData({ ...data, ctaButtonText: e.target.value })} className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]" />
             </div>
             <div className="space-y-2">
-              <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Link Tombol Utama</label>
+              <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Primary Button Link</label>
               <input type="text" value={data.ctaButtonLink} onChange={(e) => setData({ ...data, ctaButtonLink: e.target.value })} className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]" />
             </div>
             <div className="space-y-2">
-              <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Teks Tombol Kedua</label>
+              <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Secondary Button Text</label>
               <input type="text" value={data.ctaSecondaryButtonText} onChange={(e) => setData({ ...data, ctaSecondaryButtonText: e.target.value })} className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]" />
             </div>
             <div className="space-y-2">
-              <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Link Tombol Kedua</label>
+              <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Secondary Button Link</label>
               <input type="text" value={data.ctaSecondaryButtonLink} onChange={(e) => setData({ ...data, ctaSecondaryButtonLink: e.target.value })} className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]" />
             </div>
           </div>
@@ -431,12 +431,12 @@ export default function AboutPageEditor({ onBack }: Props) {
         {/* Actions */}
         <div className="flex items-center justify-between pt-4 border-t border-[#0f0b0a]/5">
           <button onClick={() => setData(defaults)} className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/40 hover:text-[#ba8426] transition-colors">
-            <RotateCcw size={14} /> Reset ke Default
+            <RotateCcw size={14} /> Reset to Default
           </button>
           <div className="flex items-center gap-4">
             {message && <span className="text-xs text-[#0f0b0a]/60">{message}</span>}
             <button onClick={handleSave} disabled={saveMutation.isPending} className="flex items-center gap-2 bg-[#ba8426] hover:bg-[#d4a03c] text-white text-[11px] font-bold tracking-[0.1em] uppercase py-2.5 px-6 rounded-lg transition-all duration-300 disabled:opacity-50">
-              {saveMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Simpan
+              {saveMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save
             </button>
           </div>
         </div>

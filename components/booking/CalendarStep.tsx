@@ -54,7 +54,7 @@ export default function CalendarStep({
       try {
         const parsed = JSON.parse(bookingSettings.booking_operating_days);
         if (Array.isArray(parsed)) return parsed;
-      } catch { /* fallback ke semua hari */ }
+      } catch { /* Fall back to every day */ }
     }
     // Default: semua hari (0-6 = Minggu-Sabtu di react-day-picker)
     return [0, 1, 2, 3, 4, 5, 6];

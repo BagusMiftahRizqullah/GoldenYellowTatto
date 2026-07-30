@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     console.error("Get studio photos error:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil data foto studio" },
+      { error: "Failed to retrieve studio photo data" },
       { status: 500 }
     );
   }
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
 
     if (!title || !imageUrl) {
       return NextResponse.json(
-        { error: "Judul dan image URL wajib diisi" },
+        { error: "Title and image URL are required" },
         { status: 400 }
       );
     }
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("Create studio photo error:", message);
     return NextResponse.json(
-      { error: "Gagal membuat foto studio", detail: message },
+      { error: "Failed to create the studio photo", detail: message },
       { status: 500 }
     );
   }
@@ -88,7 +88,7 @@ export async function PUT(req: NextRequest) {
     const { id, title, imageUrl, alt, order } = await req.json();
     if (!id) {
       return NextResponse.json(
-        { error: "ID foto wajib diisi" },
+        { error: "Photo ID is required" },
         { status: 400 }
       );
     }
@@ -109,7 +109,7 @@ export async function PUT(req: NextRequest) {
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("Update studio photo error:", message);
     return NextResponse.json(
-      { error: "Gagal mengupdate foto studio", detail: message },
+      { error: "Failed to update the studio photo", detail: message },
       { status: 500 }
     );
   }
@@ -125,7 +125,7 @@ export async function DELETE(req: NextRequest) {
     const { id } = await req.json();
     if (!id) {
       return NextResponse.json(
-        { error: "ID foto wajib diisi" },
+        { error: "Photo ID is required" },
         { status: 400 }
       );
     }
@@ -135,7 +135,7 @@ export async function DELETE(req: NextRequest) {
   } catch (error) {
     console.error("Delete studio photo error:", error);
     return NextResponse.json(
-      { error: "Gagal menghapus foto studio" },
+      { error: "Failed to delete the studio photo" },
       { status: 500 }
     );
   }

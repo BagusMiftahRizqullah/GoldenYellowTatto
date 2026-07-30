@@ -117,7 +117,7 @@ export default function StudioPhotosPage() {
       setDeleteConfirmOpen(false);
       setDeleteTarget(null);
     } catch {
-      setFormError("Gagal menghapus foto studio.");
+      setFormError("Failed to delete the studio photo.");
     } finally {
       setDeletingId(null);
     }
@@ -128,7 +128,7 @@ export default function StudioPhotosPage() {
     setFormError("");
 
     if (!formImageUrl.trim()) {
-      setFormError("URL gambar wajib diisi.");
+      setFormError("An image URL is required.");
       return;
     }
 
@@ -152,7 +152,7 @@ export default function StudioPhotosPage() {
       setShowModal(false);
       resetForm();
     } catch {
-      setFormError("Gagal menyimpan foto studio.");
+      setFormError("Failed to save the studio photo.");
     }
   };
 
@@ -175,10 +175,10 @@ export default function StudioPhotosPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-            Foto Studio
+            Studio Photos
           </h1>
           <p className="text-[11px] text-[#1A1A1A]/40 mt-1 tracking-[0.05em]">
-            Kelola foto studio yang ditampilkan di halaman Studio publik.
+            Manage the studio photos displayed on the public Studio page.
           </p>
         </div>
         <button
@@ -186,7 +186,7 @@ export default function StudioPhotosPage() {
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#D4AF37] text-black text-[11px] font-extrabold tracking-[0.1em] uppercase hover:bg-[#c4a22e] transition-colors"
         >
           <Plus size={16} />
-          Tambah Foto
+          Add Photo
         </button>
       </div>
 
@@ -199,7 +199,7 @@ export default function StudioPhotosPage() {
           />
           <input
             type="text"
-            placeholder="Cari berdasarkan judul..."
+            placeholder="Search by title..."
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -221,10 +221,10 @@ export default function StudioPhotosPage() {
                   #
                 </th>
                 <th className="px-4 py-3 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/40">
-                  Foto
+                  Photo
                 </th>
                 <th className="px-4 py-3 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/40">
-                  Judul
+                  Title
                 </th>
                 <th className="px-4 py-3 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/40">
                   Alt Text
@@ -246,7 +246,7 @@ export default function StudioPhotosPage() {
                       className="animate-spin mx-auto text-[#D4AF37]"
                     />
                     <p className="text-[11px] text-[#1A1A1A]/40 mt-2">
-                      Memuat data...
+                      Loading data...
                     </p>
                   </td>
                 </tr>
@@ -258,13 +258,13 @@ export default function StudioPhotosPage() {
                       className="mx-auto text-[#1A1A1A]/15"
                     />
                     <p className="text-[11px] text-[#1A1A1A]/40 mt-2">
-                      Belum ada foto studio
+                      No studio photos yet
                     </p>
                     <button
                       onClick={handleCreate}
                       className="mt-3 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#D4AF37] hover:text-[#c4a22e] transition-all"
                     >
-                      + Tambah Foto
+                      + Add Photo
                     </button>
                   </td>
                 </tr>
@@ -282,7 +282,7 @@ export default function StudioPhotosPage() {
                         {photo.imageUrl ? (
                           <Image
                             src={toProxyUrl(photo.imageUrl)}
-                            alt={photo.alt ?? photo.title ?? "Studio foto"}
+                            alt={photo.alt ?? photo.title ?? "Studio photo"}
                             fill
                             sizes="56px"
                             className="object-cover"
@@ -297,7 +297,7 @@ export default function StudioPhotosPage() {
                     </td>
                     <td className="px-4 py-3 text-[12px] font-semibold text-[#1A1A1A] max-w-[200px] truncate">
                       {photo.title || (
-                        <span className="text-[#1A1A1A]/30 italic">Tanpa judul</span>
+                        <span className="text-[#1A1A1A]/30 italic">Untitled</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-[11px] text-[#1A1A1A]/50 max-w-[200px] truncate">
@@ -321,7 +321,7 @@ export default function StudioPhotosPage() {
                           onClick={() => handleDeleteClick(photo)}
                           disabled={deletingId === photo.id}
                           className="w-8 h-8 flex items-center justify-center rounded-lg text-[#1A1A1A]/40 hover:text-red-500 hover:bg-red-50 transition-all disabled:opacity-50"
-                          title="Hapus"
+                          title="Delete"
                         >
                           {deletingId === photo.id ? (
                             <Loader2 size={14} className="animate-spin" />
@@ -347,20 +347,20 @@ export default function StudioPhotosPage() {
                 className="animate-spin mx-auto text-[#D4AF37]"
               />
               <p className="text-[11px] text-[#1A1A1A]/40 mt-2">
-                Memuat data...
+                Loading data...
               </p>
             </div>
           ) : photos.length === 0 ? (
             <div className="px-4 py-12 text-center">
               <ImageIcon size={32} className="mx-auto text-[#1A1A1A]/15" />
               <p className="text-[11px] text-[#1A1A1A]/40 mt-2">
-                Belum ada foto studio
+                No studio photos yet
               </p>
               <button
                 onClick={handleCreate}
                 className="mt-3 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#D4AF37] hover:text-[#c4a22e] transition-all"
               >
-                + Tambah Foto
+                + Add Photo
               </button>
             </div>
           ) : (
@@ -374,7 +374,7 @@ export default function StudioPhotosPage() {
                     {photo.imageUrl ? (
                       <Image
                         src={toProxyUrl(photo.imageUrl)}
-                        alt={photo.alt ?? photo.title ?? "Studio foto"}
+                        alt={photo.alt ?? photo.title ?? "Studio photo"}
                         fill
                         sizes="64px"
                         className="object-cover"
@@ -390,7 +390,7 @@ export default function StudioPhotosPage() {
                     <div className="flex items-start justify-between gap-2">
                       <p className="font-extrabold text-[#1A1A1A] text-sm truncate">
                         {photo.title || (
-                          <span className="text-[#1A1A1A]/30 italic font-normal">Tanpa judul</span>
+                          <span className="text-[#1A1A1A]/30 italic font-normal">Untitled</span>
                         )}
                       </p>
                       <div className="flex items-center gap-1 shrink-0">
@@ -436,13 +436,13 @@ export default function StudioPhotosPage() {
           <div className="flex items-center gap-3">
             <p className="text-[10px] text-[#1A1A1A]/40 whitespace-nowrap">
               {total === 0
-                ? "Tidak ada data"
-                : `Menampilkan ${showingFrom}–${showingTo} dari ${total} foto`}
+                ? "No data"
+                : `Showing ${showingFrom}–${showingTo} of ${total} photos`}
             </p>
 
             {/* Limit selector */}
             <div className="flex items-center gap-1.5">
-              <label className="text-[10px] text-[#1A1A1A]/40">per halaman:</label>
+              <label className="text-[10px] text-[#1A1A1A]/40">per page:</label>
               <select
                 value={limit}
                 onChange={(e) => {
@@ -458,7 +458,7 @@ export default function StudioPhotosPage() {
             </div>
           </div>
 
-          {/* Tombol navigasi halaman — hanya tampil jika > 1 halaman */}
+          {/* Page navigation buttons shown only when there is more than one page */}
           {totalPages > 1 && (
             <div className="flex items-center gap-1 self-end sm:self-auto">
               {/* Prev */}
@@ -470,7 +470,7 @@ export default function StudioPhotosPage() {
                 <ChevronLeft size={14} />
               </button>
 
-              {/* Nomor halaman + ellipsis */}
+              {/* Page numbers and ellipsis */}
               {pageRange.map((item, i) =>
                 item === "ellipsis" ? (
                   <span
@@ -507,7 +507,7 @@ export default function StudioPhotosPage() {
         </div>
       </div>
 
-      {/* Modal Tambah / Edit */}
+      {/* Modal Add / Edit */}
       {showModal && (
         <AdminPortal>
           <div
@@ -524,7 +524,7 @@ export default function StudioPhotosPage() {
               {/* Modal Header */}
               <div className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-[#C4BCB3]/10">
                 <h3 className="text-sm font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-                  {editMode ? "Edit Foto Studio" : "Tambah Foto Studio"}
+                  {editMode ? "Edit Studio Photo" : "Add Studio Photo"}
                 </h3>
                 <button
                   onClick={() => {
@@ -546,31 +546,31 @@ export default function StudioPhotosPage() {
                   </div>
                 )}
 
-                {/* Judul */}
+                {/* Title */}
                 <div>
                   <label className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 mb-1.5">
-                    Judul (opsional)
+                    Title (optional)
                   </label>
                   <input
                     type="text"
                     value={formTitle}
                     onChange={(e) => setFormTitle(e.target.value)}
-                    placeholder="Masukkan judul foto..."
+                    placeholder="Enter a photo title..."
                     className="w-full px-3 py-2.5 text-[12px] bg-white border border-[#C4BCB3]/60 rounded-none focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors text-[#1A1A1A] placeholder:text-[#1A1A1A]/30"
                   />
                 </div>
 
-                {/* Gambar */}
+                {/* Image */}
                 <div>
                   <label className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 mb-1.5">
-                    URL Gambar <span className="text-red-400">*</span>
+                    Image URL <span className="text-red-400">*</span>
                   </label>
                   <div className="flex gap-2">
                     <input
                       type="text"
                       value={formImageUrl}
                       onChange={(e) => setFormImageUrl(e.target.value)}
-                      placeholder="URL gambar dari media library..."
+                      placeholder="Image URL from the media library..."
                       className="flex-1 px-3 py-2.5 text-[12px] bg-white border border-[#C4BCB3]/60 rounded-none focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors text-[#1A1A1A] placeholder:text-[#1A1A1A]/30"
                     />
                     <button
@@ -606,13 +606,13 @@ export default function StudioPhotosPage() {
                 {/* Alt Text */}
                 <div>
                   <label className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 mb-1.5">
-                    Alt Text (opsional)
+                    Alt Text (optional)
                   </label>
                   <input
                     type="text"
                     value={formAlt}
                     onChange={(e) => setFormAlt(e.target.value)}
-                    placeholder="Deskripsi alternatif untuk gambar..."
+                    placeholder="Alternative description for the image..."
                     className="w-full px-3 py-2.5 text-[12px] bg-white border border-[#C4BCB3]/60 rounded-none focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors text-[#1A1A1A] placeholder:text-[#1A1A1A]/30"
                   />
                 </div>
@@ -640,7 +640,7 @@ export default function StudioPhotosPage() {
                   }}
                   className="px-4 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 hover:text-[#1A1A1A] hover:bg-[#f5f3f0] transition-colors"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   onClick={handleSubmit}
@@ -650,7 +650,7 @@ export default function StudioPhotosPage() {
                   {saving ? (
                     <Loader2 size={14} className="animate-spin" />
                   ) : null}
-                  {editMode ? "Simpan" : "Tambah"}
+                  {editMode ? "Save" : "Add"}
                 </button>
               </div>
             </div>
@@ -658,7 +658,7 @@ export default function StudioPhotosPage() {
         </AdminPortal>
       )}
 
-      {/* Modal Konfirmasi Hapus */}
+      {/* Modal Konfirmasi Delete */}
       {deleteConfirmOpen && deleteTarget && (
         <AdminPortal>
           <div
@@ -678,18 +678,18 @@ export default function StudioPhotosPage() {
                 </div>
                 <div>
                   <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-                    Hapus Foto Studio
+                    Delete Studio Photo
                   </h3>
                   <p className="text-[11px] text-[#1A1A1A]/50 mt-0.5">
-                    Tindakan ini tidak dapat dibatalkan.
+                    This action cannot be undone.
                   </p>
                 </div>
               </div>
 
               <p className="text-sm text-[#1A1A1A] mb-4">
-                Anda yakin ingin menghapus{" "}
+                Are you sure you want to delete{" "}
                 <strong className="text-[#D4AF37]">
-                  {deleteTarget.title || "foto ini"}
+                  {deleteTarget.title || "this photo"}
                 </strong>
                 ?
               </p>
@@ -704,7 +704,7 @@ export default function StudioPhotosPage() {
                   disabled={deleting}
                   className="flex-1 py-2.5 text-[11px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase border border-[#C4BCB3]/40 hover:bg-[#f5f3f0] transition-colors"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="button"
@@ -715,10 +715,10 @@ export default function StudioPhotosPage() {
                   {deleting ? (
                     <>
                       <Loader2 size={14} className="animate-spin" />
-                      Menghapus...
+                      Deleting...
                     </>
                   ) : (
-                    "Hapus"
+                    "Delete"
                   )}
                 </button>
               </div>
@@ -734,7 +734,7 @@ export default function StudioPhotosPage() {
             open={showMediaLibrary}
             onClose={() => setShowMediaLibrary(false)}
             onSelect={(url: string) => handleMediaSelect(url)}
-            title="Pilih Gambar Studio"
+            title="Choose Studio Image"
             defaultPrefix="studio/"
           />
         </AdminPortal>

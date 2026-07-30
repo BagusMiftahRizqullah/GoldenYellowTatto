@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
     });
   } catch (error) {
     console.error("Get blogs error:", error);
-    return NextResponse.json({ error: "Gagal mengambil data blog" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to retrieve blog data" }, { status: 500 });
   }
 }
 
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
 
     const { title, slug: rawSlug, excerpt, content, coverImage, published, categoryIds } = await req.json();
     if (!title || !content) {
-      return NextResponse.json({ error: "Title dan content wajib diisi" }, { status: 400 });
+      return NextResponse.json({ error: "Title and content are required" }, { status: 400 });
     }
 
     // Pastikan user dari session masih ada di database
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
         orderBy: { createdAt: "asc" },
       });
       if (!fallbackUser) {
-        return NextResponse.json({ error: "Tidak ada user author yang valid di database" }, { status: 500 });
+        return NextResponse.json({ error: "No valid author account exists in the database" }, { status: 500 });
       }
       authorId = fallbackUser.id;
     }
@@ -82,10 +82,10 @@ export async function POST(req: NextRequest) {
 
     const existing = await prisma.blog.findUnique({ where: { slug } });
     if (existing) {
-      // Tambahkan random suffix jika slug sudah ada
+      // Addkan random suffix jika slug sudah ada
       const slug2 = slug + "-" + Math.random().toString(36).slice(2, 7);
       return NextResponse.json({
-        error: "Slug sudah digunakan, coba slug lain",
+        error: "This slug is already in use; try another one",
         suggestion: slug2,
       }, { status: 409 });
     }
@@ -110,7 +110,7 @@ export async function POST(req: NextRequest) {
     const message = error instanceof Error ? error.message : "Unknown error";
     const stack = error instanceof Error ? error.stack : "";
     console.error("Create blog error:", message, stack);
-    return NextResponse.json({ error: "Gagal membuat blog", detail: message }, { status: 500 });
+    return NextResponse.json({ error: "Failed to create the blog post", detail: message }, { status: 500 });
   }
 }
 
@@ -118,7 +118,7 @@ export async function PATCH(req: NextRequest) {
   try {
     const { id, ...data } = await req.json();
     if (!id) {
-      return NextResponse.json({ error: "ID blog wajib diisi" }, { status: 400 });
+      return NextResponse.json({ error: "Blog ID is required" }, { status: 400 });
     }
 
     const blog = await prisma.blog.update({
@@ -130,7 +130,7 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ blog });
   } catch (error) {
     console.error("Update blog error:", error);
-    return NextResponse.json({ error: "Gagal update blog" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to update the blog post" }, { status: 500 });
   }
 }
 
@@ -138,13 +138,13 @@ export async function DELETE(req: NextRequest) {
   try {
     const { id } = await req.json();
     if (!id) {
-      return NextResponse.json({ error: "ID blog wajib diisi" }, { status: 400 });
+      return NextResponse.json({ error: "Blog ID is required" }, { status: 400 });
     }
 
     await prisma.blog.delete({ where: { id } });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Delete blog error:", error);
-    return NextResponse.json({ error: "Gagal menghapus blog" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to delete the blog post" }, { status: 500 });
   }
 }

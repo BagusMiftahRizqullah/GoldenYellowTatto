@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
 
-// Mapping nama ikon ke komponen Lucide
+// Mapping name ikon ke komponen Lucide
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   ShieldCheck,
   Trophy,

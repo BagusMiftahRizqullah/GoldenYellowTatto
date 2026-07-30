@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   let dbError: string | null = null;
 
   try {
-    // 0. Cek operating days — tolak jika tanggal bukan hari operasional
+    // 0. Cek operating days — tolak jika date bukan hari operasional
     const operatingDaysSetting = await prisma.siteSetting.findUnique({
       where: { key: "booking_operating_days" },
       select: { value: true },
@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
             success: true,
             date,
             slots: [],
-            message: "Studio tidak beroperasi pada hari ini",
+            message: "The studio is closed on this day",
           });
         }
       } catch {

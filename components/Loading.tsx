@@ -1,6 +1,6 @@
 "use client";
 
-export default function Loading({ message = "Memuat..." }: { message?: string }) {
+export default function Loading({ message = "Loading..." }: { message?: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-20">
       <div className="relative w-16 h-16 mb-4">
@@ -27,7 +27,7 @@ export function LoadingPage() {
           GoldenYellowTattoo
         </h2>
         <p className="text-xs text-stone-400 tracking-[0.2em] uppercase animate-pulse">
-          Memuat...
+          Loading...
         </p>
       </div>
     </div>

@@ -26,7 +26,7 @@ const defaultAchievements: AwardItem[] = [
   { year: "2024", title: "BEST REALISM", subtitle: "Global Ink Masters" }
 ];
 
-// Filter emas untuk gambar arch dekoratif (bingkai pilar kiri/kanan)
+// Filter emas untuk image arch dekoratif (bingkai pilar kiri/kanan)
 const archFilter = 'invert(67%) sepia(44%) saturate(878%) hue-rotate(2deg) brightness(92%) contrast(89%)';
 
 const ArchFrame = ({ src, alt, side }: { src: string; alt: string; side: 'left' | 'right' }) => (

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { toPublicProxyUrl } from "@/lib/media-utils";
 
 /**
- * Mengganti semua URL gambar (src) di dalam konten HTML
+ * Mengganti semua URL image (src) di dalam content HTML
  * dengan proxy URL publik (/api/media/proxy/...).
  */
 function convertContentImageUrls(html: string): string {
@@ -26,7 +26,7 @@ function convertContentImageUrls(html: string): string {
 /**
  * GET /api/blogs/[slug] — Public blog detail.
  * Hanya mengembalikan blog yang published=true.
- * Semua URL gambar (coverImage dan di dalam content) dikonversi
+ * Semua URL image (coverImage dan di dalam content) dikonversi
  * ke proxy URL publik agar bisa diakses dari frontend.
  */
 export async function GET(
@@ -46,7 +46,7 @@ export async function GET(
 
     if (!blog) {
       return NextResponse.json(
-        { error: "Blog tidak ditemukan" },
+        { error: "Blog post not found" },
         { status: 404 }
       );
     }
@@ -54,7 +54,7 @@ export async function GET(
     // Konversi coverImage ke proxy URL publik
     const coverImage = toPublicProxyUrl(blog.coverImage);
 
-    // Konversi URL gambar di dalam konten HTML ke proxy publik
+    // Konversi URL image di dalam content HTML ke proxy publik
     const content = convertContentImageUrls(blog.content);
 
     return NextResponse.json({
@@ -65,7 +65,7 @@ export async function GET(
   } catch (error) {
     console.error("Get public blog error:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil data blog" },
+      { error: "Failed to retrieve blog data" },
       { status: 500 }
     );
   }

@@ -7,7 +7,7 @@ const SITE_URL =
   process.env.NEXT_PUBLIC_BASE_URL ||
   "https://goldenyellowtattoo.com";
 
-// Static halaman yang selalu ada
+// Static page yang selalu ada
 const staticPages: MetadataRoute.Sitemap = [
   {
     url: SITE_URL,
@@ -117,11 +117,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }));
 
-    // Halaman bali-tattoo-prices bisa diupdate lastModified-nya kalau ada perubahan
+    // Page bali-tattoo-prices bisa diupdate lastModified-nya kalau ada perubahan
     // Untuk sekarang menggunakan lastModified statis yang didefinisikan di staticPages
   } catch {
     // Prisma client mungkin belum siap saat build, skip dynamic URLs
-    console.warn("Gagal fetch blogs untuk sitemap, lewati.");
+    console.warn("Failed to fetch blog posts for the sitemap; skipping them.");
   }
 
   return [...staticPages, ...blogUrls];

@@ -66,7 +66,7 @@ export default function BlogCategoriesPage() {
 
   const handleSave = async () => {
     if (!form.name.trim()) {
-      setError("Nama kategori wajib diisi");
+      setError("Category name is required");
       return;
     }
     setError("");
@@ -89,7 +89,7 @@ export default function BlogCategoriesPage() {
       setEditing(null);
       setForm({ name: "", slug: "" });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Terjadi kesalahan");
+      setError(err instanceof Error ? err.message : "An error occurred");
     }
   };
 
@@ -100,7 +100,7 @@ export default function BlogCategoriesPage() {
       setDeleteModalOpen(false);
       setDeleting(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Terjadi kesalahan");
+      setError(err instanceof Error ? err.message : "An error occurred");
     }
   };
 
@@ -111,16 +111,16 @@ export default function BlogCategoriesPage() {
           <button
             onClick={() => router.back()}
             className="w-9 h-9 flex items-center justify-center text-[#1A1A1A]/40 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-full transition-all"
-            title="Kembali"
+            title="Back"
           >
             <ArrowLeft size={18} />
           </button>
           <div>
             <h1 className="text-2xl font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-              Kategori Blog
+              Blog Categories
             </h1>
             <p className="text-[11px] text-[#1A1A1A]/40 mt-1 tracking-[0.05em]">
-              Kelola kategori blog
+              Manage blog categories
             </p>
           </div>
         </div>
@@ -129,16 +129,16 @@ export default function BlogCategoriesPage() {
           className="flex items-center gap-2 px-4 py-2.5 bg-[#D4AF37] text-black text-[11px] font-extrabold tracking-[0.1em] uppercase hover:bg-[#c4a22e] transition-colors"
         >
           <Plus size={14} />
-          Tambah Kategori
+          Add Category
         </button>
       </div>
 
       {loading ? (
-        <Loading message="Memuat kategori blog..." />
+        <Loading message="Loading blog categories..." />
       ) : categories.length === 0 ? (
         <div className="text-center py-16 border border-[#C4BCB3]/20 rounded-lg">
           <p className="text-[11px] text-[#1A1A1A]/30 tracking-[0.05em] uppercase">
-            Belum ada kategori blog
+            No blog categories yet
           </p>
         </div>
       ) : (
@@ -148,7 +148,7 @@ export default function BlogCategoriesPage() {
               <thead>
                 <tr className="border-b border-[#C4BCB3]/20 bg-[#f5f3f0]/50">
                   <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
-                    Nama
+                    Name
                   </th>
                   <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
                     Slug
@@ -182,7 +182,7 @@ export default function BlogCategoriesPage() {
                         <button
                           onClick={() => openDelete(cat)}
                           className="p-2 text-[#1A1A1A]/40 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                          title="Hapus"
+                          title="Delete"
                         >
                           <Trash2 size={14} />
                         </button>
@@ -220,7 +220,7 @@ export default function BlogCategoriesPage() {
                     <button
                       onClick={() => openDelete(cat)}
                       className="p-2 text-[#1A1A1A]/40 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                      title="Hapus"
+                      title="Delete"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -248,7 +248,7 @@ export default function BlogCategoriesPage() {
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-                  {editing ? "Edit Kategori" : "Tambah Kategori"}
+                  {editing ? "Edit Category" : "Add Category"}
                 </h3>
                 <button
                   type="button"
@@ -273,7 +273,7 @@ export default function BlogCategoriesPage() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase mb-1.5">
-                    Nama Kategori
+                    Name Category
                   </label>
                   <input
                     type="text"
@@ -308,7 +308,7 @@ export default function BlogCategoriesPage() {
                       setForm({ ...form, slug: e.target.value })
                     }
                     className="w-full border border-[#C4BCB3]/60 rounded-none px-4 py-2.5 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
-                    placeholder="Auto-generated dari nama"
+                    placeholder="Auto-generated from the name"
                   />
                 </div>
 
@@ -323,7 +323,7 @@ export default function BlogCategoriesPage() {
                     disabled={saving}
                     className="flex-1 py-2.5 text-[11px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase border border-[#C4BCB3]/40 hover:bg-[#f5f3f0] transition-colors"
                   >
-                    Batal
+                    Cancel
                   </button>
                   <button
                     type="button"
@@ -334,12 +334,12 @@ export default function BlogCategoriesPage() {
                     {saving ? (
                       <>
                         <Loader2 size={14} className="animate-spin" />
-                        Menyimpan...
+                        Saving...
                       </>
                     ) : editing ? (
                       "Update"
                     ) : (
-                      "Simpan"
+                      "Save"
                     )}
                   </button>
                 </div>
@@ -368,16 +368,16 @@ export default function BlogCategoriesPage() {
                 </div>
                 <div>
                   <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-                    Hapus Kategori
+                    Delete Category
                   </h3>
                   <p className="text-[11px] text-[#1A1A1A]/50 mt-0.5">
-                    Tindakan ini tidak dapat dibatalkan.
+                    This action cannot be undone.
                   </p>
                 </div>
               </div>
 
               <p className="text-sm text-[#1A1A1A] mb-4">
-                Anda yakin ingin menghapus kategori{" "}
+                Are you sure you want to delete category{" "}
                 <strong className="text-[#D4AF37]">{deleting.name}</strong>?
               </p>
 
@@ -391,7 +391,7 @@ export default function BlogCategoriesPage() {
                   disabled={deletingState}
                   className="flex-1 py-2.5 text-[11px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase border border-[#C4BCB3]/40 hover:bg-[#f5f3f0] transition-colors"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="button"
@@ -402,10 +402,10 @@ export default function BlogCategoriesPage() {
                   {deletingState ? (
                     <>
                       <Loader2 size={14} className="animate-spin" />
-                      Menghapus...
+                      Deleting...
                     </>
                   ) : (
-                    "Hapus"
+                    "Delete"
                   )}
                 </button>
               </div>

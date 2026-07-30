@@ -143,14 +143,14 @@ export default function BookingFormPage() {
     );
     if (invalidTier) {
       setSaveError(
-        `Periksa ${invalidTier.name || "tier DP"}: nama, kriteria, dan nominal harus valid; maximum DP tidak boleh lebih kecil dari minimum DP.`,
+        `Check ${invalidTier.name || "deposit tier"}: the name, criteria, and amount must be valid; the maximum deposit cannot be lower than the minimum deposit.`,
       );
       return;
     }
 
     updateSettings.mutate(
       {
-        // Simpan format tier baru. Key lama dipertahankan sebagai fallback
+        // Save format tier baru. Key lama dipertahankan sebagai fallback
         // untuk client lama dan diisi dengan nominal tier pertama.
         booking_deposit_tiers: JSON.stringify(depositTiers),
         booking_deposit_amount: String(
@@ -195,10 +195,10 @@ export default function BookingFormPage() {
       <div className="bg-white border border-[#C4BCB3]/40 rounded-xl p-6 space-y-4">
         <h3 className="text-sm font-extrabold text-[#1A1A1A] tracking-[0.08em] uppercase flex items-center gap-2">
           <span className="w-1 h-4 bg-[#D4AF37]" />
-          Hari Operasional
+          Operating Days
         </h3>
         <p className="text-xs text-[#1A1A1A]/50">
-          Pilih hari apa saja yang tersedia untuk booking. Hari yang tidak dicentang tidak akan bisa dipilih oleh customer.
+          Select the days available for bookings. Customers cannot select unchecked days.
         </p>
         <div className="flex flex-wrap gap-2">
           {DAY_LABELS.map((day) => (
@@ -221,7 +221,7 @@ export default function BookingFormPage() {
           ))}
         </div>
         <p className="text-[9px] text-[#A89F91]/60 mt-1">
-          Customer hanya bisa memilih tanggal yang jatuh pada hari yang dicentang. Default: semua hari.
+          Customers can only select dates that fall on checked days. Default: every day.
         </p>
       </div>
 
@@ -234,8 +234,8 @@ export default function BookingFormPage() {
         <div className="space-y-3">
           <div>
             <p className="text-xs text-[#1A1A1A]/50">
-              DP dihitung dari kategori ukuran/coverage yang dipilih customer.
-              Untuk rentang nominal, nilai minimum menjadi jumlah transfer awal.
+              The deposit is calculated from the size or coverage category selected by the customer.
+              For an amount range, the minimum value becomes the initial transfer amount.
             </p>
           </div>
 
@@ -385,7 +385,7 @@ export default function BookingFormPage() {
 
         {paymentMethods.length === 0 && (
           <p className="text-xs text-[#A89F91] italic py-4">
-            Belum ada metode pembayaran. Klik "Add" untuk menambahkan.
+            No payment methods yet. Click "Add" to create one.
           </p>
         )}
 
@@ -409,7 +409,7 @@ export default function BookingFormPage() {
                   onChange={(e) =>
                     updatePaymentMethod(pm.id, "accountNumber", e.target.value)
                   }
-                  placeholder="Nomor Rekening"
+                  placeholder="Account Number"
                   className="w-full px-3 py-2 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm rounded-none focus:outline-none focus:border-[#ba8426]/50 transition-colors"
                 />
                 <input
@@ -418,7 +418,7 @@ export default function BookingFormPage() {
                   onChange={(e) =>
                     updatePaymentMethod(pm.id, "accountName", e.target.value)
                   }
-                  placeholder="Nama Pemilik Rekening"
+                  placeholder="Account Holder Name"
                   className="w-full px-3 py-2 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm rounded-none focus:outline-none focus:border-[#ba8426]/50 transition-colors"
                 />
               </div>
@@ -446,13 +446,13 @@ export default function BookingFormPage() {
           ) : (
             <Save size={16} />
           )}
-          {saving ? "Menyimpan..." : "Simpan Pengaturan"}
+          {saving ? "Saving..." : "Save Settings"}
         </button>
 
         {saved && (
           <span className="flex items-center gap-1.5 text-green-600 text-xs font-bold animate-in fade-in">
             <CheckCircle size={14} />
-            Berhasil disimpan!
+            Saved successfully!
           </span>
         )}
 

@@ -496,7 +496,7 @@ export default function BlogsPage() {
       <main className="min-h-screen bg-[#f4efed] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-10 h-10 border-2 border-[#ba8426]/30 border-t-[#ba8426] rounded-full animate-spin" />
-          <p className="text-sm font-sans text-[#1a1512]/40">Memuat artikel...</p>
+          <p className="text-sm font-sans text-[#1a1512]/40">Loading articles...</p>
         </div>
       </main>
     );
@@ -677,7 +677,7 @@ export default function BlogsPage() {
               animate={{ opacity: 1 }}
               className="text-center text-sm font-sans text-[#1a1512]/40 py-16 font-serif italic"
             >
-              Belum ada artikel yang tersedia.
+              No articles are available yet.
             </motion.p>
           )}
         </div>

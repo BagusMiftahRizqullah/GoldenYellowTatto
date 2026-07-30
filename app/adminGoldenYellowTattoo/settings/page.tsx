@@ -99,7 +99,7 @@ export default function SettingsPage() {
           Settings
         </h2>
         <p className="text-xs text-[#1A1A1A]/50 mt-1">
-          Konfigurasi metadata website, branding, dan footer
+          Configure website metadata, branding, and the footer
         </p>
       </div>
 
@@ -120,7 +120,7 @@ export default function SettingsPage() {
             className={inputClass}
           />
           <p className={hintClass}>
-            Judul website yang tampil di tab browser dan hasil pencarian
+            Website title shown in the browser tab and search results
           </p>
         </div>
 
@@ -134,7 +134,7 @@ export default function SettingsPage() {
             className={`${inputClass} resize-none`}
           />
           <p className={hintClass}>
-            Deskripsi singkat website untuk SEO (maks 160 karakter)
+            Short website description for SEO (maximum 160 characters)
           </p>
         </div>
 
@@ -148,7 +148,7 @@ export default function SettingsPage() {
             className={inputClass}
           />
           <p className={hintClass}>
-            Kata kunci dipisahkan koma, untuk SEO
+            Comma-separated keywords for SEO
           </p>
         </div>
       </div>
@@ -169,11 +169,11 @@ export default function SettingsPage() {
                 type="text"
                 value={currentValues.navbar_logo}
                 onChange={(e) => handleChange("navbar_logo", e.target.value)}
-                placeholder="https://... atau /icon.webp"
+                placeholder="https://... or /icon.webp"
                 className={inputClass}
               />
               <p className={hintClass}>
-                URL logo yang tampil di navbar (format .webp atau .webp)
+                Logo URL shown in the navigation bar (WebP format)
               </p>
             </div>
             <button
@@ -208,11 +208,11 @@ export default function SettingsPage() {
                 type="text"
                 value={currentValues.favicon}
                 onChange={(e) => handleChange("favicon", e.target.value)}
-                placeholder="https://... atau /icon.webp"
+                placeholder="https://... or /icon.webp"
                 className={inputClass}
               />
               <p className={hintClass}>
-                Ikon website yang tampil di tab browser (format .ico, .webp, atau .webp)
+                Website icon shown in the browser tab (ICO or WebP format)
               </p>
             </div>
             <button
@@ -239,14 +239,14 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Social Media Section — untuk Contact Us modal */}
+      {/* Social media section for the Contact Us modal */}
       <div className={sectionClass}>
         <h3 className={sectionTitleClass}>
           <span className="w-1 h-4 bg-[#D4AF37]" />
           Social Media (Contact Us Modal)
         </h3>
         <p className="text-[10px] text-[#A89F91]/60 -mt-1">
-          URL ini digunakan oleh tombol "Contact Us" yang muncul di website publik. Kosongkan URL untuk menyembunyikan platform.
+          These URLs are used by the "Contact Us" button on the public website. Leave a URL blank to hide that platform.
         </p>
 
         <div>
@@ -287,7 +287,7 @@ export default function SettingsPage() {
             className={inputClass}
           />
           <p className={hintClass}>
-            URL lengkap halaman Facebook
+            Full Facebook page URL
           </p>
         </div>
       </div>
@@ -308,11 +308,11 @@ export default function SettingsPage() {
                 type="text"
                 value={currentValues.footer_logo}
                 onChange={(e) => handleChange("footer_logo", e.target.value)}
-                placeholder="https://... atau /icon.webp"
+                placeholder="https://... or /icon.webp"
                 className={inputClass}
               />
               <p className={hintClass}>
-                URL logo yang tampil di footer (format .webp atau .webp)
+                Logo URL shown in the footer (WebP format)
               </p>
             </div>
             <button
@@ -348,17 +348,17 @@ export default function SettingsPage() {
             className={inputClass}
           />
           <p className={hintClass}>
-            Teks copyright yang tampil di bagian bawah footer
+            Copyright text shown at the bottom of the footer
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={labelClass}>Alamat</label>
+            <label className={labelClass}>Address</label>
             <textarea
               value={currentValues.footer_address}
               onChange={(e) => handleChange("footer_address", e.target.value)}
-              placeholder="Jl. Example No. 123, Kota"
+              placeholder="123 Example Street, City"
               rows={2}
               className={`${inputClass} resize-none`}
             />
@@ -421,7 +421,7 @@ export default function SettingsPage() {
             className={inputClass}
           />
           <p className={hintClass}>
-            Link Google Maps yang digunakan di footer dan halaman kontak
+            Google Maps link used in the footer and contact page
           </p>
         </div>
       </div>
@@ -438,13 +438,13 @@ export default function SettingsPage() {
           ) : (
             <Save size={16} />
           )}
-          {updateMutation.isPending ? "Menyimpan..." : "Simpan Settings"}
+          {updateMutation.isPending ? "Saving..." : "Save Settings"}
         </button>
 
         {saved && (
           <span className="flex items-center gap-1.5 text-green-600 text-xs font-bold animate-in fade-in">
             <CheckCircle size={14} />
-            Settings berhasil disimpan!
+            Settings saved successfully!
           </span>
         )}
       </div>
@@ -457,7 +457,7 @@ export default function SettingsPage() {
           setMediaTarget(null);
         }}
         onSelect={handleMediaSelect}
-        title="Pilih Media"
+        title="Choose Media"
         prefix="settings/"
       />
     </div>

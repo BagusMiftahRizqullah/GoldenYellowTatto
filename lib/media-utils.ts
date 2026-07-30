@@ -66,7 +66,7 @@ export function toProxyUrl(url: string | null | undefined): string | null {
   const objectName = extractObjectName(url);
   if (!objectName) return null;
   // Encode tiap segmen path secara terpisah agar / tetap menjadi pemisah segmen
-  // dan karakter khusus dalam nama file tetap aman
+  // dan karakter khusus dalam name file tetap aman
   const encoded = objectName
     .split("/")
     .map((seg) => encodeURIComponent(seg))
@@ -81,7 +81,7 @@ export function toProxyUrl(url: string | null | undefined): string | null {
  * Sama seperti toProxyUrl tapi menggunakan endpoint publik
  * /api/media/proxy (tanpa /admin) sehingga tidak memerlukan autentikasi.
  *
- * Digunakan di halaman publik: /studio, /portfolio, /about, dll.
+ * Digunakan di page publik: /studio, /portfolio, /about, dll.
  */
 export function toPublicProxyUrl(url: string | null | undefined): string | null {
   if (!url) return null;
@@ -98,7 +98,7 @@ export function toPublicProxyUrl(url: string | null | undefined): string | null 
 }
 
 /**
- * Resolve URL gambar untuk digunakan di komponen publik.
+ * Resolve URL image untuk digunakan di komponen publik.
  *
  * Logika:
  * 1. Jika URL adalah static file lokal (diawali "/" tapi bukan "/api/"): return apa adanya

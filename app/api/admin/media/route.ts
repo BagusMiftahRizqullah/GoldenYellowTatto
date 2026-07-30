@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     console.error("List media error:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil daftar media" },
+      { error: "Failed to retrieve the media list" },
       { status: 500 }
     );
   }
@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
 
 /**
  * DELETE /api/admin/media?objectName=blog/xxx.webp
- * Hapus satu object dari Minio.
+ * Delete satu object dari Minio.
  */
 export async function DELETE(req: NextRequest) {
   try {
@@ -57,7 +57,7 @@ export async function DELETE(req: NextRequest) {
 
     if (!objectName) {
       return NextResponse.json(
-        { error: "objectName wajib diisi" },
+        { error: "objectName is required" },
         { status: 400 }
       );
     }
@@ -68,7 +68,7 @@ export async function DELETE(req: NextRequest) {
   } catch (error) {
     console.error("Delete media error:", error);
     return NextResponse.json(
-      { error: "Gagal menghapus media" },
+      { error: "Failed to delete media" },
       { status: 500 }
     );
   }

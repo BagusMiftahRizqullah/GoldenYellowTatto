@@ -5,11 +5,11 @@ import bcrypt from "bcryptjs";
 function getSecret(): Uint8Array {
   const secret = (process.env.JWT_SECRET ?? "").trim();
   if (!secret) {
-    throw new Error("JWT_SECRET environment variable kosong atau tidak diset");
+    throw new Error("JWT_SECRET environment variable is empty or unset");
   }
   const keyBytes = new TextEncoder().encode(secret);
   if (keyBytes.length === 0) {
-    throw new Error("JWT_SECRET menghasilkan key dengan panjang 0");
+    throw new Error("JWT_SECRET produced a zero-length key");
   }
   return keyBytes;
 }

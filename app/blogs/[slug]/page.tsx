@@ -37,17 +37,17 @@ export default function BlogDetailPage() {
       <main className="min-h-screen bg-[#f4efed] pt-24 pb-16 flex items-center justify-center">
         <div className="text-center px-4">
           <h1 className="text-4xl font-bold text-[#4a3b2f] dark:text-[#d5cfc9] mb-4">
-            Blog Tidak Ditemukan
+            Blog Post Not Found
           </h1>
           <p className="text-[#6b5d4f] dark:text-[#a89984] mb-8">
-            Maaf, blog yang kamu cari tidak tersedia atau belum dipublikasikan.
+            Sorry, the blog post you are looking for is unavailable or has not been published yet.
           </p>
           <Link
             href="/blogs"
             className="inline-flex items-center gap-2 px-6 py-3 bg-[#8b6b4f] text-white rounded-full hover:bg-[#6b4f3a] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            Kembali ke Blog
+            Back to Blog
           </Link>
         </div>
       </main>
@@ -64,7 +64,7 @@ export default function BlogDetailPage() {
           className="inline-flex items-center gap-2 text-[#000000] hover:text-[#6b4f3a] dark:text-[#c4a882] dark:hover:text-[#d5cfc9] mb-8 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          Kembali ke Blog
+          Back to Blog
         </Link>
 
         {/* Header */}

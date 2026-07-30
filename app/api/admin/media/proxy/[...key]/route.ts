@@ -76,7 +76,7 @@ export async function GET(
   } catch (error) {
     console.error("Media proxy error:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil media" },
+      { error: "Failed to retrieve media" },
       { status: 500 }
     );
   }

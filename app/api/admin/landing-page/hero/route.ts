@@ -20,7 +20,7 @@ const defaultHero = {
   descriptionFont: "font-sans",
   primaryButtonText: "Book Consultation",
   primaryButtonLink: "/booking",
-  secondaryButtonText: "View Portofolio",
+  secondaryButtonText: "View Portfolio",
   secondaryButtonLink: "/portfolio",
 };
 
@@ -57,7 +57,7 @@ export async function PUT(request: NextRequest) {
   } catch (error) {
     console.error("PUT landing-page/hero error:", error);
     return NextResponse.json(
-      { error: "Gagal menyimpan data hero section" },
+      { error: "Failed to save data hero section" },
       { status: 500 }
     );
   }

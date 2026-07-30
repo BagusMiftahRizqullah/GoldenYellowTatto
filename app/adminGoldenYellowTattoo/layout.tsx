@@ -47,10 +47,10 @@ const navItems: NavItem[] = [
   },
   {
     icon: ImageIcon,
-    label: "Portofolio",
+    label: "Portfolio",
     children: [
-      { href: "/adminGoldenYellowTattoo/portfolios", icon: ImageIcon, label: "Portofolio" },
-      { href: "/adminGoldenYellowTattoo/portfolio-categories", icon: Tags, label: "Kategori Portofolio" },
+      { href: "/adminGoldenYellowTattoo/portfolios", icon: ImageIcon, label: "Portfolio" },
+      { href: "/adminGoldenYellowTattoo/portfolio-categories", icon: Tags, label: "Portfolio Categories" },
     ],
   },
   { href: "/adminGoldenYellowTattoo/studio-photos", icon: ImageIcon, label: "Galeri Studio" },

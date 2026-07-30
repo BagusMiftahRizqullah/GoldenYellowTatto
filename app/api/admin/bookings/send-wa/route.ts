@@ -5,7 +5,7 @@ export async function POST(req: NextRequest) {
   try {
     const { id, message } = await req.json();
     if (!id) {
-      return NextResponse.json({ error: "ID booking wajib diisi" }, { status: 400 });
+      return NextResponse.json({ error: "Booking ID is required" }, { status: 400 });
     }
 
     const booking = await prisma.booking.findUnique({
@@ -14,15 +14,15 @@ export async function POST(req: NextRequest) {
     });
 
     if (!booking) {
-      return NextResponse.json({ error: "Booking tidak ditemukan" }, { status: 404 });
+      return NextResponse.json({ error: "Booking not found" }, { status: 404 });
     }
 
     if (!booking.phone) {
-      return NextResponse.json({ error: "Customer tidak memiliki nomor telepon" }, { status: 400 });
+      return NextResponse.json({ error: "The customer does not have a phone number" }, { status: 400 });
     }
 
     // Build default message
-    const defaultMessage = `Halo ${booking.customerName},\n\nIni pengingat untuk sesi tato Anda:\n📅 ${new Date(booking.date).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}\n🕐 ${booking.slotTime}\n🎨 Artist: ${booking.artist?.name || "Belum ditentukan"}\n\nStatus: ${booking.status}\n\nGolden Yellow Tattoo — Your Legacy, Your Story.`;
+    const defaultMessage = `Hello ${booking.customerName},\n\nThis is a reminder for your tattoo session:\n📅 ${new Date(booking.date).toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}\n🕐 ${booking.slotTime}\n🎨 Artist: ${booking.artist?.name || "Not assigned yet"}\n\nStatus: ${booking.status}\n\nGolden Yellow Tattoo — Your Legacy, Your Story.`;
     const finalMessage = message || defaultMessage;
 
     // Format phone: remove +, -, spaces
@@ -48,14 +48,14 @@ export async function POST(req: NextRequest) {
       if (!fonnteRes.ok) {
         const err = await fonnteRes.json().catch(() => ({}));
         return NextResponse.json(
-          { error: "Gagal mengirim WA via Fonnte", detail: err },
+          { error: "Failed to send a WhatsApp message through Fonnte", detail: err },
           { status: 502 }
         );
       }
 
       return NextResponse.json({
         success: true,
-        message: "Pesan WA berhasil dikirim",
+        message: "WhatsApp message sent successfully",
         via: "fonnte",
       });
     }
@@ -65,12 +65,12 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: "URL WhatsApp siap (buka manual)",
+      message: "WhatsApp URL is ready (open it manually)",
       waUrl,
       via: "wa.me",
     });
   } catch (error) {
     console.error("Send WA error:", error);
-    return NextResponse.json({ error: "Gagal mengirim WA" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to send the WhatsApp message" }, { status: 500 });
   }
 }

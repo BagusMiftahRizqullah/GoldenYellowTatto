@@ -326,7 +326,7 @@ export default function StudioPage() {
     return { prefix: '', italic: title };
   }, [data?.experienceTitle]);
 
-  // Gabungkan gallery images dari landing page setting dengan foto dari database
+  // Gabungkan gallery images dari landing page setting dengan photo dari database
   const allGalleryImages = useMemo(() => {
     const fromSettings: GalleryImage[] = (data?.galleryImages || []).map((img) => ({
       id: `setting-${img.id}`,
@@ -351,7 +351,7 @@ export default function StudioPage() {
       <main className="min-h-screen bg-[#f4efed] flex items-center justify-center">
         <div className="text-center space-y-6">
           <div className="w-16 h-16 border-4 border-[#ba8426]/30 border-t-[#ba8426] rounded-full animate-spin mx-auto" />
-          <p className="text-[#4a3b2f] font-serif text-lg animate-pulse">Memuat studio...</p>
+          <p className="text-[#4a3b2f] font-serif text-lg animate-pulse">Loading studio...</p>
         </div>
       </main>
     );
@@ -368,10 +368,10 @@ export default function StudioPage() {
             </svg>
           </div>
           <h2 className="text-2xl md:text-3xl font-serif font-bold text-[#4a3b2f]">
-            Halaman Studio Tidak Tersedia
+            Studio Page Unavailable
           </h2>
           <p className="text-[#7a6b5f] font-sans leading-relaxed">
-            Maaf, konten halaman studio belum dikonfigurasi. Silakan coba lagi nanti atau hubungi admin untuk mengatur konten halaman ini.
+            Sorry, the Studio page content has not been configured. Please try again later or contact an administrator to configure this page.
           </p>
           <a
             href="/"
@@ -380,7 +380,7 @@ export default function StudioPage() {
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
-            Kembali ke Beranda
+            Back to Beranda
           </a>
         </div>
       </main>

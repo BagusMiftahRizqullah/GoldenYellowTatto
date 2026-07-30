@@ -46,7 +46,7 @@ export async function GET() {
   } catch (error) {
     console.error("Dashboard error:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil data dashboard" },
+      { error: "Failed to retrieve dashboard data" },
       { status: 500 }
     );
   }

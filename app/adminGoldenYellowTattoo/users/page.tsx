@@ -73,12 +73,12 @@ export default function UsersPage() {
     setFormError("");
 
     if (!form.name.trim() || !form.email.trim()) {
-      setFormError("Nama dan email wajib diisi.");
+      setFormError("Name and email are required.");
       return;
     }
 
     if (!editingUser && !form.password.trim()) {
-      setFormError("Password wajib diisi untuk user baru.");
+      setFormError("A password is required for a new user.");
       return;
     }
 
@@ -102,7 +102,7 @@ export default function UsersPage() {
       await refetch();
       closeModal();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Terjadi kesalahan");
+      setFormError(err instanceof Error ? err.message : "An error occurred");
     }
   };
 
@@ -330,7 +330,7 @@ export default function UsersPage() {
               </div>
               <div>
                 <label className="block text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase mb-1">
-                  Password {!editingUser && "*"} {editingUser && "(biarkan kosong jika tidak diubah)"}
+                  Password {!editingUser && "*"} {editingUser && "(leave blank to keep unchanged)"}
                 </label>
                 <div className="relative">
                   <input

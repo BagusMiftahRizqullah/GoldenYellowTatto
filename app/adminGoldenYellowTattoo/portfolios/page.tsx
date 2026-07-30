@@ -30,7 +30,7 @@ import {
   type PortfolioCategory,
 } from "@/hooks/useAdminQueries";
 
-/** Hasilkan array nomor halaman dengan ellipsis */
+/** Hasilkan array nomor page dengan ellipsis */
 function generatePageRange(current: number, total: number): (number | "ellipsis")[] {
   if (total <= 7) {
     return Array.from({ length: total }, (_, i) => i + 1);
@@ -38,14 +38,14 @@ function generatePageRange(current: number, total: number): (number | "ellipsis"
 
   const pages: (number | "ellipsis")[] = [];
 
-  // Selalu tampilkan halaman 1
+  // Selalu tampilkan page 1
   pages.push(1);
 
   if (current > 3) {
     pages.push("ellipsis");
   }
 
-  // Halaman di sekitar current
+  // Page di sekitar current
   const start = Math.max(2, current - 1);
   const end = Math.min(total - 1, current + 1);
 
@@ -57,7 +57,7 @@ function generatePageRange(current: number, total: number): (number | "ellipsis"
     pages.push("ellipsis");
   }
 
-  // Selalu tampilkan halaman terakhir
+  // Selalu tampilkan page terakhir
   if (total > 1) {
     pages.push(total);
   }
@@ -165,7 +165,7 @@ export default function PortfoliosPage() {
       setDeleteTarget(null);
     } catch (err: unknown) {
       setFormError(
-        err instanceof Error ? err.message : "Gagal menghapus portofolio"
+        err instanceof Error ? err.message : "Failed to delete the portfolio item"
       );
     } finally {
       setDeletingId(null);
@@ -176,7 +176,7 @@ export default function PortfoliosPage() {
   const handleSave = async () => {
     setFormError("");
     if (!formTitle.trim() || !formImage.trim()) {
-      setFormError("Judul dan gambar wajib diisi");
+      setFormError("Title and image are required");
       return;
     }
 
@@ -196,7 +196,7 @@ export default function PortfoliosPage() {
       setShowModal(false);
     } catch (err: unknown) {
       setFormError(
-        err instanceof Error ? err.message : "Terjadi kesalahan"
+        err instanceof Error ? err.message : "An error occurred"
       );
     }
   };
@@ -210,7 +210,7 @@ export default function PortfoliosPage() {
             Portfolio
           </h1>
           <p className="text-[11px] text-[#1A1A1A]/40 mt-1 tracking-[0.05em]">
-            {total} item portofolio ditemukan
+            {total} portfolio items found
           </p>
         </div>
         <button
@@ -218,7 +218,7 @@ export default function PortfoliosPage() {
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#D4AF37] text-black text-[11px] font-extrabold tracking-[0.1em] uppercase hover:bg-[#c4a22e] transition-colors"
         >
           <Plus size={16} />
-          Tambah Portfolio
+          Add Portfolio Item
         </button>
       </div>
 
@@ -236,7 +236,7 @@ export default function PortfoliosPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Cari judul portofolio atau nama kategori..."
+            placeholder="Search by portfolio title or category name..."
             className="w-full pl-9 pr-4 py-2.5 text-[11px] bg-white border border-[#C4BCB3]/40 rounded-lg focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-all text-[#1A1A1A] placeholder:text-[#1A1A1A]/30"
           />
         </div>
@@ -248,7 +248,7 @@ export default function PortfoliosPage() {
           }}
           className="px-3 py-2.5 text-[11px] bg-white border border-[#C4BCB3]/40 rounded-lg focus:outline-none focus:border-[#D4AF37] transition-all text-[#1A1A1A] min-w-[160px]"
         >
-          <option value="">Semua Kategori</option>
+          <option value="">All Categories</option>
           {categories.map((cat) => (
             <option key={cat.id} value={cat.slug}>
               {cat.name}
@@ -268,19 +268,19 @@ export default function PortfoliosPage() {
                   #
                 </th>
                 <th className="px-4 py-3 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/40">
-                  Gambar
+                  Image
                 </th>
                 <th className="px-4 py-3 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/40">
-                  Judul
+                  Title
                 </th>
                 <th className="px-4 py-3 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/40">
-                  Kategori
+                  Category
                 </th>
                 <th className="px-4 py-3 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/40">
                   Artist
                 </th>
                 <th className="px-4 py-3 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/40">
-                  Tanggal
+                  Date
                 </th>
                 <th className="px-4 py-3 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/40 w-24">
                   Aksi
@@ -296,7 +296,7 @@ export default function PortfoliosPage() {
                       className="animate-spin mx-auto text-[#D4AF37]"
                     />
                     <p className="text-[11px] text-[#1A1A1A]/40 mt-2">
-                      Memuat data...
+                      Loading data...
                     </p>
                   </td>
                 </tr>
@@ -308,13 +308,13 @@ export default function PortfoliosPage() {
                       className="mx-auto text-[#1A1A1A]/15"
                     />
                     <p className="text-[11px] text-[#1A1A1A]/40 mt-2">
-                      Belum ada data portofolio
+                      No portfolio items yet
                     </p>
                     <button
                       onClick={openCreateModal}
                       className="mt-3 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#D4AF37] hover:text-[#c4a22e] transition-all"
                     >
-                      + Tambah Portfolio
+                      + Add Portfolio Item
                     </button>
                   </td>
                 </tr>
@@ -382,7 +382,7 @@ export default function PortfoliosPage() {
                           onClick={() => openDeleteConfirm(item)}
                           disabled={deletingId === item.id}
                           className="w-8 h-8 flex items-center justify-center rounded-lg text-[#1A1A1A]/40 hover:text-red-500 hover:bg-red-50 transition-all disabled:opacity-50"
-                          title="Hapus"
+                          title="Delete"
                         >
                           {deletingId === item.id ? (
                             <Loader2 size={14} className="animate-spin" />
@@ -408,20 +408,20 @@ export default function PortfoliosPage() {
                 className="animate-spin mx-auto text-[#D4AF37]"
               />
               <p className="text-[11px] text-[#1A1A1A]/40 mt-2">
-                Memuat data...
+                Loading data...
               </p>
             </div>
           ) : portfolios.length === 0 ? (
             <div className="px-4 py-12 text-center">
               <ImageIcon size={32} className="mx-auto text-[#1A1A1A]/15" />
               <p className="text-[11px] text-[#1A1A1A]/40 mt-2">
-                Belum ada data portofolio
+                No portfolio items yet
               </p>
               <button
                 onClick={openCreateModal}
                 className="mt-3 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#D4AF37] hover:text-[#c4a22e] transition-all"
               >
-                + Tambah Portfolio
+                + Add Portfolio Item
               </button>
             </div>
           ) : (
@@ -505,13 +505,13 @@ export default function PortfoliosPage() {
           <div className="flex items-center gap-3">
             <p className="text-[10px] text-[#1A1A1A]/40 whitespace-nowrap">
               {total === 0
-                ? "Tidak ada data"
-                : `Menampilkan ${showingFrom}–${showingTo} dari ${total} item`}
+                ? "No data"
+                : `Showing ${showingFrom}–${showingTo} of ${total} items`}
             </p>
 
             {/* Limit selector */}
             <div className="flex items-center gap-1.5">
-              <label className="text-[10px] text-[#1A1A1A]/40">per halaman:</label>
+              <label className="text-[10px] text-[#1A1A1A]/40">per page:</label>
               <select
                 value={limit}
                 onChange={(e) => {
@@ -527,7 +527,7 @@ export default function PortfoliosPage() {
             </div>
           </div>
 
-          {/* Tombol navigasi halaman — hanya tampil jika > 1 halaman */}
+          {/* Page navigation buttons shown only when there is more than one page */}
           {totalPages > 1 && (
             <div className="flex items-center gap-1 self-end sm:self-auto">
               {/* Prev */}
@@ -539,7 +539,7 @@ export default function PortfoliosPage() {
                 <ChevronLeft size={14} />
               </button>
 
-              {/* Nomor halaman + ellipsis */}
+              {/* Page numbers and ellipsis */}
               {pageRange.map((item, i) =>
                 item === "ellipsis" ? (
                   <span
@@ -590,7 +590,7 @@ export default function PortfoliosPage() {
               {/* Modal Header */}
               <div className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-[#C4BCB3]/10">
                 <h3 className="text-sm font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-                  {editMode ? "Edit Portfolio" : "Tambah Portfolio"}
+                  {editMode ? "Edit Portfolio Item Item" : "Add Portfolio Item"}
                 </h3>
                 <button
                   onClick={() => setShowModal(false)}
@@ -612,7 +612,7 @@ export default function PortfoliosPage() {
                 {/* Title */}
                 <div>
                   <label className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 mb-1.5">
-                    Judul <span className="text-red-400">*</span>
+                    Title <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -625,7 +625,7 @@ export default function PortfoliosPage() {
                       }
                     }}
                     autoFocus
-                    placeholder="Masukkan judul portfolio"
+                    placeholder="Enter a portfolio title"
                     className="w-full px-3 py-2.5 text-[12px] bg-white border border-[#C4BCB3]/60 rounded-none focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors text-[#1A1A1A] placeholder:text-[#1A1A1A]/30"
                   />
                 </div>
@@ -633,7 +633,7 @@ export default function PortfoliosPage() {
                 {/* Image */}
                 <div>
                   <label className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 mb-1.5">
-                    Gambar <span className="text-red-400">*</span>
+                    Image <span className="text-red-400">*</span>
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -676,14 +676,14 @@ export default function PortfoliosPage() {
                 {/* Category */}
                 <div>
                   <label className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 mb-1.5">
-                    Kategori
+                    Category
                   </label>
                   <select
                     value={formCategoryId}
                     onChange={(e) => setFormCategoryId(e.target.value)}
                     className="w-full px-3 py-2.5 text-[12px] bg-white border border-[#C4BCB3]/60 rounded-none focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors text-[#1A1A1A]"
                   >
-                    <option value="">Tanpa Kategori</option>
+                    <option value="">Uncategorized</option>
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
                         {cat.name}
@@ -702,7 +702,7 @@ export default function PortfoliosPage() {
                     onChange={(e) => setFormArtistId(e.target.value)}
                     className="w-full px-3 py-2.5 text-[12px] bg-white border border-[#C4BCB3]/60 rounded-none focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors text-[#1A1A1A]"
                   >
-                    <option value="">Auto (artist pertama)</option>
+                    <option value="">Automatic (first artist)</option>
                     {artists.map((artist: Artist) => (
                       <option key={artist.id} value={artist.id}>
                         {artist.name}
@@ -718,7 +718,7 @@ export default function PortfoliosPage() {
                   onClick={() => setShowModal(false)}
                   className="px-4 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#1A1A1A]/50 hover:text-[#1A1A1A] hover:bg-[#f5f3f0] transition-colors"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   onClick={handleSave}
@@ -728,7 +728,7 @@ export default function PortfoliosPage() {
                   {saving ? (
                     <Loader2 size={14} className="animate-spin" />
                   ) : null}
-                  {editMode ? "Simpan" : "Tambah"}
+                  {editMode ? "Save" : "Add"}
                 </button>
               </div>
             </div>
@@ -756,16 +756,16 @@ export default function PortfoliosPage() {
               </div>
               <div>
                 <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-                  Hapus Portfolio
+                  Delete Portfolio Item
                 </h3>
                 <p className="text-[11px] text-[#1A1A1A]/50 mt-0.5">
-                  Tindakan ini tidak dapat dibatalkan.
+                  This action cannot be undone.
                 </p>
               </div>
             </div>
 
             <p className="text-sm text-[#1A1A1A] mb-4">
-              Anda yakin ingin menghapus{" "}
+              Are you sure you want to delete{" "}
               <strong className="text-[#D4AF37]">
                 {deleteTarget.title}
               </strong>
@@ -782,7 +782,7 @@ export default function PortfoliosPage() {
                 disabled={deleting}
                 className="flex-1 py-2.5 text-[11px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase border border-[#C4BCB3]/40 hover:bg-[#f5f3f0] transition-colors"
               >
-                Batal
+                Cancel
               </button>
               <button
                 type="button"
@@ -793,10 +793,10 @@ export default function PortfoliosPage() {
                 {deleting ? (
                   <>
                     <Loader2 size={14} className="animate-spin" />
-                    Menghapus...
+                    Deleting...
                   </>
                 ) : (
-                  "Hapus"
+                  "Delete"
                 )}
               </button>
             </div>
@@ -805,7 +805,7 @@ export default function PortfoliosPage() {
       </AdminPortal>
     )}
 
-      {/* Media Library — dibungkus AdminPortal agar tampil di atas modal Tambah Portfolio */}
+      {/* Media Library — dibungkus AdminPortal agar tampil di atas modal Add Portfolio Item */}
       {showMediaLibrary && (
         <AdminPortal>
           <MediaLibrary
@@ -815,7 +815,7 @@ export default function PortfoliosPage() {
               setFormImage(url);
               setShowMediaLibrary(false);
             }}
-            title="Pilih Gambar Portfolio"
+            title="Choose Portfolio Image"
             defaultPrefix="portfolio/"
           />
         </AdminPortal>

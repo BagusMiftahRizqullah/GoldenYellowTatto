@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     const file = formData.get("file") as File | null;
 
     if (!file) {
-      return NextResponse.json({ error: "File wajib diupload" }, { status: 400 });
+      return NextResponse.json({ error: "A file must be uploaded" }, { status: 400 });
     }
 
     // Validate file type
@@ -31,19 +31,19 @@ export async function POST(req: NextRequest) {
 
     if (!allowedTypes.includes(file.type)) {
       return NextResponse.json(
-        { error: "Tipe file tidak didukung. Gunakan JPEG, PNG, GIF, WebP, SVG, MP4, WebM, atau OGG" },
+        { error: "Unsupported file type. Use JPEG, PNG, GIF, WebP, SVG, MP4, WebM, or OGG" },
         { status: 400 }
       );
     }
 
     // Validate file size
     const isVideo = allowedVideos.includes(file.type);
-    // Video: max 2MB. Gambar: max 20MB (akan dikompresi jadi ≤2MB WebP oleh convertToWebP)
+    // Video: max 2MB. Image: max 20MB (akan dikompresi jadi ≤2MB WebP oleh convertToWebP)
     const maxSize = isVideo ? 2 * 1024 * 1024 : 20 * 1024 * 1024;
     const sizeLabel = isVideo ? "2MB" : "20MB";
     if (file.size > maxSize) {
       return NextResponse.json(
-        { error: `Ukuran file maksimal ${sizeLabel} untuk ${isVideo ? "video" : "gambar"}` },
+        { error: `Maximum file size is ${sizeLabel} for ${isVideo ? "video" : "images"}` },
         { status: 400 }
       );
     }
@@ -71,6 +71,6 @@ export async function POST(req: NextRequest) {
     );
   } catch (error) {
     console.error("Upload image error:", error);
-    return NextResponse.json({ error: "Gagal upload gambar" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to upload the image" }, { status: 500 });
   }
 }

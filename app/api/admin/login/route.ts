@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
 
     if (!email || !password) {
       return NextResponse.json(
-        { error: "Email dan password wajib diisi" },
+        { error: "Email and password are required" },
         { status: 400 }
       );
     }
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
       );
       return NextResponse.json(
         {
-          error: `Terlalu banyak percobaan login. Coba lagi dalam ${retryAfterSeconds} detik.`,
+          error: `Too many login attempts. Try again in ${retryAfterSeconds} seconds.`,
         },
         {
           status: 429,
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
       return NextResponse.json(
-        { error: "Email atau password salah" },
+        { error: "Incorrect email or password" },
         { status: 401 }
       );
     }
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     const isValid = await verifyPassword(password, user.password);
     if (!isValid) {
       return NextResponse.json(
-        { error: "Email atau password salah" },
+        { error: "Incorrect email or password" },
         { status: 401 }
       );
     }
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
     console.error("Login error:", error);
     console.error("Login error stack:", error instanceof Error ? error.stack : "No stack");
     return NextResponse.json(
-      { error: "Terjadi kesalahan server" },
+      { error: "An error occurred server" },
       { status: 500 }
     );
   }

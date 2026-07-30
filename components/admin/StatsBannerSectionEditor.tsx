@@ -93,7 +93,7 @@ export default function StatsBannerSectionEditor({ onBack }: Props) {
     // Validasi: semua item harus punya title
     const emptyTitle = items.find((item) => !item.title.trim());
     if (emptyTitle) {
-      alert("Semua item harus memiliki judul.");
+      alert("Every item must have a title.");
       return;
     }
 
@@ -132,7 +132,7 @@ export default function StatsBannerSectionEditor({ onBack }: Props) {
           <div>
             <h2 className="text-lg font-bold text-[#1a1512]">Stats Banner (Why Golden Yellow)</h2>
             <p className="text-sm text-gray-500">
-              Atur item yang ditampilkan di banner "Why Golden Yellow" pada landing page. Style & warna sudah disediakan, hanya perlu mengatur konten.
+              Manage the items shown in the "Why Golden Yellow" banner on the landing page. The style and colors are predefined; only the content can be changed.
             </p>
           </div>
         </div>
@@ -141,7 +141,7 @@ export default function StatsBannerSectionEditor({ onBack }: Props) {
             onClick={handleReset}
             disabled={!isDirty || isSaving}
             className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition disabled:opacity-50"
-            title="Reset ke data tersimpan"
+            title="Reset to saved data"
           >
             <RotateCcw className="w-4 h-4" />
             Reset
@@ -156,7 +156,7 @@ export default function StatsBannerSectionEditor({ onBack }: Props) {
             ) : (
               <Save className="w-4 h-4" />
             )}
-            {isSaving ? "Menyimpan..." : "Simpan"}
+            {isSaving ? "Saving..." : "Save"}
           </button>
         </div>
       </div>
@@ -165,7 +165,7 @@ export default function StatsBannerSectionEditor({ onBack }: Props) {
       {isLoading && (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="w-6 h-6 animate-spin text-[#ba8426]" />
-          <span className="ml-2 text-gray-500">Memuat data...</span>
+          <span className="ml-2 text-gray-500">Loading data...</span>
         </div>
       )}
 
@@ -186,7 +186,7 @@ export default function StatsBannerSectionEditor({ onBack }: Props) {
                     onClick={() => moveItem(index, "up")}
                     disabled={index === 0}
                     className="p-1 text-gray-400 hover:text-[#ba8426] disabled:opacity-30 transition"
-                    title="Pindah ke atas"
+                    title="Move up"
                   >
                     <MoveUp className="w-4 h-4" />
                   </button>
@@ -195,7 +195,7 @@ export default function StatsBannerSectionEditor({ onBack }: Props) {
                     onClick={() => moveItem(index, "down")}
                     disabled={index === items.length - 1}
                     className="p-1 text-gray-400 hover:text-[#ba8426] disabled:opacity-30 transition"
-                    title="Pindah ke bawah"
+                    title="Move down"
                   >
                     <MoveDown className="w-4 h-4" />
                   </button>
@@ -204,7 +204,7 @@ export default function StatsBannerSectionEditor({ onBack }: Props) {
                     onClick={() => removeItem(index)}
                     disabled={items.length <= 1}
                     className="p-1 text-gray-400 hover:text-red-500 disabled:opacity-30 transition ml-2"
-                    title="Hapus item"
+                    title="Delete item"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -232,12 +232,12 @@ export default function StatsBannerSectionEditor({ onBack }: Props) {
               {/* Title */}
               <div>
                 <label className="block text-xs font-medium text-gray-500 mb-1">
-                  Judul
+                  Title
                 </label>
                 <textarea
                   value={item.title}
                   onChange={(e) => updateItem(index, "title", e.target.value)}
-                  placeholder="Masukkan judul item..."
+                  placeholder="Enter an item title..."
                   rows={2}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#ba8426] focus:border-transparent resize-none"
                 />
@@ -246,12 +246,12 @@ export default function StatsBannerSectionEditor({ onBack }: Props) {
               {/* Description */}
               <div>
                 <label className="block text-xs font-medium text-gray-500 mb-1">
-                  Deskripsi
+                  Description
                 </label>
                 <textarea
                   value={item.description}
                   onChange={(e) => updateItem(index, "description", e.target.value)}
-                  placeholder="Masukkan deskripsi singkat..."
+                  placeholder="Enter a short description..."
                   rows={2}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#ba8426] focus:border-transparent resize-none"
                 />
@@ -269,7 +269,7 @@ export default function StatsBannerSectionEditor({ onBack }: Props) {
           className="flex items-center gap-2 px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-[#ba8426] hover:text-[#ba8426] transition w-full justify-center"
         >
           <Plus className="w-4 h-4" />
-          Tambah Item Baru
+          Add New Item
         </button>
       )}
 
@@ -277,7 +277,7 @@ export default function StatsBannerSectionEditor({ onBack }: Props) {
       {!isLoading && (
         <div className="border-t border-gray-200 pt-4">
           <p className="text-xs text-gray-400">
-            Style dan warna section ini sudah diatur dan tidak dapat diubah. Hanya konten yang bisa disesuaikan di sini.
+            The style and colors for this section are predefined and cannot be changed. Only the content can be customized here.
           </p>
         </div>
       )}

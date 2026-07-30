@@ -32,14 +32,14 @@ export default function LoginPage() {
     try {
       const data = await loginApi({ email, password });
 
-      // Simpan expiresAt di localStorage untuk pengecekan auto-logout
+      // Save expiresAt di localStorage untuk pengecekan auto-logout
       if (data.expiresAt) {
         localStorage.setItem("admin_expires_at", data.expiresAt);
       }
 
       router.push("/adminGoldenYellowTattoo");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Login gagal");
+      setError(err instanceof Error ? err.message : "Login failed");
     } finally {
       setLoading(false);
     }

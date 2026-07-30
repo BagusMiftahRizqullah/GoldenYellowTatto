@@ -30,7 +30,7 @@ const defaultItems: DefaultPortfolioItem[] = DEFAULT_IMAGES.map((n) => ({
   title: `Tattoo ${n}`,
   imageUrl: `/default-porto/tato${n}.webp`,
   category: 'Portfolio',
-  _isDefault: true, // flag agar tidak perlu resolveImageUrl via proxy
+  _isDefault: true, // Flag to skip resolveImageUrl through the proxy
 } as DefaultPortfolioItem));
 
 const defaults = {
@@ -123,7 +123,7 @@ export default function PortfolioSection({
   const sectionRef = useRef<HTMLElement>(null);
   const router = useRouter();
 
-  // Data site setting untuk judul & deskripsi section
+  // Data site setting untuk title & description section
   const { data: landingData } = usePublicLandingPageSection('landing_portfolio');
   const sectionData = { ...defaults, ...(landingData as Partial<typeof defaults>) };
 
@@ -149,14 +149,14 @@ export default function PortfolioSection({
     [portfolioRes, initialItems],
   );
 
-  // Ambil kategori portfolio dari API — selalu tampil agar filter button terlihat
+  // Ambil category portfolio dari API — selalu tampil agar filter button terlihat
   const { data: portfolioCategories } = usePublicPortfolioCategories({
     enabled: initialCategories.length === 0,
   });
   const categories: { id: string; name: string }[] =
     portfolioCategories ?? initialCategories;
 
-  // Kategori 1 baris + MORE dropdown
+  // Category 1 baris + MORE dropdown
   const MAX_VISIBLE = 4; // termasuk ALL
   const allCategories = ['All', ...categories.map((c) => c.id)];
   const visibleCategories = allCategories.slice(0, MAX_VISIBLE);
@@ -181,7 +181,7 @@ export default function PortfolioSection({
     return cat?.name?.toUpperCase() ?? id.toUpperCase();
   };
 
-  // Navigasi ke halaman /portfolio dengan query param selected
+  // Navigasi ke page /portfolio dengan query param selected
   const handleImageSelect = (id: string) => {
     router.push(`/portfolio?selected=${id}`);
   };
@@ -269,7 +269,7 @@ export default function PortfolioSection({
           </div>
         </div>
 
-        {/* Portfolio Grid dengan animasi fade-in saat filter berubah */}
+        {/* Portfolio grid with a fade-in animation when the filter changes */}
         <AnimatePresence mode="wait">
           <motion.div
             key={selectedCategory}
@@ -285,7 +285,7 @@ export default function PortfolioSection({
               ))}
             </div>
 
-            {/* Mobile: Snap-scroll pages, 6 items per page — fetch API saat user berinteraksi */}
+            {/* Mobile: snap-scroll pages, 6 items per page; fetch the API when the user interacts */}
             <div
               className="flex overflow-x-auto snap-x snap-mandatory lg:hidden pb-4 hide-scrollbar"
               onTouchStart={handleMobileInteraction}

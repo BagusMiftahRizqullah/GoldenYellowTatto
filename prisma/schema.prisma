@@ -40,7 +40,7 @@ model PortfolioItem {
   id          String   @id @default(cuid())
   title       String
   imageUrl    String
-  category    String             // e.g., Traditional, Realism, Fineline (deprecated, tetap ada untuk backward compat)
+  category    String             // e.g., Traditional, Realism, Fineline (deprecated, retained for backward compatibility)
   
   categoryId  String?
   portfolioCategory PortfolioCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
@@ -71,8 +71,8 @@ model Booking {
 
   style          String?
   placement      String?
-  sizeCategory   String?       // Snapshot ID kategori ukuran saat booking
-  sizeLabel      String?       // Snapshot label/kriteria agar histori tetap jelas
+  sizeCategory   String?       // Size category ID snapshot captured at booking time
+  sizeLabel      String?       // Label/criteria snapshot retained for clear history
   referenceImage String?       // Uploaded reference image URL
   details        String?       @db.Text
 

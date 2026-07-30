@@ -7,7 +7,7 @@ import {
 } from "@/lib/api-client";
 
 /**
- * Kompres gambar client-side menjadi max 2 MB.
+ * Kompres image client-side menjadi max 2 MB.
  */
 async function compressImage(file: File, maxSizeMB: number = 2): Promise<File> {
   if (file.size <= maxSizeMB * 1024 * 1024) return file;
@@ -42,7 +42,7 @@ async function compressImage(file: File, maxSizeMB: number = 2): Promise<File> {
         canvas.toBlob(
           (blob) => {
             if (!blob) {
-              reject(new Error("Gagal kompresi gambar"));
+              reject(new Error("Failed to compress the image"));
               return;
             }
 
@@ -66,7 +66,7 @@ async function compressImage(file: File, maxSizeMB: number = 2): Promise<File> {
 
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("Gagal membaca gambar"));
+      reject(new Error("Failed to read the image"));
     };
 
     img.src = url;

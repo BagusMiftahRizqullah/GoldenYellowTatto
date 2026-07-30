@@ -23,7 +23,7 @@ interface MediaLibraryProps {
   defaultPrefix?: string;
   /** @deprecated Gunakan defaultPrefix */
   prefix?: string;
-  /** Judul opsional untuk header */
+  /** Title opsional untuk header */
   title?: string;
   /** Jika true, memungkinkan multi-select */
   multiSelect?: boolean;
@@ -84,16 +84,16 @@ export default function MediaLibrary({
 
   const handleDelete = useCallback(
     async (objectName: string) => {
-      if (!confirm("Yakin ingin menghapus file ini?")) return;
+      if (!confirm("Are you sure you want to delete this file?")) return;
       try {
         await deleteMedia.mutateAsync(objectName);
-        showNotification("File berhasil dihapus", "success");
-        // Jika halaman kosong setelah delete, mundur satu halaman (kecuali halaman 1)
+        showNotification("File deleted successfully", "success");
+        // Jika page kosong setelah delete, mundur satu page (kecuali page 1)
         if (items.length === 1 && page > 1) {
           setPage(page - 1);
         }
       } catch {
-        showNotification("Gagal menghapus file", "error");
+        showNotification("Failed to delete the file", "error");
       }
     },
     [deleteMedia, showNotification, items.length, page]
@@ -101,16 +101,16 @@ export default function MediaLibrary({
 
   const handleDeleteSelected = useCallback(async () => {
     if (selected.size === 0) return;
-    if (!confirm(`Yakin ingin menghapus ${selected.size} file?`)) return;
+    if (!confirm(`Are you sure you want to delete ${selected.size} files?`)) return;
     try {
       for (const objectName of selected) {
         await deleteMedia.mutateAsync(objectName);
       }
       setSelected(new Set());
-      showNotification(`${selected.size} file berhasil dihapus`, "success");
+      showNotification(`${selected.size} files deleted successfully`, "success");
       refetch();
     } catch {
-      showNotification("Gagal menghapus beberapa file", "error");
+      showNotification("Failed to delete some files", "error");
     }
   }, [selected, deleteMedia, showNotification, refetch]);
 
@@ -154,15 +154,15 @@ export default function MediaLibrary({
         }
       }
 
-      // Hapus progress bar
+      // Delete progress bar
       setUploadProgress(null);
 
       if (successCount > 0) {
-        showNotification(`${successCount} file berhasil diupload`, "success");
+        showNotification(`${successCount} files uploaded successfully`, "success");
         refetch();
       }
       if (failCount > 0) {
-        showNotification(`${failCount} file gagal diupload`, "error");
+        showNotification(`${failCount} files failed to upload`, "error");
       }
 
       // Reset file input
@@ -177,9 +177,9 @@ export default function MediaLibrary({
     async (url: string) => {
       try {
         await navigator.clipboard.writeText(url);
-        showNotification("URL berhasil disalin", "success");
+        showNotification("URL copied successfully", "success");
       } catch {
-        showNotification("Gagal menyalin URL", "error");
+        showNotification("Failed to copy the URL", "error");
       }
     },
     [showNotification]
@@ -276,7 +276,7 @@ export default function MediaLibrary({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari file..."
+              placeholder="Search file..."
               className="w-full bg-white text-[#1A1A1A] pl-10 pr-4 py-2 rounded-lg border border-[#C4BCB3]/60 text-sm focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 placeholder:text-[#1A1A1A]/30"
             />
           </div>
@@ -301,7 +301,7 @@ export default function MediaLibrary({
           <div className="px-4 py-3 border-b border-[#C4BCB3]/10 bg-[#f5f3f0]/50 shrink-0">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-sm font-semibold text-[#1A1A1A]">
-                Mengupload file {uploadProgress.current} dari {uploadProgress.total}
+                Uploading file {uploadProgress.current} of {uploadProgress.total}
               </span>
               <span className="text-sm font-bold text-[#D4AF37]">
                 {uploadProgress.percent > 0
@@ -324,21 +324,21 @@ export default function MediaLibrary({
         {multiSelect && selected.size > 0 && (
           <div className="flex items-center justify-between px-4 py-2 bg-[#D4AF37]/10 border-b border-[#D4AF37]/20 shrink-0">
             <span className="text-sm text-[#D4AF37] font-extrabold">
-              {selected.size} file dipilih
+              {selected.size} files selected
             </span>
             <div className="flex items-center gap-2">
               <button
                 onClick={handleConfirmMultiSelect}
                 className="px-3 py-1 bg-[#D4AF37] hover:bg-[#c4a22e] text-black text-sm font-extrabold rounded-lg transition-colors"
               >
-                Pilih
+                Choose
               </button>
               <button
                 onClick={handleDeleteSelected}
                 disabled={deleteMedia.isPending}
                 className="px-3 py-1 bg-red-50 hover:bg-red-100 text-red-500 text-sm font-extrabold rounded-lg transition-colors border border-red-200"
               >
-                Hapus
+                Delete
               </button>
             </div>
           </div>
@@ -365,18 +365,18 @@ export default function MediaLibrary({
             </div>
           ) : isError ? (
             <div className="flex flex-col items-center justify-center py-20 text-[#1A1A1A]/40 gap-3">
-              <p>Gagal memuat media</p>
+              <p>Failed to load media</p>
               <button
                 onClick={() => refetch()}
                 className="px-4 py-2 bg-[#D4AF37] hover:bg-[#c4a22e] text-black rounded-lg text-sm font-extrabold transition-colors"
               >
-                Coba Lagi
+                Try Again
               </button>
             </div>
           ) : filteredItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-[#1A1A1A]/30 gap-2">
               <Images className="w-12 h-12 opacity-30" />
-              <p>{search ? "Tidak ada file yang cocok" : "Belum ada file di folder ini"}</p>
+              <p>{search ? "No matching files" : "There are no files in this folder yet"}</p>
             </div>
           ) : (
             <>
@@ -388,8 +388,8 @@ export default function MediaLibrary({
                     className="text-xs text-[#D4AF37] hover:text-[#c4a22e] font-extrabold transition-colors"
                   >
                     {selected.size === filteredItems.length
-                      ? "Batalkan pilih semua"
-                      : "Pilih semua"}
+                      ? "Deselect all"
+                      : "Select all"}
                   </button>
                 </div>
               )}
@@ -434,7 +434,7 @@ export default function MediaLibrary({
                         }}
                         disabled={deleteMedia.isPending}
                         className="p-1.5 bg-red-500/90 rounded-lg text-white hover:bg-red-600 transition-colors"
-                        title="Hapus"
+                        title="Delete"
                       >
                         {deleteMedia.isPending ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -469,8 +469,8 @@ export default function MediaLibrary({
           <div className="flex items-center justify-between px-5 py-3 border-t border-[#C4BCB3]/10 shrink-0 bg-[#f5f3f0]/50">
             <span className="text-sm text-[#1A1A1A]/40">
               {total > 0
-                ? `Menampilkan ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, total)} dari ${total}`
-                : "Tidak ada data"}
+                ? `Showing ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, total)} of ${total}`
+                : "No data"}
             </span>
             <div className="flex items-center gap-1">
               <button
@@ -481,7 +481,7 @@ export default function MediaLibrary({
                 <ChevronLeft className="w-4 h-4" />
               </button>
 
-              {/* Halaman Pertama */}
+              {/* Page Pertama */}
               {page > 3 && (
                 <>
                   <button
@@ -496,7 +496,7 @@ export default function MediaLibrary({
                 </>
               )}
 
-              {/* Halaman Sekitar */}
+              {/* Page Sekitar */}
               {Array.from({ length: totalPages }, (_, i) => i + 1)
                 .filter((p) => Math.abs(p - page) <= 2)
                 .map((p) => (
@@ -514,7 +514,7 @@ export default function MediaLibrary({
                   </button>
                 ))}
 
-              {/* Halaman Terakhir */}
+              {/* Page Terakhir */}
               {page < totalPages - 2 && (
                 <>
                   {page < totalPages - 3 && (

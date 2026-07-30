@@ -85,9 +85,9 @@ export default function CTASectionEditor({ onBack }: Props) {
     setMessage(null);
     try {
       await saveMutation.mutateAsync({ section: "cta", data: cta as unknown as Record<string, unknown> });
-      setMessage({ type: "success", text: "CTA section berhasil disimpan!" });
+      setMessage({ type: "success", text: "CTA section saved successfully!" });
     } catch {
-      setMessage({ type: "error", text: "Gagal menyimpan data" });
+      setMessage({ type: "error", text: "Failed to save data" });
     } finally {
       setTimeout(() => setMessage(null), 3000);
     }
@@ -175,12 +175,12 @@ export default function CTASectionEditor({ onBack }: Props) {
             )}
             {cta.bgImagePath && (
               <div className="mt-1 text-[10px] text-[#0f0b0a]/40 truncate">
-                Path tersimpan: <span className="font-mono text-[#ba8426]/60">{cta.bgImagePath}</span>
+                Saved path: <span className="font-mono text-[#ba8426]/60">{cta.bgImagePath}</span>
               </div>
             )}
             {!cta.bgImagePath && (
               <p className="mt-2 text-[11px] text-[#0f0b0a]/40">
-                Gunakan gambar dari Media Library atau masukkan path manual. Jika kosong, akan menggunakan warna solid.
+                Choose an image from the Media Library or enter a path manually. If left blank, a solid color will be used.
               </p>
             )}
           </div>
@@ -191,7 +191,7 @@ export default function CTASectionEditor({ onBack }: Props) {
           {/* Title */}
           <div className="space-y-3">
             <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60">
-              Judul
+              Title
             </label>
             <input
               type="text"
@@ -200,15 +200,15 @@ export default function CTASectionEditor({ onBack }: Props) {
               className="w-full px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-sm text-[#0f0b0a] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all"
             />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-lg border border-[#ba8426]/10 bg-[#f4efed]/30">
-              <ColorPicker label="Warna Judul" value={cta.titleColor} onChange={(v) => updateCta("titleColor", v)} />
-              <FontSelector label="Font Judul" value={cta.titleFont} onChange={(v) => updateCta("titleFont", v)} />
+              <ColorPicker label="Color Title" value={cta.titleColor} onChange={(v) => updateCta("titleColor", v)} />
+              <FontSelector label="Font Title" value={cta.titleFont} onChange={(v) => updateCta("titleFont", v)} />
             </div>
           </div>
 
           {/* Description */}
           <div className="space-y-3">
             <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60">
-              Deskripsi
+              Description
             </label>
             <textarea
               value={cta.description}
@@ -217,8 +217,8 @@ export default function CTASectionEditor({ onBack }: Props) {
               className="w-full px-3 py-2.5 rounded-lg border border-[#ba8426]/20 bg-[#f4efed]/50 text-sm text-[#0f0b0a] focus:outline-none focus:border-[#ba8426] focus:ring-1 focus:ring-[#ba8426]/20 transition-all resize-none"
             />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-lg border border-[#ba8426]/10 bg-[#f4efed]/30">
-              <ColorPicker label="Warna Deskripsi" value={cta.descriptionColor} onChange={(v) => updateCta("descriptionColor", v)} />
-              <FontSelector label="Font Deskripsi" value={cta.descriptionFont} onChange={(v) => updateCta("descriptionFont", v)} />
+              <ColorPicker label="Description Color" value={cta.descriptionColor} onChange={(v) => updateCta("descriptionColor", v)} />
+              <FontSelector label="Description Font" value={cta.descriptionFont} onChange={(v) => updateCta("descriptionFont", v)} />
             </div>
           </div>
 
@@ -229,7 +229,7 @@ export default function CTASectionEditor({ onBack }: Props) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
-                Teks Tombol
+                Button Text
               </label>
               <input
                 type="text"
@@ -240,7 +240,7 @@ export default function CTASectionEditor({ onBack }: Props) {
             </div>
             <div>
               <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
-                URL Tombol
+                Button URL
               </label>
               <input
                 type="text"
@@ -307,7 +307,7 @@ export default function CTASectionEditor({ onBack }: Props) {
               ) : (
                 <Save size={14} />
               )}
-              {saveMutation.isPending ? "Menyimpan..." : "Simpan"}
+              {saveMutation.isPending ? "Saving..." : "Save"}
             </button>
             <button
               onClick={handleReset}
@@ -315,7 +315,7 @@ export default function CTASectionEditor({ onBack }: Props) {
               className="flex items-center gap-2 border border-[#0f0b0a]/10 hover:border-[#ba8426]/40 text-[#0f0b0a]/60 hover:text-[#ba8426] text-[11px] font-bold tracking-[0.1em] uppercase px-6 py-2.5 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <RotateCcw size={14} />
-              Reset Default
+              Reset to Default
             </button>
           </div>
         </div>
@@ -326,7 +326,7 @@ export default function CTASectionEditor({ onBack }: Props) {
         open={mediaOpen}
         onClose={() => setMediaOpen(false)}
         onSelect={handleMediaSelect}
-        title="Pilih Background CTA"
+        title="Choose Background CTA"
         prefix="landing/"
       />
     </div>

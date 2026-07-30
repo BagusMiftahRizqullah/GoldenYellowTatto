@@ -60,7 +60,7 @@ export async function GET(req: NextRequest) {
     );
   } catch (error) {
     console.error("Get portfolios error:", error);
-    return NextResponse.json({ error: "Gagal mengambil data portofolio" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to retrieve portfolio data" }, { status: 500 });
   }
 }
 
@@ -79,16 +79,16 @@ export async function POST(req: NextRequest) {
 
     if (!title || !imageUrl || (!finalCategory && !finalCategoryId)) {
       return NextResponse.json(
-        { error: "Title, imageUrl, dan category/kategori wajib diisi" },
+        { error: "Title, imageUrl, and category are required" },
         { status: 400 }
       );
     }
 
-    // Jika categoryId diberikan, cari nama kategorinya untuk mengisi field `category` (backward compat)
+    // Jika categoryId diberikan, cari name categorynya untuk mengisi field `category` (backward compat)
     if (finalCategoryId && !finalCategory) {
       const cat = await prisma.portfolioCategory.findUnique({ where: { id: finalCategoryId } });
       if (!cat) {
-        return NextResponse.json({ error: "Kategori tidak ditemukan" }, { status: 400 });
+        return NextResponse.json({ error: "Category not found" }, { status: 400 });
       }
       finalCategory = cat.name;
     }
@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
     if (!finalArtistId) {
       const artist = await prisma.artist.findFirst({ orderBy: { createdAt: "asc" } });
       if (!artist) {
-        return NextResponse.json({ error: "Tidak ada artist tersedia" }, { status: 400 });
+        return NextResponse.json({ error: "No artists are available" }, { status: 400 });
       }
       finalArtistId = artist.id;
     }
@@ -129,7 +129,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("Create portfolio error:", message);
-    return NextResponse.json({ error: "Gagal membuat portofolio", detail: message }, { status: 500 });
+    return NextResponse.json({ error: "Failed to create the portfolio item", detail: message }, { status: 500 });
   }
 }
 
@@ -142,7 +142,7 @@ export async function PUT(req: NextRequest) {
 
     const { id, title, imageUrl, category, categoryId, artistId } = await req.json();
     if (!id) {
-      return NextResponse.json({ error: "ID portofolio wajib diisi" }, { status: 400 });
+      return NextResponse.json({ error: "Portfolio ID is required" }, { status: 400 });
     }
 
     const updateData: Record<string, unknown> = {};
@@ -176,7 +176,7 @@ export async function PUT(req: NextRequest) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("Update portfolio error:", message);
-    return NextResponse.json({ error: "Gagal update portofolio", detail: message }, { status: 500 });
+    return NextResponse.json({ error: "Failed to update the portfolio item", detail: message }, { status: 500 });
   }
 }
 
@@ -189,13 +189,13 @@ export async function DELETE(req: NextRequest) {
 
     const { id } = await req.json();
     if (!id) {
-      return NextResponse.json({ error: "ID portofolio wajib diisi" }, { status: 400 });
+      return NextResponse.json({ error: "Portfolio ID is required" }, { status: 400 });
     }
 
     await prisma.portfolioItem.delete({ where: { id } });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Delete portfolio error:", error);
-    return NextResponse.json({ error: "Gagal menghapus portofolio" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to delete the portfolio item" }, { status: 500 });
   }
 }

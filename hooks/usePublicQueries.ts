@@ -128,7 +128,7 @@ export function useCalendarSlots(date: string) {
     queryKey: publicKeys.calendarSlots(date),
     queryFn: () => fetchCalendarSlots(date),
     enabled: !!date,
-    staleTime: 30 * 1000, // 30 detik agar slot selalu fresh
+    staleTime: 30 * 1000, // 30 seconds so slots stay fresh
   });
 }
 

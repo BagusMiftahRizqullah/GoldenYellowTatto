@@ -18,14 +18,14 @@ export async function GET(
     });
 
     if (!blog) {
-      return NextResponse.json({ error: "Blog tidak ditemukan" }, { status: 404 });
+      return NextResponse.json({ error: "Blog post not found" }, { status: 404 });
     }
 
     return NextResponse.json(blog);
   } catch (error) {
     console.error("Get blog error:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil data blog" },
+      { error: "Failed to retrieve blog data" },
       { status: 500 }
     );
   }
@@ -45,7 +45,7 @@ export async function PUT(
     const { slug } = await params;
     const data = await req.json();
 
-    // Hapus slug dari data agar tidak mencoba update slug (immutable)
+    // Delete slug dari data agar tidak mencoba update slug (immutable)
     const { slug: _, categoryIds, ...updateData } = data;
 
     // Handle categories update if categoryIds provided
@@ -76,7 +76,7 @@ export async function PUT(
   } catch (error) {
     console.error("Update blog error:", error);
     return NextResponse.json(
-      { error: "Gagal mengupdate blog" },
+      { error: "Failed to update the blog post" },
       { status: 500 }
     );
   }
@@ -100,7 +100,7 @@ export async function DELETE(
   } catch (error) {
     console.error("Delete blog error:", error);
     return NextResponse.json(
-      { error: "Gagal menghapus blog" },
+      { error: "Failed to delete the blog post" },
       { status: 500 }
     );
   }

@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
     const contentLength = Number(req.headers.get("content-length") || 0);
     if (contentLength > MAX_REQUEST_SIZE) {
       return NextResponse.json(
-        { error: "Ukuran file maksimal 10MB" },
+        { error: "Maximum file size is 10 MB" },
         { status: 413 },
       );
     }
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
         Math.ceil((rateLimit.resetAt - Date.now()) / 1000),
       );
       return NextResponse.json(
-        { error: "Terlalu banyak upload. Silakan coba lagi beberapa saat." },
+        { error: "Too many uploads. Please try again shortly." },
         { status: 429, headers: { "Retry-After": String(retryAfter) } },
       );
     }
@@ -90,21 +90,21 @@ export async function POST(req: NextRequest) {
 
     if (!(file instanceof File)) {
       return NextResponse.json(
-        { error: "File gambar wajib diupload" },
+        { error: "An image file must be uploaded" },
         { status: 400 },
       );
     }
 
     if (!isUploadPurpose(purpose)) {
       return NextResponse.json(
-        { error: "Tujuan upload tidak valid" },
+        { error: "Invalid upload destination" },
         { status: 400 },
       );
     }
 
     if (file.size <= 0 || file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
-        { error: "Ukuran file maksimal 10MB" },
+        { error: "Maximum file size is 10 MB" },
         { status: 413 },
       );
     }
@@ -114,7 +114,7 @@ export async function POST(req: NextRequest) {
 
     if (!detectedType) {
       return NextResponse.json(
-        { error: "Format gambar tidak valid. Gunakan JPEG, PNG, atau WebP." },
+        { error: "Invalid image format. Use JPEG, PNG, or WebP." },
         { status: 415 },
       );
     }
@@ -162,7 +162,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("Public booking upload error:", error);
     return NextResponse.json(
-      { error: "Gagal mengupload gambar booking" },
+      { error: "Failed to upload the booking image" },
       { status: 500 },
     );
   }

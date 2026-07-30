@@ -44,7 +44,7 @@ const defaults: HeroData = {
   descriptionFont: "font-sans",
   primaryButtonText: "Book Consultation",
   primaryButtonLink: "/booking",
-  secondaryButtonText: "View Portofolio",
+  secondaryButtonText: "View Portfolio",
   secondaryButtonLink: "/portfolio",
 };
 
@@ -131,7 +131,7 @@ export default function HeroSection({
         />
       </div>
 
-      {/* Background: Video — tampil di atas image saat sudah siap */}
+      {/* Background video shown above the image once ready */}
       {isVideoMode && (
         <video
           key={hero.backgroundVideo}

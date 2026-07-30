@@ -69,9 +69,9 @@ export default function StudioSectionEditor({ onBack }: Props) {
     setMessage("");
     try {
       await saveMutation.mutateAsync({ section: "studio", data: data as unknown as Record<string, unknown> });
-      setMessage("✅ Studio berhasil disimpan");
+      setMessage("✅ Studio saved successfully");
     } catch {
-      setMessage("❌ Gagal menyimpan");
+      setMessage("❌ Failed to save");
     } finally {
       setTimeout(() => setMessage(""), 3000);
     }
@@ -93,7 +93,7 @@ export default function StudioSectionEditor({ onBack }: Props) {
           className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50 hover:text-[#ba8426] mb-6 transition-colors"
         >
           <ArrowLeft size={14} />
-          Kembali ke Menu Appearance
+          Back to the Appearance menu
         </button>
       )}
 
@@ -102,7 +102,7 @@ export default function StudioSectionEditor({ onBack }: Props) {
 
         {/* Title */}
         <div className="space-y-2">
-          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Judul</label>
+          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Title</label>
           <input
             type="text"
             value={data.title}
@@ -110,14 +110,14 @@ export default function StudioSectionEditor({ onBack }: Props) {
             className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
           />
           <div className="flex gap-4">
-            <ColorPicker value={data.titleColor} onChange={(v) => setData({ ...data, titleColor: v })} label="Warna" />
+            <ColorPicker value={data.titleColor} onChange={(v) => setData({ ...data, titleColor: v })} label="Color" />
             <FontSelector value={data.titleFont} onChange={(v) => setData({ ...data, titleFont: v })} label="Font" />
           </div>
         </div>
 
         {/* Description */}
         <div className="space-y-2">
-          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Deskripsi</label>
+          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Description</label>
           <textarea
             value={data.description}
             onChange={(e) => setData({ ...data, description: e.target.value })}
@@ -125,14 +125,14 @@ export default function StudioSectionEditor({ onBack }: Props) {
             className="w-full px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426] resize-none"
           />
           <div className="flex gap-4">
-            <ColorPicker value={data.descriptionColor} onChange={(v) => setData({ ...data, descriptionColor: v })} label="Warna" />
+            <ColorPicker value={data.descriptionColor} onChange={(v) => setData({ ...data, descriptionColor: v })} label="Color" />
             <FontSelector value={data.descriptionFont} onChange={(v) => setData({ ...data, descriptionFont: v })} label="Font" />
           </div>
         </div>
 
         {/* Image */}
         <div className="space-y-2">
-          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Gambar</label>
+          <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">Image</label>
           <div className="flex gap-3 items-center">
             <input
               type="text"
@@ -144,7 +144,7 @@ export default function StudioSectionEditor({ onBack }: Props) {
               onClick={() => setMediaOpen(true)}
               className="px-4 py-2 text-[11px] font-bold tracking-[0.1em] uppercase bg-[#0f0b0a]/5 hover:bg-[#ba8426] hover:text-white rounded-lg transition-colors"
             >
-              Pilih Media
+              Choose Media
             </button>
           </div>
         </div>
@@ -174,7 +174,7 @@ export default function StudioSectionEditor({ onBack }: Props) {
                   setData({ ...data, features });
                 }}
                 className="col-span-4 px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
-                placeholder="Judul"
+                placeholder="Title"
               />
               <input
                 type="text"
@@ -185,7 +185,7 @@ export default function StudioSectionEditor({ onBack }: Props) {
                   setData({ ...data, features });
                 }}
                 className="col-span-5 px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
-                placeholder="Deskripsi"
+                placeholder="Description"
               />
               <button
                 onClick={() =>
@@ -210,7 +210,7 @@ export default function StudioSectionEditor({ onBack }: Props) {
             className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#ba8426] hover:text-[#d4a03c]"
           >
             <Plus size={14} />
-            Tambah Fitur
+            Add Feature
           </button>
         </div>
 
@@ -221,7 +221,7 @@ export default function StudioSectionEditor({ onBack }: Props) {
             className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/40 hover:text-[#ba8426] transition-colors"
           >
             <RotateCcw size={14} />
-            Reset ke Default
+            Reset to Default
           </button>
           <div className="flex items-center gap-4">
             {message && <span className="text-xs text-[#0f0b0a]/60">{message}</span>}
@@ -235,7 +235,7 @@ export default function StudioSectionEditor({ onBack }: Props) {
               ) : (
                 <Save size={14} />
               )}
-              Simpan
+              Save
             </button>
           </div>
         </div>

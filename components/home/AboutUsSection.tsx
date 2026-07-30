@@ -193,7 +193,7 @@ export default function AboutUsSection() {
 
           {totalReviews !== undefined && (
             <p className="text-sm text-foreground/50 mb-4">
-              Berdasarkan {totalReviews.toLocaleString('id-ID')} ulasan Google
+              Based on {totalReviews.toLocaleString('en-US')} Google reviews
             </p>
           )}
 

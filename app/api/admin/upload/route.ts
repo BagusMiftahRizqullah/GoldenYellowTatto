@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const file = formData.get("file") as File;
     if (!file) {
-      return NextResponse.json({ error: "File wajib diupload" }, { status: 400 });
+      return NextResponse.json({ error: "A file must be uploaded" }, { status: 400 });
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -37,6 +37,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ url, filename });
   } catch (error) {
     console.error("Upload error:", error);
-    return NextResponse.json({ error: "Gagal upload file" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to upload the file" }, { status: 500 });
   }
 }

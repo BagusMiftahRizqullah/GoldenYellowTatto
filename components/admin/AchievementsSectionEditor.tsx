@@ -60,9 +60,9 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
     setMessage("");
     try {
       await saveMutation.mutateAsync({ section: "achievements", data: data as unknown as Record<string, unknown> });
-      setMessage("✅ Achievements berhasil disimpan");
+      setMessage("✅ Achievements saved successfully");
     } catch {
-      setMessage("❌ Gagal menyimpan");
+      setMessage("❌ Failed to save");
     } finally {
       setTimeout(() => setMessage(""), 3000);
     }
@@ -84,7 +84,7 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
           className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50 hover:text-[#ba8426] mb-6 transition-colors"
         >
           <ArrowLeft size={14} />
-          Kembali ke Menu Appearance
+          Back to the Appearance menu
         </button>
       )}
 
@@ -94,7 +94,7 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
         {/* Title */}
         <div className="space-y-2">
           <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">
-            Judul
+            Title
           </label>
           <input
             type="text"
@@ -108,7 +108,7 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-2">
             <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">
-              Warna Judul
+              Color Title
             </label>
             <ColorPicker
               label=""
@@ -118,7 +118,7 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
           </div>
           <div className="space-y-2">
             <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">
-              Font Judul
+              Font Title
             </label>
             <FontSelector
               label=""
@@ -131,7 +131,7 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
         {/* Items */}
         <div className="space-y-3">
           <label className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50">
-            Item Pencapaian (Tahun - Judul - Subtitle)
+            Item Pencapaian (Tahun - Title - Subtitle)
           </label>
           {data.items.map((item, i) => (
             <div key={i} className="flex gap-3 items-center">
@@ -155,7 +155,7 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
                   setData({ ...data, items });
                 }}
                 className="flex-1 px-3 py-2 text-sm border border-[#0f0b0a]/10 rounded-lg focus:outline-none focus:border-[#ba8426]"
-                placeholder="Judul"
+                placeholder="Title"
               />
               <input
                 type="text"
@@ -191,7 +191,7 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
             className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#ba8426] hover:text-[#d4a03c]"
           >
             <Plus size={14} />
-            Tambah Item
+            Add Item
           </button>
         </div>
 
@@ -202,7 +202,7 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
             className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/40 hover:text-[#ba8426] transition-colors"
           >
             <RotateCcw size={14} />
-            Reset ke Default
+            Reset to Default
           </button>
           <div className="flex items-center gap-4">
             {message && <span className="text-xs text-[#0f0b0a]/60">{message}</span>}
@@ -216,7 +216,7 @@ export default function AchievementsSectionEditor({ onBack }: Props) {
               ) : (
                 <Save size={14} />
               )}
-              Simpan
+              Save
             </button>
           </div>
         </div>

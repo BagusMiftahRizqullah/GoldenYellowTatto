@@ -21,7 +21,7 @@ const defaultData: Record<string, Record<string, unknown>> = {
     descriptionFont: "font-sans",
     primaryButtonText: "Book Consultation",
     primaryButtonLink: "/booking",
-    secondaryButtonText: "View Portofolio",
+    secondaryButtonText: "View Portfolio",
     secondaryButtonLink: "/portfolio",
   },
   artists: {},
@@ -153,7 +153,7 @@ const defaultData: Record<string, Record<string, unknown>> = {
     title: "PORTFOLIO",
     titleColor: "#ffffff",
     titleFont: "font-serif",
-    description: "Jelajahi karya-karya terbaik kami. Setiap tato dibuat dengan dedikasi, presisi, dan sentuhan artistik dari seniman berpengalaman.",
+    description: "Explore our finest work. Every tattoo is created with dedication, precision, and the artistic touch of experienced artists.",
     descriptionColor: "#ffffff",
     descriptionFont: "font-sans",
   },
@@ -246,7 +246,7 @@ export async function GET(
 
     if (!defaultData[section]) {
       return NextResponse.json(
-        { success: false, error: "Section tidak ditemukan" },
+        { success: false, error: "Section not found" },
         { status: 404 }
       );
     }
@@ -280,7 +280,7 @@ export async function GET(
   } catch (error) {
     console.error(`❌ GET landing-page/[section] error:`, error);
     return NextResponse.json(
-      { success: false, error: "Gagal mengambil data section" },
+      { success: false, error: "Failed to retrieve section data" },
       { status: 500 }
     );
   }

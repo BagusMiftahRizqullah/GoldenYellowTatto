@@ -97,14 +97,14 @@ export default function PaymentStep({
               {depositTier.name} — {depositTier.description}
             </p>
             <p className="leading-relaxed">
-              Silakan transfer deposit minimum sebesar{" "}
+              Please transfer the minimum deposit of{" "}
               <strong>{formatRupiah(depositTier.amount)}</strong> ke:
             </p>
             {depositTier.maxAmount && depositTier.maxAmount > depositTier.amount && (
               <p className="text-[10px] sm:text-xs text-[#1a1512]/55 leading-relaxed">
-                Kategori ini memiliki rentang DP {formatDepositRange(depositTier)}.
-                Nominal awal yang dibayarkan adalah nilai minimum; studio akan
-                mengonfirmasi penyesuaian berdasarkan desain dan coverage final.
+                This category has a deposit range of {formatDepositRange(depositTier)}.
+                The initial payment is the minimum amount; the studio will
+                confirm any adjustment based on the final design and coverage.
               </p>
             )}
 
@@ -130,7 +130,7 @@ export default function PaymentStep({
             ) : (
               <div className="bg-white p-3 md:p-4 border border-[#ba8426]/10 rounded-sm">
                 <p className="text-[11px] sm:text-sm text-[#1a1512]/50 italic">
-                  Belum ada metode pembayaran yang tersedia. Silakan hubungi studio untuk informasi lebih lanjut.
+                  No payment methods are currently available. Please contact the studio for more information.
                 </p>
               </div>
             )}
@@ -142,10 +142,10 @@ export default function PaymentStep({
         </div>
       </div>
 
-      {/* Upload Bukti Transfer */}
+      {/* Upload Transfer Receipt */}
       <div>
         <label className="block text-[10px] sm:text-[11px] md:text-xs font-extrabold uppercase tracking-[0.12em] sm:tracking-[0.15em] md:tracking-[0.18em] text-[#A89F91] mb-1.5 sm:mb-2 md:mb-3 font-sans">
-          Upload Bukti Transfer Deposit *
+          Upload Deposit Transfer Receipt *
         </label>
         <div
           onClick={() => fileRef.current?.click()}
@@ -173,7 +173,7 @@ export default function PaymentStep({
                 decoding="async"
               />
               <p className="text-[10px] sm:text-xs md:text-sm text-[#A89F91] font-sans">
-                Klik untuk mengganti gambar
+                Click to replace the image
               </p>
             </div>
           ) : (
@@ -193,7 +193,7 @@ export default function PaymentStep({
                 />
               </svg>
               <span className="text-[10px] sm:text-[11px] md:text-sm font-bold uppercase tracking-[0.12em] sm:tracking-[0.15em] md:tracking-[0.18em] text-[#A89F91] font-sans">
-                Upload bukti transfer
+                Upload transfer receipt
               </span>
               <span className="text-[9px] sm:text-[10px] md:text-xs text-[#A89F91]/50 font-sans">
                 JPG, PNG, WebP (Max 10MB)

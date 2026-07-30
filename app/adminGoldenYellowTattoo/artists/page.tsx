@@ -164,7 +164,7 @@ export default function ArtistsPage() {
 
       {/* Artists Grid */}
       {isLoading ? (
-        <Loading message="Memuat daftar artist..." />
+        <Loading message="Loading artist list..." />
       ) : artists.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-xl border border-dashed border-[#ba8426]/20">
           <Users size={40} className="mx-auto text-[#ba8426]/30" />

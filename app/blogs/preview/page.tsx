@@ -154,12 +154,12 @@ export default function BlogPreviewPage() {
       {/* ============================================= */}
       <div className="container mx-auto px-4 lg:px-12 mb-10">
         <div className="max-w-3xl mx-auto">
-          {/* Kategori */}
+          {/* Category */}
           <div className="mb-4">
             <TagPill>Preview</TagPill>
           </div>
 
-          {/* Judul */}
+          {/* Title */}
           <h1 className="text-[1.8rem] md:text-[2.5rem] lg:text-[3rem] font-serif font-bold text-[#000000] tracking-tight leading-tight mb-6">
             {data.title || "Untitled Blog"}
           </h1>
@@ -193,7 +193,7 @@ export default function BlogPreviewPage() {
       {/* ============================================= */}
       <article className="container mx-auto px-4 lg:px-12 pb-16 md:pb-24">
         <div className="max-w-3xl mx-auto">
-          {/* Excerpt (dalam blockquote style jika ada) */}
+          {/* Excerpt in blockquote style when present */}
           {data.excerpt && (
             <div className="mt-8 mb-10 border-l-[3px] border-[#C4BCB3] pl-6 md:pl-8 py-2">
               <p className="text-[15px] md:text-base font-serif italic text-[#1A1A1A]/70 leading-relaxed md:leading-[1.85]">
@@ -202,7 +202,7 @@ export default function BlogPreviewPage() {
             </div>
           )}
 
-          {/* Konten HTML dari RichTextEditor */}
+          {/* HTML content from RichTextEditor */}
           <div
             className="blog-content prose prose-lg max-w-none prose-headings:font-serif prose-headings:text-[#1A1A1A] prose-headings:tracking-wide prose-h2:text-xl md:prose-h2:text-2xl prose-p:text-[15px] md:prose-p:text-base prose-p:font-sans prose-p:text-[#555] prose-p:leading-relaxed md:prose-p:leading-[1.85] prose-p:mb-5 prose-a:text-[#D4AF37] prose-img:max-w-full prose-img:my-8 prose-strong:text-[#1A1A1A] prose-ul:text-[#555] prose-ol:text-[#555]"
             dangerouslySetInnerHTML={{
@@ -235,7 +235,7 @@ export default function BlogPreviewPage() {
       </article>
 
       {/* ============================================= */}
-      {/* CTA BANNER (sama persis dengan halaman publik) */}
+      {/* CTA banner matching the public page */}
       {/* ============================================= */}
       <section className="py-16 md:py-20 bg-[#ede8e1]">
         <div className="container mx-auto px-4 lg:px-12 text-center">

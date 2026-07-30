@@ -424,7 +424,7 @@ export default function BookingsPage() {
               {selectedBooking.dpProofUrl && (
                 <div>
                   <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase block mb-1">
-                    Bukti Pembayaran DP:
+                    Deposit Payment Proof:
                   </span>
                   <img
                     src={toProxyUrl(selectedBooking.dpProofUrl) || selectedBooking.dpProofUrl}

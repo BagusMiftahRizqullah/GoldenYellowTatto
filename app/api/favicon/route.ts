@@ -88,7 +88,7 @@ export async function GET(_req: NextRequest) {
   } catch (error) {
     console.error("Favicon error:", error);
     return NextResponse.json(
-      { error: "Gagal memuat favicon" },
+      { error: "Failed to load the favicon" },
       { status: 500 }
     );
   }

@@ -19,7 +19,7 @@ const defaultData: Record<string, Record<string, unknown>> = {
     descriptionFont: "font-sans",
     primaryButtonText: "Book Consultation",
     primaryButtonLink: "/booking",
-    secondaryButtonText: "View Portofolio",
+    secondaryButtonText: "View Portfolio",
     secondaryButtonLink: "/portfolio",
   },
   artists: {},
@@ -602,7 +602,7 @@ export async function GET(
 
     if (!defaultData[section]) {
       return NextResponse.json(
-        { error: "Section tidak ditemukan" },
+        { error: "Section not found" },
         { status: 404 }
       );
     }
@@ -622,8 +622,8 @@ export async function GET(
 
       const mappedArtists = artists.map((a) => ({
         ...a,
-        photo: a.image,       // alias untuk komponen yang menggunakan "photo"
-        role: a.specialty,    // alias untuk komponen yang menggunakan "role"
+        photo: a.image,       // Alias for components that use "photo"
+        role: a.specialty,    // Alias for components that use "role"
       }));
 
       return NextResponse.json({
@@ -649,7 +649,7 @@ export async function PUT(
 
     if (!defaultData[section]) {
       return NextResponse.json(
-        { error: "Section tidak ditemukan" },
+        { error: "Section not found" },
         { status: 404 }
       );
     }
@@ -668,7 +668,7 @@ export async function PUT(
   } catch (error) {
     console.error(`PUT landing-page/[section] error:`, error);
     return NextResponse.json(
-      { error: "Gagal menyimpan data section" },
+      { error: "Failed to save data section" },
       { status: 500 }
     );
   }

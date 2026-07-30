@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-// GET: Ambil semua blog kategori
+// GET: Ambil semua blog category
 export async function GET() {
   try {
     const blogCategories = await prisma.blogCategory.findMany({
@@ -12,18 +12,18 @@ export async function GET() {
   } catch (error) {
     console.error("Get blog categories error:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil data blog kategori" },
+      { error: "Failed to retrieve blog category data" },
       { status: 500 }
     );
   }
 }
 
-// POST: Tambah blog kategori baru
+// POST: Add blog category baru
 export async function POST(req: NextRequest) {
   try {
     const { name, slug } = await req.json();
     if (!name) {
-      return NextResponse.json({ error: "Nama blog kategori wajib diisi" }, { status: 400 });
+      return NextResponse.json({ error: "Blog category name is required" }, { status: 400 });
     }
 
     const blogCategory = await prisma.blogCategory.create({
@@ -33,19 +33,19 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("Create blog category error:", error);
     return NextResponse.json(
-      { error: "Gagal membuat blog kategori" },
+      { error: "Failed to create the blog category" },
       { status: 500 }
     );
   }
 }
 
-// PUT: Edit blog kategori
+// PUT: Edit blog category
 export async function PUT(req: NextRequest) {
   try {
     const { id, name, slug } = await req.json();
     if (!id || !name) {
       return NextResponse.json(
-        { error: "ID dan nama wajib diisi" },
+        { error: "ID and name are required" },
         { status: 400 }
       );
     }
@@ -58,18 +58,18 @@ export async function PUT(req: NextRequest) {
   } catch (error) {
     console.error("Update blog category error:", error);
     return NextResponse.json(
-      { error: "Gagal mengupdate blog kategori" },
+      { error: "Failed to update the blog category" },
       { status: 500 }
     );
   }
 }
 
-// DELETE: Hapus blog kategori
+// DELETE: Delete blog category
 export async function DELETE(req: NextRequest) {
   try {
     const { id } = await req.json();
     if (!id) {
-      return NextResponse.json({ error: "ID blog kategori wajib diisi" }, { status: 400 });
+      return NextResponse.json({ error: "Blog category ID is required" }, { status: 400 });
     }
 
     await prisma.blogCategory.delete({ where: { id } });
@@ -77,7 +77,7 @@ export async function DELETE(req: NextRequest) {
   } catch (error) {
     console.error("Delete blog category error:", error);
     return NextResponse.json(
-      { error: "Gagal menghapus blog kategori" },
+      { error: "Failed to delete the blog category" },
       { status: 500 }
     );
   }

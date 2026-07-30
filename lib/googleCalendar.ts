@@ -10,7 +10,7 @@ import { prisma } from "@/lib/prisma";
  *
  * 1. BUAT SERVICE ACCOUNT di Google Cloud Console:
  *    - Buka https://console.cloud.google.com
- *    - Pilih/buat project → APIs & Services → Enable Google Calendar API
+ *    - Choose/buat project → APIs & Services → Enable Google Calendar API
  *    - IAM & Admin → Service Accounts → Create Service Account
  *    - Download JSON key
  *
@@ -23,7 +23,7 @@ import { prisma } from "@/lib/prisma";
  * 3. BERIKAN AKSES SERVICE ACCOUNT KE CALENDAR:
  *    - Login ke Google Calendar sebagai hellogoldenyellowtattoo@gmail.com
  *    - Settings → "Share with specific people or groups"
- *    - Tambahkan email service account (dari langkah 2)
+ *    - Addkan email service account (dari langkah 2)
  *    - Permission: "See all event details" (untuk membaca event)
  *      atau "Make changes to events" (untuk membaca + membuat event)
  *
@@ -114,7 +114,7 @@ const getCalendarClient = () => {
 };
 
 /**
- * Fetch slot yang sudah di-booking di tanggal tertentu.
+ * Fetch slot yang sudah di-booking di date tertentu.
  * Mengembalikan jumlah booking per slot jam.
  */
 export async function fetchBusySlots(
@@ -156,7 +156,7 @@ export async function fetchBusySlots(
       const start = event.start?.dateTime || event.start?.date || "";
       if (!start) continue;
 
-      // Cari slot jam yang cocok
+      // Search slot jam yang cocok
       const d = new Date(start);
       const hour = d.getHours();
       const minute = d.getMinutes();
@@ -303,7 +303,7 @@ Please arrive 10 minutes early.
 }
 
 /**
- * Hapus event dari Google Calendar (untuk rollback jika DB gagal).
+ * Delete event dari Google Calendar (untuk rollback jika DB gagal).
  */
 export async function deleteCalendarEvent(eventId: string): Promise<{ success: boolean; error?: string }> {
   const calendar = getCalendarClient();
@@ -318,7 +318,7 @@ export async function deleteCalendarEvent(eventId: string): Promise<{ success: b
     return { success: true };
   } catch (error: any) {
     const errorMsg = error?.message || String(error);
-    console.error("❌ Gagal menghapus calendar event (rollback):", errorMsg);
+    console.error("❌ Failed to delete calendar event during rollback:", errorMsg);
     return { success: false, error: errorMsg };
   }
 }

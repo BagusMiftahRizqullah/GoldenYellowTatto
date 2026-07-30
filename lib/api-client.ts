@@ -178,7 +178,7 @@ async function request<T>(
   const res = await fetch(url, options);
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.error || `Request gagal (${res.status})`);
+    throw new Error(body.error || `Request failed (${res.status})`);
   }
   return res.json();
 }
@@ -632,24 +632,24 @@ export async function uploadMediaApi(
           const data = JSON.parse(xhr.responseText);
           resolve(data);
         } catch {
-          reject(new Error("Response upload tidak valid"));
+          reject(new Error("Invalid upload response"));
         }
       } else {
         try {
           const body = JSON.parse(xhr.responseText);
-          reject(new Error(body.error || `Upload gagal (${xhr.status})`));
+          reject(new Error(body.error || `Upload failed (${xhr.status})`));
         } catch {
-          reject(new Error(`Upload gagal (${xhr.status})`));
+          reject(new Error(`Upload failed (${xhr.status})`));
         }
       }
     });
 
     xhr.addEventListener("error", () => {
-      reject(new Error("Gagal mengirim file"));
+      reject(new Error("Failed to send the file"));
     });
 
     xhr.addEventListener("abort", () => {
-      reject(new Error("Upload dibatalkan"));
+      reject(new Error("Upload canceled"));
     });
 
     xhr.send(formData);
@@ -687,7 +687,7 @@ export async function uploadViaPresigned(
   });
 
   if (!uploadRes.ok) {
-    throw new Error(`Upload gagal (HTTP ${uploadRes.status})`);
+    throw new Error(`Upload failed (HTTP ${uploadRes.status})`);
   }
 
   return publicUrl;

@@ -21,7 +21,7 @@ const PRIVATE_BUCKET_NAME =
  * Diperlukan karena URL MinIO langsung tidak bisa diakses publik.
  *
  * Path yang didukung:
- * - ?key={objectName} — nama object langsung (contoh: "ref-uuid.jpg")
+ * - ?key={objectName} — name object langsung (contoh: "ref-uuid.jpg")
  *
  * Endpoint ini memerlukan autentikasi admin.
  * Return: binary file dengan Content-Type yang sesuai.
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
 
     if (!key) {
       return NextResponse.json(
-        { error: "Parameter 'key' wajib diisi" },
+        { error: "The 'key' parameter is required" },
         { status: 400 }
       );
     }
@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     console.error("Media proxy error:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil media" },
+      { error: "Failed to retrieve media" },
       { status: 500 }
     );
   }

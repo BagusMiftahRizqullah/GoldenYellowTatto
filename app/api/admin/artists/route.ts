@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ artists });
   } catch (error) {
     console.error("Get artists error:", error);
-    return NextResponse.json({ error: "Gagal mengambil data artist" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to retrieve artist data" }, { status: 500 });
   }
 }
 
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     const { name, email, bio, specialty, image, socialLinks, googleCalendarId, workingHours } = body;
 
     if (!name || !email) {
-      return NextResponse.json({ error: "Nama dan email wajib diisi" }, { status: 400 });
+      return NextResponse.json({ error: "Name and email are required" }, { status: 400 });
     }
 
     const artist = await prisma.artist.create({
@@ -55,10 +55,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ artist }, { status: 201 });
   } catch (error: any) {
     if (error?.code === "P2002") {
-      return NextResponse.json({ error: "Email artist sudah digunakan" }, { status: 409 });
+      return NextResponse.json({ error: "This artist email is already in use" }, { status: 409 });
     }
     console.error("Create artist error:", error);
-    return NextResponse.json({ error: "Gagal membuat artist" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to create the artist" }, { status: 500 });
   }
 }
 
@@ -89,10 +89,10 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ artist });
   } catch (error: any) {
     if (error?.code === "P2002") {
-      return NextResponse.json({ error: "Email artist sudah digunakan" }, { status: 409 });
+      return NextResponse.json({ error: "This artist email is already in use" }, { status: 409 });
     }
     console.error("Update artist error:", error);
-    return NextResponse.json({ error: "Gagal mengupdate artist" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to update the artist" }, { status: 500 });
   }
 }
 
@@ -111,6 +111,6 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Delete artist error:", error);
-    return NextResponse.json({ error: "Gagal menghapus artist" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to delete the artist" }, { status: 500 });
   }
 }

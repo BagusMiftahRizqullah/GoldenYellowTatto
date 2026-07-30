@@ -121,7 +121,7 @@ export async function listMediaObjectsPaginated(
 ): Promise<PaginatedMediaResult> {
   await ensureBucket();
   const rawObjects: { name: string; size: number; lastModified: Date }[] = [];
-  const maxFetch = 1000; // Batas aman, cukup untuk kebanyakan kasus
+  const maxFetch = 1000; // Safe limit, sufficient for most cases
   const stream = minioClient.listObjects(BUCKET_NAME, prefix, true);
 
   await new Promise<void>((resolve, reject) => {
@@ -147,7 +147,7 @@ export async function listMediaObjectsPaginated(
   const skip = (safePage - 1) * pageSize;
   const paged = rawObjects.slice(skip, skip + pageSize);
 
-  // Generate presigned URLs in parallel (hanya untuk halaman yang diminta)
+  // Generate presigned URLs in parallel (hanya untuk page yang diminta)
   const items = await Promise.all(
     paged.map(async (obj) => ({
       name: obj.name,

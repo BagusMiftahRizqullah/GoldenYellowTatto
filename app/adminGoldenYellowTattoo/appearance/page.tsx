@@ -61,24 +61,24 @@ const sectionEditors: Record<SectionKey, React.ComponentType> = {
 };
 
 const sectionLabels: Record<SectionKey, { label: string; description: string }> = {
-  hero: { label: "Hero Section", description: "Atur background, heading, deskripsi, dan tombol CTA" },
-  about: { label: "About Us Section", description: "Atur judul, deskripsi, dan konten About Us" },
-  about_page: { label: "About Page Editor", description: "Edit halaman /about — Hero, Story, Awards & CTA" },
-  achievements: { label: "Achievements Section", description: "Atur statistik dan penghargaan" },
-  process: { label: "Process Section", description: "Atur judul dan langkah-langkah proses" },
-  studio: { label: "Studio Section", description: "Atur judul, deskripsi, gambar, dan fitur studio" },
-  studio_page: { label: "Studio Page Editor", description: "Edit halaman /studio — Hero, Story, Gallery, Features, Environment & Visit" },
-  cta: { label: "CTA Banner", description: "Atur headline, deskripsi, dan tombol CTA" },
-  artists: { label: "Artists Page", description: "Atur konten halaman Artists" },
-  portfolio: { label: "Portfolio Page Editor", description: "Edit halaman /portfolio — Hero, Featured, Gallery, CTA" },
-  portfolio_page: { label: "Portfolio Page Editor (Full)", description: "Edit halaman /portfolio — Hero, Featured, Kategori, Items, CTA" },
-  contact: { label: "Contact Page", description: "Atur konten halaman Contact" },
-  contact_page: { label: "Contact Page Editor", description: "Edit halaman /contact — Hero, Info Cards, Form, Location, FAQ & CTA" },
-  blog: { label: "Blog Page", description: "Atur konten halaman Blog" },
-  stats: { label: "Stats Banner", description: "Atur judul, deskripsi, dan item statistik" },
-  consultation: { label: "Consultation Banner", description: "Atur teks kiri, teks tengah, dan tombol konsultasi" },
-  landing_portfolio: { label: "Portfolio Section (Landing)", description: "Atur item portofolio yang tampil di landing page" },
-  faq: { label: "FAQ Section", description: "Atur judul, deskripsi, dan daftar pertanyaan-jawaban FAQ" },
+  hero: { label: "Hero Section", description: "Manage the background, heading, description, and CTA button" },
+  about: { label: "About Us Section", description: "Manage the About Us title, description, and content" },
+  about_page: { label: "About Page Editor", description: "Edit page /about — Hero, Story, Awards & CTA" },
+  achievements: { label: "Achievements Section", description: "Manage statistics and awards" },
+  process: { label: "Process Section", description: "Manage the title and process steps" },
+  studio: { label: "Studio Section", description: "Manage the studio title, description, image, and features" },
+  studio_page: { label: "Studio Page Editor", description: "Edit page /studio — Hero, Story, Gallery, Features, Environment & Visit" },
+  cta: { label: "CTA Banner", description: "Manage the headline, description, and CTA button" },
+  artists: { label: "Artists Page", description: "Manage the Artists page content" },
+  portfolio: { label: "Portfolio Page Editor", description: "Edit page /portfolio — Hero, Featured, Gallery, CTA" },
+  portfolio_page: { label: "Portfolio Page Editor (Full)", description: "Edit page /portfolio — Hero, Featured, Category, Items, CTA" },
+  contact: { label: "Contact Page", description: "Manage the Contact page content" },
+  contact_page: { label: "Contact Page Editor", description: "Edit page /contact — Hero, Info Cards, Form, Location, FAQ & CTA" },
+  blog: { label: "Blog Page", description: "Manage the Blog page content" },
+  stats: { label: "Stats Banner", description: "Manage the title, description, and statistics" },
+  consultation: { label: "Consultation Banner", description: "Manage the left text, center text, and consultation button" },
+  landing_portfolio: { label: "Portfolio Section (Landing)", description: "Manage the portfolio items displayed on the landing page" },
+  faq: { label: "FAQ Section", description: "Manage the FAQ title, description, and question-and-answer list" },
 };
 
 const pages: PageDef[] = [
@@ -86,56 +86,56 @@ const pages: PageDef[] = [
     key: "landing",
     label: "Landing Page",
     path: "/",
-    description: "Halaman utama website",
+    description: "Website home page",
       sections: ["hero", "about", "achievements", "stats", "consultation", "studio", "cta", "landing_portfolio", "faq"],
   },
   {
     key: "about",
     label: "About Page",
     path: "/about",
-    description: "Halaman About Us",
+    description: "About Us page",
     sections: ["about_page", "cta"],
   },
   {
     key: "process",
     label: "Process Page",
     path: "/process",
-    description: "Halaman proses tattoo",
+    description: "Tattoo process page",
       sections: ["process"],
   },
   {
     key: "studio",
     label: "Studio Page",
     path: "/studio",
-    description: "Halaman studio & workspace",
+    description: "Studio and workspace page",
     sections: ["studio_page", "cta"],
   },
   {
     key: "artists",
     label: "Artists Page",
     path: "/artists",
-    description: "Halaman daftar artists & portfolio",
+    description: "Artists and portfolio listing page",
     sections: ["artists", "cta"],
   },
   {
     key: "portfolio",
     label: "Portfolio Page",
     path: "/portfolio",
-    description: "Halaman portfolio tattoo",
+    description: "Tattoo portfolio page",
     sections: ["portfolio_page", "cta"],
   },
   {
     key: "contact",
     label: "Contact Page",
     path: "/contact",
-    description: "Halaman kontak & lokasi studio",
+    description: "Studio contact and location page",
     sections: ["contact_page"],
   },
   {
     key: "blog",
     label: "Blog Page",
     path: "/blogs",
-    description: "Halaman blog & artikel",
+    description: "Blog and articles page",
     sections: ["blog", "cta"],
   },
   {
@@ -173,7 +173,7 @@ export default function AppearancePage() {
           className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50 hover:text-[#ba8426] mb-6 transition-colors"
         >
           <ArrowLeft size={14} />
-          Kembali ke {currentPage?.label}
+          Back to {currentPage?.label}
         </button>
         <EditorComponent />
       </div>
@@ -191,7 +191,7 @@ export default function AppearancePage() {
           className="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/50 hover:text-[#ba8426] mb-6 transition-colors"
         >
           <ArrowLeft size={14} />
-          Kembali ke Daftar Page
+          Back to Page List
         </button>
 
         <div className="flex items-center gap-3 mb-2">
@@ -201,7 +201,7 @@ export default function AppearancePage() {
           <div>
             <h1 className="text-xl font-bold text-[#0f0b0a] tracking-tight">{currentPage.label}</h1>
             <p className="text-xs text-[#0f0b0a]/50 mt-0.5">
-              {isComingSoon ? "Belum tersedia" : `Pilih section yang ingin diedit pada halaman ${currentPage.label}`}
+              {isComingSoon ? "Not available yet" : `Choose the section you want to edit on the ${currentPage.label}`}
             </p>
           </div>
         </div>
@@ -219,7 +219,7 @@ export default function AppearancePage() {
             </div>
             <h2 className="text-base font-bold text-[#0f0b0a]/30 tracking-tight">Coming Soon</h2>
             <p className="text-xs text-[#0f0b0a]/25 mt-1 max-w-sm">
-              Halaman ini sedang dalam pengembangan. Section editor akan segera tersedia.
+              This page is under development. The section editor will be available soon.
             </p>
           </div>
         ) : (
@@ -264,7 +264,7 @@ export default function AppearancePage() {
         </div>
         <div>
           <h1 className="text-xl font-bold text-[#0f0b0a] tracking-tight">Menu Appearance</h1>
-          <p className="text-xs text-[#0f0b0a]/50 mt-0.5">Pilih halaman yang ingin diatur tampilannya</p>
+          <p className="text-xs text-[#0f0b0a]/50 mt-0.5">Choose the page whose appearance you want to manage</p>
         </div>
       </div>
 

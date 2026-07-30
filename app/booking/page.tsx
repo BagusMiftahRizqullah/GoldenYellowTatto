@@ -34,7 +34,7 @@ export default function BookingPage() {
     reset,
   } = useBookingStore();
 
-  // Reset store on unmount (fresh state setiap kali masuk halaman)
+  // Reset store on unmount (fresh state setiap kali masuk page)
   useEffect(() => {
     return () => reset();
   }, [reset]);

@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
       ? seededShuffle(queriedItems, seed).slice(skip, skip + limit)
       : queriedItems;
 
-    // Ambil semua kategori untuk filter
+    // Ambil semua category untuk filter
     const categories = await prisma.portfolioCategory.findMany({
       select: {
         id: true,
@@ -89,7 +89,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("Error fetching portfolios:", error);
     return NextResponse.json(
-      { success: false, error: "Gagal mengambil data portfolio" },
+      { success: false, error: "Failed to retrieve portfolio data" },
       { status: 500 }
     );
   }

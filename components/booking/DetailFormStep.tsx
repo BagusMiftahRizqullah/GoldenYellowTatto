@@ -78,7 +78,7 @@ export default function DetailFormStep({
 
   return (
     <div className="space-y-8">
-      {/* Section: Informasi Pelanggan */}
+      {/* Section: Customer Information */}
       <div>
         <div className="flex items-center gap-3 mb-4">
           <div className="h-px flex-1 bg-[#ba8426]/15" />
@@ -130,7 +130,7 @@ export default function DetailFormStep({
         </div>
       </div>
 
-      {/* Section: Detail Tato */}
+      {/* Section: Tattoo Details */}
       <div>
         <div className="flex items-center gap-3 mb-4">
           <div className="h-px flex-1 bg-[#ba8426]/15" />

@@ -24,7 +24,7 @@ export default function ConsultationSectionEditor() {
   const [centerText, setCenterText] = useState("");
   const [buttonText, setButtonText] = useState("");
 
-  // ── Warna ─────────────────────────────────────────────
+  // ── Color ─────────────────────────────────────────────
   const [leftTitleColor, setLeftTitleColor] = useState("#ba8426");
   const [leftSubtitleColor, setLeftSubtitleColor] = useState("#ffffff");
   const [centerTextColor, setCenterTextColor] = useState("#ba8426");
@@ -150,19 +150,19 @@ export default function ConsultationSectionEditor() {
         </div>
         <div>
           <h2 className="text-lg font-bold text-[#0f0b0a]">Consultation Banner</h2>
-          <p className="text-xs text-[#0f0b0a]/50">Atur teks, warna, font, dan background banner konsultasi</p>
+          <p className="text-xs text-[#0f0b0a]/50">Manage the consultation banner text, colors, fonts, and background</p>
         </div>
       </div>
 
       <div className="space-y-6">
         {/* ── KONTEN ──────────────────────────────────────── */}
         <div className="border border-[#ba8426]/15 rounded-xl p-4 space-y-5">
-          <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[#ba8426]">✎ Konten</h3>
+          <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[#ba8426]">✎ Content</h3>
 
-          {/* ── Judul Kiri ────────────────────────────────── */}
+          {/* ── Left Title ────────────────────────────────── */}
           <div>
             <label className="block text-xs font-bold text-[#0f0b0a]/60 uppercase tracking-wide mb-1.5">
-              Judul Kiri
+              Left Title
             </label>
             <textarea
               value={leftTitle}
@@ -176,10 +176,10 @@ export default function ConsultationSectionEditor() {
             </div>
           </div>
 
-          {/* ── Subtitle Kiri ─────────────────────────────── */}
+          {/* ── Left Subtitle ─────────────────────────────── */}
           <div>
             <label className="block text-xs font-bold text-[#0f0b0a]/60 uppercase tracking-wide mb-1.5">
-              Subtitle Kiri
+              Left Subtitle
             </label>
             <textarea
               value={leftSubtitle}
@@ -192,10 +192,10 @@ export default function ConsultationSectionEditor() {
             </div>
           </div>
 
-          {/* ── Teks Tengah ───────────────────────────────── */}
+          {/* ── Center Text ───────────────────────────────── */}
           <div>
             <label className="block text-xs font-bold text-[#0f0b0a]/60 uppercase tracking-wide mb-1.5">
-              Teks Tengah
+              Center Text
             </label>
             <input
               type="text"
@@ -209,10 +209,10 @@ export default function ConsultationSectionEditor() {
             </div>
           </div>
 
-          {/* ── Teks Tombol ───────────────────────────────── */}
+          {/* ── Button Text ───────────────────────────────── */}
           <div>
             <label className="block text-xs font-bold text-[#0f0b0a]/60 uppercase tracking-wide mb-1.5">
-              Teks Tombol
+              Button Text
             </label>
             <input
               type="text"
@@ -222,7 +222,7 @@ export default function ConsultationSectionEditor() {
             />
             <div className="flex gap-2 mt-2">
               <ColorPicker label="BG" value={buttonBgColor} onChange={setButtonBgColor} />
-              <ColorPicker label="Teks" value={buttonTextColor} onChange={setButtonTextColor} />
+              <ColorPicker label="Text" value={buttonTextColor} onChange={setButtonTextColor} />
             </div>
           </div>
 
@@ -231,7 +231,7 @@ export default function ConsultationSectionEditor() {
             <label className="block text-xs font-bold text-[#0f0b0a]/60 uppercase tracking-wide mb-1.5">
               Background Section
             </label>
-            <ColorPicker label="Warna Background" value={backgroundColor} onChange={setBackgroundColor} />
+            <ColorPicker label="Background Color" value={backgroundColor} onChange={setBackgroundColor} />
           </div>
         </div>
 
@@ -239,7 +239,7 @@ export default function ConsultationSectionEditor() {
         <div className="border border-[#ba8426]/15 rounded-xl p-4 space-y-4">
           <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[#ba8426]">🖼 Background Image</h3>
           <p className="text-[11px] text-[#0f0b0a]/40">
-            Upload gambar background untuk banner. Jika tidak ada gambar, akan menggunakan warna solid.
+            Upload a background image for the banner. If no image is provided, a solid color will be used.
           </p>
 
           {bgPreviewUrl ? (
@@ -263,7 +263,7 @@ export default function ConsultationSectionEditor() {
           ) : (
             <label className="flex flex-col items-center gap-2 py-6 border-2 border-dashed border-[#ba8426]/20 rounded-lg cursor-pointer hover:border-[#ba8426]/40 transition-colors bg-white">
               <Upload size={20} className="text-[#ba8426]/50" />
-              <span className="text-[11px] text-[#0f0b0a]/40">Klik untuk upload gambar background</span>
+              <span className="text-[11px] text-[#0f0b0a]/40">Click to upload a background image</span>
               <input
                 type="file"
                 accept="image/*"
@@ -275,7 +275,7 @@ export default function ConsultationSectionEditor() {
 
           {bgImagePath && !bgImageFile && (
             <div className="text-[10px] text-[#0f0b0a]/40 truncate">
-              Path tersimpan: <span className="font-mono text-[#ba8426]/60">{bgImagePath}</span>
+              Saved path: <span className="font-mono text-[#ba8426]/60">{bgImagePath}</span>
             </div>
           )}
         </div>
@@ -340,17 +340,17 @@ export default function ConsultationSectionEditor() {
           {updateMutation.isPending || uploading ? (
             <>
               <Loader2 size={16} className="animate-spin" />
-              Menyimpan...
+              Saving...
             </>
           ) : saved ? (
             <>
               <CheckCircle size={16} />
-              Tersimpan!
+              Saved!
             </>
           ) : (
             <>
               <Save size={16} />
-              Simpan Perubahan
+              Save Changes
             </>
           )}
         </button>

@@ -26,7 +26,7 @@ export async function uploadFile(
 ): Promise<string> {
   const buffer = Buffer.from(fileBuffer);
 
-  // Generate nama file unik
+  // Generate name file unik
   const ext = fileName.split(".").pop() || "jpg";
   const randomName = `${prefix}-${crypto.randomUUID()}.${ext}`;
 

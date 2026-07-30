@@ -86,7 +86,7 @@ export default function RichTextEditor({ value, onChange }: RichTextEditorProps)
   const setLink = useCallback(() => {
     if (!editor) return;
     const previousUrl = editor.getAttributes("link").href;
-    const url = window.prompt("Masukkan URL:", previousUrl || "");
+    const url = window.prompt("Enter URL:", previousUrl || "");
     if (url === null) return;
     if (url === "") {
       editor.chain().focus().extendMarkRange("link").unsetLink().run();
@@ -100,7 +100,7 @@ export default function RichTextEditor({ value, onChange }: RichTextEditorProps)
       .run();
   }, [editor]);
 
-  // Sinkronkan konten editor saat value prop berubah dari luar (misal edit mode)
+  // Sinkronkan content editor saat value prop berubah dari luar (misal edit mode)
   useEffect(() => {
     if (editor && value !== editor.getHTML()) {
       editor.commands.setContent(value || "");

@@ -145,7 +145,7 @@ export default function BlogFormPage() {
       setNewCategoryName("");
       setCategoryModalOpen(false);
     } catch (err: unknown) {
-      setCategoryError(err instanceof Error ? err.message : "Gagal menambahkan kategori");
+      setCategoryError(err instanceof Error ? err.message : "Failed to add the category");
     }
   };
 
@@ -167,13 +167,13 @@ export default function BlogFormPage() {
     return (
       <div className="text-center py-12">
         <p className="text-red-500 text-sm mb-4">
-          Blog tidak ditemukan atau terjadi error.
+          The blog post was not found or an error occurred.
         </p>
         <Link
           href="/adminGoldenYellowTattoo/blogs"
           className="text-[11px] font-extrabold text-[#D4AF37] tracking-[0.1em] uppercase hover:underline"
         >
-          Kembali ke Blog List
+          Back to Blog List
         </Link>
       </div>
     );
@@ -216,7 +216,7 @@ export default function BlogFormPage() {
         {/* Loading overlay */}
         {isPending && (
           <div className="absolute inset-0 bg-white/60 rounded-lg z-10">
-            <Loading message={isNew ? "Membuat Blog..." : "Menyimpan..."} />
+            <Loading message={isNew ? "Creating Blog Post..." : "Saving..."} />
           </div>
         )}
 
@@ -294,12 +294,12 @@ export default function BlogFormPage() {
             ))}
             {categories.length === 0 && (
               <span className="text-[11px] text-[#1A1A1A]/40 italic">
-                Belum ada kategori.{" "}
+                No categories yet.{" "}
                 <Link
                   href="/adminGoldenYellowTattoo/blog-categories"
                   className="text-[#D4AF37] hover:underline"
                 >
-                  Tambahkan di sini
+                  Addkan di sini
                 </Link>
               </span>
             )}
@@ -312,7 +312,7 @@ export default function BlogFormPage() {
             Cover Image
           </label>
 
-          {/* Preview cover jika ada */}
+          {/* Cover preview when present */}
           {form.coverImage && (
             <div className="relative mb-3 inline-block">
               <img
@@ -328,7 +328,7 @@ export default function BlogFormPage() {
                 type="button"
                 onClick={handleRemoveCover}
                 className="absolute top-1 right-1 p-1 bg-black/70 rounded-md text-red-400 hover:bg-red-500 hover:text-white transition-all"
-                title="Hapus cover"
+                title="Delete cover"
               >
                 <X size={14} />
               </button>
@@ -342,7 +342,7 @@ export default function BlogFormPage() {
             className="flex items-center gap-2 px-4 py-2.5 bg-[#D4AF37] text-black text-[11px] font-extrabold tracking-[0.1em] uppercase hover:bg-[#c4a22e] transition-colors"
           >
             <Upload size={14} />
-            {form.coverImage ? "Ubah Cover" : "Upload Cover"}
+            {form.coverImage ? "Change Cover" : "Upload Cover"}
           </button>
         </div>
 

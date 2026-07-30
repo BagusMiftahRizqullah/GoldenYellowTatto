@@ -55,7 +55,7 @@ const defaultHero: HeroData = {
   descriptionFont: "font-sans",
   primaryButtonText: "Book Consultation",
   primaryButtonLink: "/booking",
-  secondaryButtonText: "View Portofolio",
+  secondaryButtonText: "View Portfolio",
   secondaryButtonLink: "/portfolio",
 };
 
@@ -78,9 +78,9 @@ export default function HeroSectionEditor() {
     setMessage(null);
     try {
       await saveMutation.mutateAsync({ section: "hero", data: hero as unknown as Record<string, unknown> });
-      setMessage({ type: "success", text: "Hero section berhasil disimpan!" });
+      setMessage({ type: "success", text: "Hero section saved successfully!" });
     } catch {
-      setMessage({ type: "error", text: "Gagal menyimpan data" });
+      setMessage({ type: "error", text: "Failed to save data" });
     } finally {
       setTimeout(() => setMessage(null), 3000);
     }
@@ -135,7 +135,7 @@ export default function HeroSectionEditor() {
           {/* Background Type */}
           <div>
             <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
-              Tipe Background
+              Background Type
             </label>
             <div className="flex gap-3">
               <button
@@ -246,15 +246,15 @@ export default function HeroSectionEditor() {
             onColorChange={(v) => updateHero("headingColor", v)}
             fontValue={hero.headingFont}
             onFontChange={(v) => updateHero("headingFont", v)}
-            textLabel1="Heading Baris 1"
-            textLabel2="Heading Baris 2"
-            colorLabel="Warna Heading"
+            textLabel1="Heading Line 1"
+            textLabel2="Heading Line 2"
+            colorLabel="Heading Color"
             fontLabel="Font Heading"
           />
 
           {/* Description Group */}
           <TextGroup
-            label="Deskripsi"
+            label="Description"
             textValue={hero.descriptionLine1}
             onTextChange={(v) => updateHero("descriptionLine1", v)}
             textValue2={hero.descriptionLine2}
@@ -263,10 +263,10 @@ export default function HeroSectionEditor() {
             onColorChange={(v) => updateHero("descriptionColor", v)}
             fontValue={hero.descriptionFont}
             onFontChange={(v) => updateHero("descriptionFont", v)}
-            textLabel1="Deskripsi Baris 1"
-            textLabel2="Deskripsi Baris 2"
-            colorLabel="Warna Deskripsi"
-            fontLabel="Font Deskripsi"
+            textLabel1="Description Line 1"
+            textLabel2="Description Line 2"
+            colorLabel="Description Color"
+            fontLabel="Description Font"
           />
 
           {/* Divider */}
@@ -276,7 +276,7 @@ export default function HeroSectionEditor() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
-                Teks Tombol Utama
+                Primary Button Text
               </label>
               <input
                 type="text"
@@ -289,7 +289,7 @@ export default function HeroSectionEditor() {
             </div>
             <div>
               <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
-                Link Tombol Utama
+                Primary Button Link
               </label>
               <input
                 type="text"
@@ -306,7 +306,7 @@ export default function HeroSectionEditor() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
-                Teks Tombol Kedua
+                Secondary Button Text
               </label>
               <input
                 type="text"
@@ -319,7 +319,7 @@ export default function HeroSectionEditor() {
             </div>
             <div>
               <label className="block text-[11px] font-bold tracking-[0.1em] uppercase text-[#0f0b0a]/60 mb-2">
-                Link Tombol Kedua
+                Secondary Button Link
               </label>
               <input
                 type="text"
@@ -344,7 +344,7 @@ export default function HeroSectionEditor() {
               ) : (
                 <Save size={14} />
               )}
-              {saveMutation.isPending ? "Menyimpan..." : "Simpan"}
+              {saveMutation.isPending ? "Saving..." : "Save"}
             </button>
             <button
               onClick={handleReset}
@@ -352,7 +352,7 @@ export default function HeroSectionEditor() {
               className="flex items-center gap-2 border border-[#0f0b0a]/10 hover:border-[#ba8426]/40 text-[#0f0b0a]/60 hover:text-[#ba8426] text-[11px] font-bold tracking-[0.1em] uppercase px-6 py-2.5 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <RotateCcw size={14} />
-              Reset Default
+              Reset to Default
             </button>
           </div>
         </div>
@@ -363,7 +363,7 @@ export default function HeroSectionEditor() {
         open={mediaOpen}
         onClose={() => setMediaOpen(false)}
         onSelect={handleMediaSelect}
-        title="Pilih Background"
+        title="Choose Background"
         prefix="landing/"
       />
     </div>
@@ -384,9 +384,9 @@ function TextGroup({
   onColorChange,
   fontValue,
   onFontChange,
-  textLabel1 = "Baris 1",
-  textLabel2 = "Baris 2",
-  colorLabel = "Warna",
+  textLabel1 = "Line 1",
+  textLabel2 = "Line 2",
+  colorLabel = "Color",
   fontLabel = "Font",
 }: {
   label: string;

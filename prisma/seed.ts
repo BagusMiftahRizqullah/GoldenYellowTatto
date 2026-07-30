@@ -19,7 +19,7 @@ async function main() {
     },
   });
 
-  console.log("✅ User seed berhasil:", admin.email, `(role: ${admin.role})`);
+  console.log("✅ User seed completed successfully:", admin.email, `(role: ${admin.role})`);
 
   // ── Site Settings ─────────────────────────────────────
   const siteSettings: Record<string, string> = {
@@ -52,7 +52,7 @@ async function main() {
   }
 
   console.log(
-    `✅ Site settings seed berhasil: ${Object.keys(siteSettings).length} settings`
+    `✅ Site settings seed completed successfully: ${Object.keys(siteSettings).length} settings`
   );
 
   // ── Reviews ───────────────────────────────────────────
@@ -113,7 +113,7 @@ async function main() {
     });
   }
 
-  console.log(`✅ Reviews seed berhasil: ${reviews.length} reviews`);
+  console.log(`✅ Reviews seed completed successfully: ${reviews.length} reviews`);
 
   // ── FAQs ──────────────────────────────────────────────
   const faqs = [
@@ -163,7 +163,7 @@ async function main() {
     });
   }
 
-  console.log(`✅ FAQs seed berhasil: ${faqs.length} faqs`);
+  console.log(`✅ FAQs seed completed successfully: ${faqs.length} faqs`);
 
   // ── Artists ───────────────────────────────────────────
   const artists = await Promise.all([
@@ -220,7 +220,7 @@ async function main() {
     }),
   ]);
 
-  console.log(`✅ Artists seed berhasil: ${artists.length} artists`);
+  console.log(`✅ Artists seed completed successfully: ${artists.length} artists`);
 
   // ── Portfolio Categories ──────────────────────────────
   const categories = await Promise.all([
@@ -267,7 +267,7 @@ async function main() {
   ]);
 
   console.log(
-    `✅ Portfolio categories seed berhasil: ${categories.length} categories`
+    `✅ Portfolio categories seed completed successfully: ${categories.length} categories`
   );
 
   // ── Portfolio Items ───────────────────────────────────
@@ -414,7 +414,7 @@ async function main() {
   }
 
   console.log(
-    `✅ Portfolio items seed berhasil: ${portfolioData.length} items`
+    `✅ Portfolio items seed completed successfully: ${portfolioData.length} items`
   );
 
   // ── Blog Categories ───────────────────────────────────
@@ -442,7 +442,7 @@ async function main() {
   ]);
 
   console.log(
-    `✅ Blog categories seed berhasil: ${blogCategories.length} categories`
+    `✅ Blog categories seed completed successfully: ${blogCategories.length} categories`
   );
 
   // ── Blogs ─────────────────────────────────────────────
@@ -562,10 +562,10 @@ async function main() {
     }
   }
 
-  console.log(`✅ Blogs seed berhasil: ${blogs.length} blogs`);
+  console.log(`✅ Blogs seed completed successfully: ${blogs.length} blogs`);
 
   // ── Summary ───────────────────────────────────────────
-  console.log("\n🎉 Semua seed selesai dijalankan!");
+  console.log("\n🎉 All seed operations completed!");
   console.log("   - 1 Admin User");
   console.log(`   - ${Object.keys(siteSettings).length} Site Settings`);
   console.log(`   - ${reviews.length} Reviews`);

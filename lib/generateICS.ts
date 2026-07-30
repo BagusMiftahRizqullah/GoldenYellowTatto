@@ -27,7 +27,7 @@ export default function generateICS({
 }: ICSEventParams): string {
   const now = new Date();
 
-  // Format tanggal ke format iCalendar: YYYYMMDDTHHMMSSZ
+  // Format date ke format iCalendar: YYYYMMDDTHHMMSSZ
   const formatICSDate = (d: Date): string => {
     const year = d.getUTCFullYear();
     const month = String(d.getUTCMonth() + 1).padStart(2, "0");

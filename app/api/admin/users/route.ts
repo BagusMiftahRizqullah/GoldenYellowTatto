@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     console.error("Get users error:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil data user" },
+      { error: "Failed to retrieve user data" },
       { status: 500 }
     );
   }
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
 
     if (!name || !email || !password) {
       return NextResponse.json(
-        { error: "Nama, email, dan password wajib diisi" },
+        { error: "Name, email, and password are required" },
         { status: 400 }
       );
     }
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
       return NextResponse.json(
-        { error: "Email sudah terdaftar" },
+        { error: "This email is already registered" },
         { status: 409 }
       );
     }
@@ -89,9 +89,8 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("Create user error:", error);
     return NextResponse.json(
-      { error: "Gagal membuat user" },
+      { error: "Failed to create the user" },
       { status: 500 }
     );
   }
 }
-

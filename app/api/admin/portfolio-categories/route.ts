@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-// GET: Ambil semua kategori portofolio
+// GET: Ambil semua category portfolio
 export async function GET() {
   try {
     const categories = await prisma.portfolioCategory.findMany({
@@ -12,18 +12,18 @@ export async function GET() {
   } catch (error) {
     console.error("Get portfolio categories error:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil data kategori portofolio" },
+      { error: "Failed to retrieve portfolio category data" },
       { status: 500 }
     );
   }
 }
 
-// POST: Tambah kategori portofolio baru
+// POST: Add category portfolio baru
 export async function POST(req: NextRequest) {
   try {
     const { name, slug } = await req.json();
     if (!name) {
-      return NextResponse.json({ error: "Nama kategori wajib diisi" }, { status: 400 });
+      return NextResponse.json({ error: "Category name is required" }, { status: 400 });
     }
 
     const category = await prisma.portfolioCategory.create({
@@ -36,24 +36,24 @@ export async function POST(req: NextRequest) {
     if (err.code === "P2002") {
       const target = err.meta?.target?.join(", ") || "field";
       return NextResponse.json(
-        { error: `Duplikat: ${target} sudah digunakan` },
+        { error: `Duplicate: ${target} is already in use` },
         { status: 409 }
       );
     }
     return NextResponse.json(
-      { error: "Gagal membuat kategori portofolio" },
+      { error: "Failed to create the portfolio category" },
       { status: 500 }
     );
   }
 }
 
-// PUT: Edit kategori portofolio
+// PUT: Edit category portfolio
 export async function PUT(req: NextRequest) {
   try {
     const { id, name, slug } = await req.json();
     if (!id || !name) {
       return NextResponse.json(
-        { error: "ID dan nama wajib diisi" },
+        { error: "ID and name are required" },
         { status: 400 }
       );
     }
@@ -68,23 +68,23 @@ export async function PUT(req: NextRequest) {
     const err = error as { code?: string };
     if (err.code === "P2025") {
       return NextResponse.json(
-        { error: "Kategori tidak ditemukan" },
+        { error: "Category not found" },
         { status: 404 }
       );
     }
     return NextResponse.json(
-      { error: "Gagal mengupdate kategori portofolio" },
+      { error: "Failed to update the portfolio category" },
       { status: 500 }
     );
   }
 }
 
-// DELETE: Hapus kategori portofolio
+// DELETE: Delete category portfolio
 export async function DELETE(req: NextRequest) {
   try {
     const { id } = await req.json();
     if (!id) {
-      return NextResponse.json({ error: "ID kategori wajib diisi" }, { status: 400 });
+      return NextResponse.json({ error: "Category ID is required" }, { status: 400 });
     }
 
     await prisma.portfolioCategory.delete({ where: { id } });
@@ -94,12 +94,12 @@ export async function DELETE(req: NextRequest) {
     const err = error as { code?: string };
     if (err.code === "P2025") {
       return NextResponse.json(
-        { error: "Kategori tidak ditemukan" },
+        { error: "Category not found" },
         { status: 404 }
       );
     }
     return NextResponse.json(
-      { error: "Gagal menghapus kategori portofolio" },
+      { error: "Failed to delete the portfolio category" },
       { status: 500 }
     );
   }

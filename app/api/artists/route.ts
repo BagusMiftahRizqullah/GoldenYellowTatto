@@ -7,11 +7,11 @@ export async function GET() {
         orderBy: { createdAt: "asc" },
     });
 
-    // Mapping field untuk kompatibilitas dengan halaman public
+    // Mapping field untuk kompatibilitas dengan page public
     const mapped = artists.map((a) => ({
       ...a,
-      photo: a.image,       // alias untuk komponen yang menggunakan "photo"
-      role: a.specialty,     // alias untuk komponen yang menggunakan "role"
+      photo: a.image,       // Alias for components that use "photo"
+      role: a.specialty,     // Alias for components that use "role"
     }));
 
     return NextResponse.json({ artists: mapped });

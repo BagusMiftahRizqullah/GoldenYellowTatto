@@ -13,13 +13,13 @@ export async function PATCH(
 
     const user = await prisma.user.findUnique({ where: { id } });
     if (!user) {
-      return NextResponse.json({ error: "User tidak ditemukan" }, { status: 404 });
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     // Jika mencoba ubah role superadmin, hanya superadmin sendiri yang bisa
     if (user.role === "superadmin" && body.role && body.role !== "superadmin") {
       return NextResponse.json(
-        { error: "Tidak dapat mengubah role superadmin" },
+        { error: "The superadmin role cannot be changed" },
         { status: 403 }
       );
     }
@@ -47,7 +47,7 @@ export async function PATCH(
     return NextResponse.json({ user: updated });
   } catch (error) {
     console.error("Update user error:", error);
-    return NextResponse.json({ error: "Gagal mengupdate user" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to update the user" }, { status: 500 });
   }
 }
 
@@ -61,12 +61,12 @@ export async function DELETE(
 
     const user = await prisma.user.findUnique({ where: { id } });
     if (!user) {
-      return NextResponse.json({ error: "User tidak ditemukan" }, { status: 404 });
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     if (user.role === "superadmin") {
       return NextResponse.json(
-        { error: "Tidak dapat menghapus superadmin" },
+        { error: "The superadmin account cannot be deleted" },
         { status: 403 }
       );
     }
@@ -75,6 +75,6 @@ export async function DELETE(
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Delete user error:", error);
-    return NextResponse.json({ error: "Gagal menghapus user" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to delete the user" }, { status: 500 });
   }
 }

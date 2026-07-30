@@ -21,7 +21,7 @@ const BLUR_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 jam
  * GET /api/media/proxy/{...key}
  *
  * PUBLIC proxy endpoint untuk mengambil file dari MinIO.
- * Tidak memerlukan autentikasi — digunakan oleh halaman publik.
+ * Tidak memerlukan autentikasi — digunakan oleh page publik.
  *
  * Query params:
  *   ?w=...     → resize width (height auto)
@@ -155,7 +155,7 @@ export async function GET(
   } catch (error) {
     console.error("Public media proxy error:", error);
     return NextResponse.json(
-      { error: "Gagal mengambil media" },
+      { error: "Failed to retrieve media" },
       { status: 500 }
     );
   }

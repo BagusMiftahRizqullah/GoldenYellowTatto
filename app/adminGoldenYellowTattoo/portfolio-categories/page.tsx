@@ -70,7 +70,7 @@ export default function PortfolioCategoriesPage() {
 
   const handleSave = async () => {
     if (!form.name.trim()) {
-      setError("Nama kategori wajib diisi");
+      setError("Category name is required");
       return;
     }
     setError("");
@@ -94,7 +94,7 @@ export default function PortfolioCategoriesPage() {
       setEditing(null);
       setForm({ name: "", slug: "" });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Terjadi kesalahan");
+      setError(err instanceof Error ? err.message : "An error occurred");
     }
   };
 
@@ -106,7 +106,7 @@ export default function PortfolioCategoriesPage() {
       setDeleteModalOpen(false);
       setDeleting(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Terjadi kesalahan");
+      setError(err instanceof Error ? err.message : "An error occurred");
     }
   };
 
@@ -118,16 +118,16 @@ export default function PortfolioCategoriesPage() {
           <button
             onClick={() => router.back()}
             className="w-9 h-9 flex items-center justify-center text-[#1A1A1A]/40 hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 rounded-full transition-all"
-            title="Kembali"
+            title="Back"
           >
             <ArrowLeft size={18} />
           </button>
           <div>
             <h1 className="text-2xl font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-              Kategori Portofolio
+              Portfolio Categories
             </h1>
             <p className="text-[11px] text-[#1A1A1A]/40 mt-1 tracking-[0.05em]">
-              Kelola kategori portofolio
+              Manage portfolio categories
             </p>
           </div>
         </div>
@@ -136,17 +136,17 @@ export default function PortfolioCategoriesPage() {
           className="flex items-center gap-2 px-4 py-2.5 bg-[#D4AF37] text-black text-[11px] font-extrabold tracking-[0.1em] uppercase hover:bg-[#c4a22e] transition-colors"
         >
           <Plus size={14} />
-          Tambah Kategori
+          Add Category
         </button>
       </div>
 
       {/* Table & Card View */}
       {loading ? (
-        <Loading message="Memuat kategori portfolio..." />
+        <Loading message="Loading portfolio categories..." />
       ) : categories.length === 0 ? (
         <div className="text-center py-16 border border-[#C4BCB3]/20 rounded-lg">
           <p className="text-[11px] text-[#1A1A1A]/30 tracking-[0.05em] uppercase">
-            Belum ada kategori portofolio
+            No portfolio categories yet
           </p>
         </div>
       ) : (
@@ -157,13 +157,13 @@ export default function PortfolioCategoriesPage() {
               <thead>
                 <tr className="border-b border-[#C4BCB3]/20 bg-[#f5f3f0]/50">
                   <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
-                    Nama
+                    Name
                   </th>
                   <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
                     Slug
                   </th>
                   <th className="text-left p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
-                    Portofolio
+                    Portfolio
                   </th>
                   <th className="text-right p-4 text-[10px] font-extrabold text-[#1A1A1A]/40 tracking-[0.1em] uppercase">
                     Aksi
@@ -197,7 +197,7 @@ export default function PortfolioCategoriesPage() {
                         <button
                           onClick={() => openDelete(cat)}
                           className="p-2 text-[#1A1A1A]/40 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                          title="Hapus"
+                          title="Delete"
                         >
                           <Trash2 size={14} />
                         </button>
@@ -218,7 +218,7 @@ export default function PortfolioCategoriesPage() {
                     <p className="font-extrabold text-[#1A1A1A] text-sm">{cat.name}</p>
                     <p className="text-[11px] text-[#1A1A1A]/50 font-mono mt-0.5">{cat.slug}</p>
                     <span className="inline-block mt-1.5 text-[10px] font-extrabold text-[#1A1A1A]/30 tracking-[0.05em] uppercase bg-[#f5f3f0] px-2 py-0.5 rounded-full">
-                      {(cat as any)._count?.portfolioItems ?? 0} Portofolio
+                      {(cat as any)._count?.portfolioItems ?? 0} Portfolio
                     </span>
                   </div>
                   <div className="flex gap-1 shrink-0">
@@ -232,7 +232,7 @@ export default function PortfolioCategoriesPage() {
                     <button
                       onClick={() => openDelete(cat)}
                       className="p-2 text-[#1A1A1A]/40 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                      title="Hapus"
+                      title="Delete"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -261,7 +261,7 @@ export default function PortfolioCategoriesPage() {
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-                  {editing ? "Edit Kategori" : "Tambah Kategori"}
+                  {editing ? "Edit Category" : "Add Category"}
                 </h3>
                 <button
                   type="button"
@@ -286,7 +286,7 @@ export default function PortfolioCategoriesPage() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-[10px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase mb-1.5">
-                    Nama Kategori
+                    Name Category
                   </label>
                   <input
                     type="text"
@@ -321,7 +321,7 @@ export default function PortfolioCategoriesPage() {
                       setForm({ ...form, slug: e.target.value })
                     }
                     className="w-full border border-[#C4BCB3]/60 rounded-none px-4 py-2.5 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/30 transition-colors"
-                    placeholder="Auto-generated dari nama"
+                    placeholder="Auto-generated from the name"
                   />
                 </div>
 
@@ -336,7 +336,7 @@ export default function PortfolioCategoriesPage() {
                     disabled={saving}
                     className="flex-1 py-2.5 text-[11px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase border border-[#C4BCB3]/40 hover:bg-[#f5f3f0] transition-colors"
                   >
-                    Batal
+                    Cancel
                   </button>
                   <button
                     type="button"
@@ -347,12 +347,12 @@ export default function PortfolioCategoriesPage() {
                     {saving ? (
                       <>
                         <Loader2 size={14} className="animate-spin" />
-                        Menyimpan...
+                        Saving...
                       </>
                     ) : editing ? (
                       "Update"
                     ) : (
-                      "Simpan"
+                      "Save"
                     )}
                   </button>
                 </div>
@@ -382,26 +382,26 @@ export default function PortfolioCategoriesPage() {
                 </div>
                 <div>
                   <h3 className="text-lg font-extrabold text-[#1A1A1A] tracking-[0.1em] uppercase">
-                    Hapus Kategori
+                    Delete Category
                   </h3>
                   <p className="text-[11px] text-[#1A1A1A]/50 mt-0.5">
-                    Tindakan ini tidak dapat dibatalkan.
+                    This action cannot be undone.
                   </p>
                 </div>
               </div>
 
               <p className="text-sm text-[#1A1A1A] mb-1">
-                Anda yakin ingin menghapus kategori{" "}
+                Are you sure you want to delete category{" "}
                 <strong className="text-[#D4AF37]">{deleting.name}</strong>?
               </p>
               {(deleting as any)._count?.portfolioItems ? (
                 <p className="text-[11px] text-red-500 mb-4">
-                  Kategori ini memiliki {(deleting as any)._count.portfolioItems} portofolio terkait.
-                  Menghapus kategori akan melepas relasi portofolio.
+                  This category has {(deleting as any)._count.portfolioItems} associated portfolio items.
+                  Deleting this category will remove its portfolio associations.
                 </p>
               ) : (
                 <p className="text-[11px] text-[#1A1A1A]/40 mb-4">
-                  Kategori ini tidak memiliki portofolio terkait.
+                  This category has no associated portfolio items.
                 </p>
               )}
 
@@ -415,7 +415,7 @@ export default function PortfolioCategoriesPage() {
                   disabled={deletingState}
                   className="flex-1 py-2.5 text-[11px] font-extrabold text-[#1A1A1A]/50 tracking-[0.1em] uppercase border border-[#C4BCB3]/40 hover:bg-[#f5f3f0] transition-colors"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="button"
@@ -426,10 +426,10 @@ export default function PortfolioCategoriesPage() {
                   {deletingState ? (
                     <>
                       <Loader2 size={14} className="animate-spin" />
-                      Menghapus...
+                      Deleting...
                     </>
                   ) : (
-                    "Hapus"
+                    "Delete"
                   )}
                 </button>
               </div>
