@@ -1,7 +1,10 @@
 import { create } from "zustand";
 import { format } from "date-fns";
 import { bookSession } from "@/actions/bookSession";
-import { uploadViaPresigned as uploadViaPresignedClient } from "@/lib/api-client";
+import {
+  uploadBookingImage,
+  type BookingUploadPurpose,
+} from "@/lib/api-client";
 
 /**
  * Kompres gambar client-side menjadi max 2 MB.
@@ -150,10 +153,13 @@ const initialState = {
 };
 
 /**
- * Upload file ke Minio via presigned URL (dari api-client).
+ * Upload file booking melalui endpoint publik yang tervalidasi di server.
  */
-async function uploadFile(file: File, prefix: string): Promise<string> {
-  return uploadViaPresignedClient(file, prefix);
+async function uploadFile(
+  file: File,
+  purpose: BookingUploadPurpose,
+): Promise<string> {
+  return uploadBookingImage(file, purpose);
 }
 
 export const useBookingStore = create<BookingState>((set, get) => ({
@@ -214,11 +220,11 @@ export const useBookingStore = create<BookingState>((set, get) => ({
       let referenceImageUrl = "";
       if (tattooDetail.referenceFile) {
         const compressedRef = await compressImage(tattooDetail.referenceFile, 2);
-        referenceImageUrl = await uploadFile(compressedRef, "ref/");
+        referenceImageUrl = await uploadFile(compressedRef, "reference");
       }
 
       const compressedDp = await compressImage(dpProofFile!, 2);
-      const dpProofUrl = await uploadFile(compressedDp, "dp/");
+      const dpProofUrl = await uploadFile(compressedDp, "deposit");
 
       const result = await bookSession({
         customerName: customerInfo.customerName,

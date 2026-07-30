@@ -228,7 +228,7 @@ export default function DetailFormStep({
             <div className="border border-dashed border-[#ba8426]/20 bg-[#ba8426]/[0.02] p-6 text-center">
               <input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 onChange={handleFileChange}
                 className="hidden"
                 id="reference-image-upload"

@@ -10,6 +10,8 @@ const minioClient = new Client({
 });
 
 const BUCKET_NAME = process.env.MINIO_BUCKET!;
+const PRIVATE_BUCKET_NAME =
+  process.env.MINIO_PRIVATE_BUCKET || `${BUCKET_NAME}-private`;
 
 export async function ensureBucket() {
   const exists = await minioClient.bucketExists(BUCKET_NAME);
@@ -29,6 +31,18 @@ export async function ensureBucket() {
     await minioClient.setBucketPolicy(BUCKET_NAME, JSON.stringify(policy));
   }
   return BUCKET_NAME;
+}
+
+/**
+ * Bucket privat untuk dokumen customer seperti referensi booking dan bukti DP.
+ * Tidak memasang public-read policy; file hanya dibaca lewat proxy admin.
+ */
+export async function ensurePrivateBucket() {
+  const exists = await minioClient.bucketExists(PRIVATE_BUCKET_NAME);
+  if (!exists) {
+    await minioClient.makeBucket(PRIVATE_BUCKET_NAME, "us-east-1");
+  }
+  return PRIVATE_BUCKET_NAME;
 }
 
 export async function uploadToMinio(
@@ -146,4 +160,4 @@ export async function listMediaObjectsPaginated(
   return { items, total, page: safePage, totalPages };
 }
 
-export { minioClient, BUCKET_NAME };
+export { minioClient, BUCKET_NAME, PRIVATE_BUCKET_NAME };

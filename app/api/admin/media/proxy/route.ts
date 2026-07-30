@@ -11,6 +11,8 @@ const minioClient = new Minio.Client({
 });
 
 const BUCKET_NAME = process.env.MINIO_BUCKET!;
+const PRIVATE_BUCKET_NAME =
+  process.env.MINIO_PRIVATE_BUCKET || `${BUCKET_NAME}-private`;
 
 /**
  * GET /api/admin/media/proxy?key=objectName
@@ -63,7 +65,9 @@ export async function GET(req: NextRequest) {
     const contentType = contentTypeMap[ext] || "application/octet-stream";
 
     // Ambil object dari MinIO sebagai stream
-    const stream = await minioClient.getObject(BUCKET_NAME, key);
+    const isPrivateBookingFile = key.startsWith("booking/");
+    const bucket = isPrivateBookingFile ? PRIVATE_BUCKET_NAME : BUCKET_NAME;
+    const stream = await minioClient.getObject(bucket, key);
 
     // Baca stream ke buffer
     const chunks: Buffer[] = [];
@@ -75,7 +79,9 @@ export async function GET(req: NextRequest) {
     return new NextResponse(buffer, {
       headers: {
         "Content-Type": contentType,
-        "Cache-Control": "public, max-age=31536000, immutable",
+        "Cache-Control": isPrivateBookingFile
+          ? "private, max-age=3600"
+          : "public, max-age=31536000, immutable",
         "Content-Length": String(buffer.length),
       },
     });

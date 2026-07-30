@@ -158,7 +158,7 @@ export default function PaymentStep({
           <input
             ref={fileRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             onChange={handleFile}
             className="hidden"
           />

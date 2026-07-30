@@ -691,6 +691,29 @@ export async function uploadViaPresigned(
   return publicUrl;
 }
 
+// ─── Public Booking Upload ──────────────────────────
+
+export type BookingUploadPurpose = "reference" | "deposit";
+
+export async function uploadBookingImage(
+  file: File,
+  purpose: BookingUploadPurpose,
+): Promise<string> {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("purpose", purpose);
+
+  const response = await request<{
+    success: boolean;
+    data: { url: string };
+  }>("/api/booking/upload", {
+    method: "POST",
+    body: formData,
+  });
+
+  return response.data.url;
+}
+
 // ─── Calendar ────────────────────────────────────────
 
 export async function fetchCalendarSlots(
