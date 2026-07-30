@@ -5,7 +5,7 @@ const cspHeader = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https: http:",
   "font-src 'self' https://fonts.gstatic.com",
-  "media-src 'self' data: blob:",
+  "media-src 'self' data: blob: https:",
   "connect-src 'self' https:",
   "frame-src 'self' https://www.google.com https://maps.google.com",
 ].join('; ');
@@ -34,6 +34,15 @@ const nextConfig = {
   },
   async headers() {
     return [
+      {
+        source: '/hero-video.mp4',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000',
+          },
+        ],
+      },
       {
         source: '/(.*)',
         headers: [

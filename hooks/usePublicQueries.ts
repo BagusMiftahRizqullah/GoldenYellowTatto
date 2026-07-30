@@ -76,6 +76,19 @@ export function usePublicLandingPageSection(section: string) {
   });
 }
 
+export function usePublicLandingPageSectionWithInitialData(
+  section: string,
+  initialData: LandingPageSection,
+) {
+  return useQuery({
+    queryKey: publicKeys.landingPage(section),
+    queryFn: () => fetchLandingPageSection(section),
+    enabled: !!section,
+    staleTime: 2 * 60 * 1000,
+    initialData,
+  });
+}
+
 // ─── Portfolios ──────────────────────────────────────
 
 export function usePublicPortfolios(

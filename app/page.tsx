@@ -61,17 +61,51 @@ const getLandingPortfolio = unstable_cache(
   { revalidate: 60 },
 );
 
+const getLandingHero = unstable_cache(
+  async (): Promise<Record<string, unknown>> => {
+    const setting = await prisma.siteSetting.findUnique({
+      where: { key: "landing_hero" },
+      select: { value: true },
+    });
+
+    if (!setting?.value) return {};
+
+    try {
+      return JSON.parse(setting.value) as Record<string, unknown>;
+    } catch {
+      return {};
+    }
+  },
+  ["landing-hero-v1"],
+  { revalidate: 60 },
+);
+
 export default async function Home() {
   let landingPortfolio: Awaited<ReturnType<typeof getLandingPortfolio>> = {
     items: [],
     categories: [],
     shuffleSeed: "landing-portfolio-fallback",
   };
+  let landingHero: Record<string, unknown> = {};
 
-  try {
-    landingPortfolio = await getLandingPortfolio();
-  } catch (error) {
-    console.error("Failed to prepare landing portfolio:", error);
+  const [portfolioResult, heroResult] = await Promise.allSettled([
+    getLandingPortfolio(),
+    getLandingHero(),
+  ]);
+
+  if (portfolioResult.status === "fulfilled") {
+    landingPortfolio = portfolioResult.value;
+  } else {
+    console.error(
+      "Failed to prepare landing portfolio:",
+      portfolioResult.reason,
+    );
+  }
+
+  if (heroResult.status === "fulfilled") {
+    landingHero = heroResult.value;
+  } else {
+    console.error("Failed to prepare landing hero:", heroResult.reason);
   }
 
   return (
@@ -79,7 +113,7 @@ export default async function Home() {
       {/* 1. Hero */}
       <FadeInSection delay={0} yOffset={30}>
         <div className="bg-[#0f0b0a] text-[#F5EFE6]">
-          <HeroSection />
+          <HeroSection initialData={landingHero} />
         </div>
       </FadeInSection>
 

@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import OptimizedImage from "@/components/ui/OptimizedImage";
-import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
+import { usePublicLandingPageSectionWithInitialData } from "@/hooks/usePublicQueries";
 import { useUIStore } from "@/stores/uiStore";
 
 interface HeroData {
@@ -48,29 +48,75 @@ const defaults: HeroData = {
   secondaryButtonLink: "/portfolio",
 };
 
-export default function HeroSection() {
-  const { data: heroData, isLoading } = usePublicLandingPageSection("hero");
+export default function HeroSection({
+  initialData = {},
+}: {
+  initialData?: Record<string, unknown>;
+}) {
+  const { data: heroData } = usePublicLandingPageSectionWithInitialData(
+    "hero",
+    initialData,
+  );
   const { openSocialMediaModal } = useUIStore();
 
-  const hero: HeroData = { ...defaults, ...(heroData ? (heroData as unknown as HeroData) : {}) };
+  const hero: HeroData = {
+    ...defaults,
+    ...(heroData ? (heroData as unknown as HeroData) : {}),
+  };
 
   // State untuk melacak status video
   const [videoReady, setVideoReady] = useState(false);
   const [videoError, setVideoError] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
-  // Data sudah di-fetch di level page, tidak perlu skeleton lagi
-  if (isLoading) {
-    return null;
-  }
+  useEffect(() => {
+    setVideoReady(false);
+    setVideoError(false);
+  }, [hero.backgroundType, hero.backgroundVideo]);
 
   // Tentukan apakah kita menampilkan mode video (bukan image only)
   const isVideoMode = hero.backgroundType === "video" && !videoError;
+
+  // Hentikan decoding saat hero tidak terlihat agar baterai dan GPU HP lebih ringan.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !isVideoMode) return;
+
+    const updatePlayback = () => {
+      if (document.hidden) {
+        video.pause();
+      } else {
+        void video.play().catch(() => {
+          // Poster tetap terlihat jika kebijakan browser menolak autoplay.
+        });
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !document.hidden) {
+          void video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.05 },
+    );
+
+    observer.observe(video);
+    document.addEventListener("visibilitychange", updatePlayback);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", updatePlayback);
+    };
+  }, [isVideoMode, hero.backgroundVideo]);
 
   return (
     <section className="relative w-full h-screen min-h-[650px] max-h-[900px] overflow-hidden">
       {/* Background: Fallback Image — selalu tampil sebagai layer dasar */}
       <div
-        className="absolute inset-0 w-full h-full transition-opacity duration-700"
+        className="absolute inset-0 h-full w-full transition-opacity duration-300"
         style={{ opacity: isVideoMode && videoReady ? 0 : 1 }}
       >
         <OptimizedImage
@@ -79,7 +125,7 @@ export default function HeroSection() {
           fill
           priority
           sizes="100vw"
-          quality={85}
+          quality={72}
           objectFit="cover"
           placeholderColor="#0f0b0a"
         />
@@ -88,13 +134,19 @@ export default function HeroSection() {
       {/* Background: Video — tampil di atas image saat sudah siap */}
       {isVideoMode && (
         <video
+          key={hero.backgroundVideo}
+          ref={videoRef}
           autoPlay
           muted
           loop
           playsInline
-          onLoadedData={() => setVideoReady(true)}
+          preload="auto"
+          disablePictureInPicture
+          aria-hidden="true"
+          tabIndex={-1}
+          onPlaying={() => setVideoReady(true)}
           onError={() => setVideoError(true)}
-          className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
+          className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 will-change-[opacity]"
           style={{ opacity: videoReady ? 1 : 0 }}
         >
           <source src={hero.backgroundVideo} type="video/mp4" />
