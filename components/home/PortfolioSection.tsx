@@ -5,7 +5,7 @@ import OptimizedImage from '@/components/ui/OptimizedImage';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { usePublicLandingPageSection, usePublicPortfolios, usePublicPortfolioCategories } from '@/hooks/usePublicQueries';
+import { usePublicLandingPageSectionWithInitialData, usePublicPortfolios, usePublicPortfolioCategories } from '@/hooks/usePublicQueries';
 import { resolveImageUrl } from '@/lib/media-utils';
 import type { PortfolioItem } from '@/lib/api-client';
 
@@ -112,10 +112,12 @@ function PortfolioImageCard({
 export default function PortfolioSection({
   initialItems = [],
   initialCategories = [],
+  initialSectionData = {},
   shuffleSeed,
 }: {
   initialItems?: PortfolioItem[];
   initialCategories?: { id: string; name: string }[];
+  initialSectionData?: Record<string, unknown>;
   shuffleSeed: string;
 }) {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -124,7 +126,7 @@ export default function PortfolioSection({
   const router = useRouter();
 
   // Data site setting untuk title & description section
-  const { data: landingData } = usePublicLandingPageSection('landing_portfolio');
+  const { data: landingData } = usePublicLandingPageSectionWithInitialData('landing_portfolio', initialSectionData);
   const sectionData = { ...defaults, ...(landingData as Partial<typeof defaults>) };
 
   // Handler: trigger fetch saat user berinteraksi dengan mobile scroll

@@ -3,8 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import OptimizedImage from '@/components/ui/OptimizedImage';
-import { usePublicLandingPageSection, useGoogleReviews } from '@/hooks/usePublicQueries';
-import { LoadingInline } from '@/components/Loading';
+import { usePublicLandingPageSectionWithInitialData, useGoogleReviews } from '@/hooks/usePublicQueries';
 
 interface AboutData {
   title: string;
@@ -41,8 +40,8 @@ const defaults: AboutData = {
   reviewsLinkUrl: 'https://g.page/goldenyellowtattoo/review',
 };
 
-export default function AboutUsSection() {
-  const { data: fetchedData, isLoading } = usePublicLandingPageSection('about');
+export default function AboutUsSection({ initialData = {} }: { initialData?: Record<string, unknown> }) {
+  const { data: fetchedData } = usePublicLandingPageSectionWithInitialData('about', initialData);
   const { data: googleReviews } = useGoogleReviews();
 
   const about: AboutData = {
@@ -105,10 +104,6 @@ export default function AboutUsSection() {
 
     return () => observer.disconnect();
   }, [hasAnimated, displayRating]);
-
-  if (isLoading) {
-    return <section className="bg-[#f4efed] py-20"><LoadingInline /></section>;
-  }
 
   return (
     <section ref={sectionRef} className="pt-16 md:pt-24 pb-8 md:pb-12 bg-[#f4efed]">

@@ -1,125 +1,84 @@
-"use client";
-
-import { useParams } from "next/navigation";
-import { usePublicBlog } from "@/hooks/usePublicQueries";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Calendar, User, Tag } from "lucide-react";
+import { notFound } from "next/navigation";
+import { ArrowLeft, Calendar, Tag, User } from "lucide-react";
+import JsonLd from "@/components/JsonLd";
+import { prisma } from "@/lib/prisma";
 import { resolveImageUrl } from "@/lib/media-utils";
-import { LoadingPage } from "@/components/Loading";
+import { breadcrumbSchema, SITE_NAME, SITE_URL } from "@/lib/seo";
 
-export default function BlogDetailPage() {
-  const { slug } = useParams<{ slug: string }>();
-  const { data: blog, isLoading, isError } = usePublicBlog(slug);
+export const revalidate = 300;
 
-  // ── Loading ─────────────────────────────────────────
-  if (isLoading) {
-    return <LoadingPage />;
-  }
+type PageProps = { params: Promise<{ slug: string }> };
 
-  // ── Error / Not Found ───────────────────────────────
-  if (isError || !blog) {
-    return (
-      <main className="min-h-screen bg-[#f4efed] pt-24 pb-16 flex items-center justify-center">
-        <div className="text-center px-4">
-          <h1 className="text-4xl font-bold text-[#4a3b2f] dark:text-[#d5cfc9] mb-4">
-            Blog Post Not Found
-          </h1>
-          <p className="text-[#6b5d4f] dark:text-[#a89984] mb-8">
-            Sorry, the blog post you are looking for is unavailable or has not been published yet.
-          </p>
-          <Link
-            href="/blogs"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[#8b6b4f] text-white rounded-full hover:bg-[#6b4f3a] transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Blog
-          </Link>
-        </div>
-      </main>
-    );
-  }
+async function getBlog(slug: string) {
+  return prisma.blog.findFirst({
+    where: { slug, published: true },
+    include: {
+      author: { select: { name: true } },
+      categories: { include: { blogCategory: true } },
+    },
+  });
+}
 
-  // ── Content ─────────────────────────────────────────
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const blog = await getBlog(slug).catch(() => null);
+  if (!blog) return { title: "Blog Post Not Found | Golden Yellow Tattoo", robots: { index: false } };
+
+  const title = `${blog.title} | Golden Yellow Tattoo`;
+  const description = blog.excerpt.trim().slice(0, 160);
+  const canonical = `${SITE_URL}/blogs/${blog.slug}`;
+  const image = resolveImageUrl(blog.coverImage, "/1tatoexample.webp");
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: { type: "article", title, description, url: canonical, images: [image], publishedTime: blog.createdAt.toISOString(), modifiedTime: blog.updatedAt.toISOString(), authors: [blog.author.name] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
+}
+
+export default async function BlogDetailPage({ params }: PageProps) {
+  const { slug } = await params;
+  const blog = await getBlog(slug).catch(() => null);
+  if (!blog) notFound();
+
+  const canonical = `${SITE_URL}/blogs/${blog.slug}`;
+  const image = resolveImageUrl(blog.coverImage, "/1tatoexample.webp");
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: blog.title,
+    description: blog.excerpt,
+    image: image.startsWith("http") ? image : `${SITE_URL}${image}`,
+    datePublished: blog.createdAt.toISOString(),
+    dateModified: blog.updatedAt.toISOString(),
+    mainEntityOfPage: canonical,
+    author: { "@type": "Person", name: blog.author.name },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL, logo: { "@type": "ImageObject", url: `${SITE_URL}/icon.webp` } },
+  };
+
   return (
-    <main className="min-h-screen bg-[#f4efed] pt-24 pb-16">
-      <article className="max-w-3xl mx-auto px-4">
-        {/* Back Link */}
-        <Link
-          href="/blogs"
-          className="inline-flex items-center gap-2 text-[#000000] hover:text-[#6b4f3a] dark:text-[#c4a882] dark:hover:text-[#d5cfc9] mb-8 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Blog
-        </Link>
-
-        {/* Header */}
-        <header className="blog-header mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-[#000000] dark:text-[#d5cfc9] mb-4 leading-tight" style={{ color: "#000000" }}>
-            {blog.title}
-          </h1>
-
-          {/* Meta */}
-          <div className="flex flex-wrap items-center gap-4 text-sm text-[#000000] dark:text-[#a89984] mb-4" style={{ color: "#000000" }}>
-            {blog.author?.name && (
-              <span className="flex items-center gap-1.5">
-                <User className="w-4 h-4" />
-                {blog.author.name}
-              </span>
-            )}
-            <span className="flex items-center gap-1.5">
-              <Calendar className="w-4 h-4" />
-              {new Date(blog.createdAt).toLocaleDateString("id-ID", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
-            </span>
+    <main className="min-h-screen bg-[#f4efed] pb-16 pt-24">
+      <JsonLd data={articleSchema} />
+      <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Blog", path: "/blogs" }, { name: blog.title, path: `/blogs/${blog.slug}` }])} />
+      <article className="mx-auto max-w-3xl px-4">
+        <Link href="/blogs" className="mb-8 inline-flex items-center gap-2 text-[#6b4f3a] transition-colors hover:text-[#000000]"><ArrowLeft className="h-4 w-4" />Back to Blog</Link>
+        <header className="mb-8">
+          <h1 className="mb-4 text-3xl font-bold leading-tight text-black md:text-4xl">{blog.title}</h1>
+          <div className="mb-4 flex flex-wrap items-center gap-4 text-sm text-black">
+            <span className="flex items-center gap-1.5"><User className="h-4 w-4" />{blog.author.name}</span>
+            <time className="flex items-center gap-1.5" dateTime={blog.updatedAt.toISOString()}><Calendar className="h-4 w-4" />Updated {new Intl.DateTimeFormat("en", { year: "numeric", month: "long", day: "numeric" }).format(blog.updatedAt)}</time>
           </div>
-
-          {/* Categories */}
-          {blog.categories && blog.categories.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {blog.categories.map((catRel) => (
-                <span
-                  key={catRel.blogCategory.id}
-                  className="inline-flex items-center gap-1 px-3 py-1 bg-[#c4a882] dark:bg-[#c4a882] text-xs rounded-full"
-                  style={{ color: "#000000" }}
-                >
-                  <Tag className="w-3 h-3" />
-                  {catRel.blogCategory.name}
-                </span>
-              ))}
-            </div>
-          )}
+          <div className="flex flex-wrap gap-2">{blog.categories.map(({ blogCategory }) => <span key={blogCategory.id} className="inline-flex items-center gap-1 rounded-full bg-[#c4a882] px-3 py-1 text-xs text-black"><Tag className="h-3 w-3" />{blogCategory.name}</span>)}</div>
         </header>
-
-        {/* Cover Image */}
-        {blog.coverImage && (
-          <div className="relative aspect-video w-full mb-10 rounded-xl overflow-hidden">
-            <Image
-              src={resolveImageUrl(blog.coverImage, '/1tatoexample.webp')}
-              alt={blog.title}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 768px"
-              priority
-            />
-          </div>
-        )}
-
-        {/* Excerpt */}
-        {blog.excerpt && (
-          <p className="text-lg text-black dark:text-[#c4a882] mb-8 leading-relaxed italic border-l-4 border-[#8b6b4f] pl-4">
-            {blog.excerpt}
-          </p>
-        )}
-
-        {/* Content */}
-        <div
-           className="blog-content prose prose-lg max-w-none prose-headings:text-black dark:prose-headings:text-[#d5cfc9] prose-p:text-black dark:prose-p:text-[#c4a882] prose-a:text-[#8b6b4f] dark:prose-a:text-[#c4a882] prose-strong:text-black dark:prose-strong:text-[#d5cfc9] prose-li:text-black dark:prose-li:text-[#c4a882] prose-img:rounded-xl"
-          dangerouslySetInnerHTML={{ __html: blog.content }}
-        />
+        {blog.coverImage && <div className="relative mb-10 aspect-video w-full overflow-hidden rounded-xl"><Image src={image} alt={`${blog.title} - Golden Yellow Tattoo Bali`} fill className="object-cover" sizes="(max-width: 768px) 100vw, 768px" priority /></div>}
+        <p className="mb-8 border-l-4 border-[#8b6b4f] pl-4 text-lg italic leading-relaxed text-black">{blog.excerpt}</p>
+        <div className="blog-content prose prose-lg max-w-none prose-headings:text-black prose-p:text-black prose-a:text-[#8b6b4f] prose-strong:text-black prose-li:text-black prose-img:rounded-xl" dangerouslySetInnerHTML={{ __html: blog.content }} />
+        <aside className="mt-12 border-t border-[#8b6b4f]/20 pt-8"><h2 className="font-serif text-2xl font-bold">Plan your Bali tattoo</h2><div className="mt-4 flex flex-wrap gap-4 text-sm"><Link className="text-[#6b4f3a] underline" href="/portfolio">View our tattoo portfolio</Link><Link className="text-[#6b4f3a] underline" href="/artists">Meet our artists</Link><Link className="text-[#6b4f3a] underline" href="/bali-tattoo-prices">Read the pricing guide</Link><Link className="text-[#6b4f3a] underline" href="/booking">Book a consultation</Link></div></aside>
       </article>
     </main>
   );

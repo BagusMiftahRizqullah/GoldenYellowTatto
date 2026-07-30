@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
+import { usePublicLandingPageSectionWithInitialData } from "@/hooks/usePublicQueries";
 import { LoadingInline } from "@/components/Loading";
 
 interface FAQItem {
@@ -73,8 +73,8 @@ function FAQItem({ faq }: { faq: FAQItem }) {
   );
 }
 
-export default function FAQSection() {
-  const { data: fetchedData, isLoading } = usePublicLandingPageSection("faq");
+export default function FAQSection({ initialData = {} }: { initialData?: Record<string, unknown> }) {
+  const { data: fetchedData, isLoading } = usePublicLandingPageSectionWithInitialData("faq", initialData);
   const data: FAQData = { ...defaults, ...(fetchedData as Partial<FAQData>) };
   const faqs = data.items?.length ? data.items : defaults.items;
 

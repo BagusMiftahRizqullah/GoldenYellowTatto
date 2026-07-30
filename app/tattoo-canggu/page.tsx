@@ -3,9 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Tattoo Canggu — Creative Tattoo Studio in Canggu Bali | Golden Yellow Tattoo",
+  title: "Tattoo Canggu | Artists Serving Canggu - Golden Yellow",
   description:
-    "The best tattoo studio serving Canggu, Bali. Golden Yellow Tattoo offers custom fine line, realism, and creative tattoo art. Book your session in Bali's trendiest coastal village.",
+    "Visit our Seminyak studio for custom tattoos by artists serving Canggu, including fine line, realism, blackwork, Japanese, and minimalist styles.",
+  alternates: { canonical: "/tattoo-canggu" },
   keywords: [
     "tattoo canggu",
     "tattoo studio canggu",
@@ -43,7 +44,7 @@ export default function TattooCangguPage() {
         </div>
         <div className="relative z-10 container mx-auto px-4 lg:px-14 text-center py-16 md:py-20">
           <span className="inline-block text-[#c9a84c] tracking-[0.25em] uppercase text-xs md:text-sm font-medium mb-4 md:mb-6 font-sans">Creative Ink in Bali's Coolest Village</span>
-          <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-black text-white uppercase tracking-tighter leading-[0.9] font-sans">Tattoo<br/>Canggu</h1>
+          <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-black text-white uppercase tracking-tighter leading-[0.9] font-sans">Tattoo Artists<br/>Serving Canggu</h1>
           <p className="max-w-2xl mx-auto text-sm md:text-base text-[#d5cfc9] leading-relaxed mt-6 md:mt-8 font-light font-sans">
             Canggu is Bali's creative heartbeat — and Golden Yellow Tattoo is proud to serve this vibrant community. Custom tattoos that capture the spirit of Bali's most dynamic coastal village.
           </p>

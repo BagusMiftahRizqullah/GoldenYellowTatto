@@ -3,9 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Fine Line Tattoo Bali — Minimalist & Detailed Fine Line Art | Golden Yellow Tattoo",
+  title: "Fine Line Tattoo Bali | Golden Yellow Tattoo",
   description:
-    "Discover the finest fine line tattoo artists in Bali. Golden Yellow Tattoo specializes in delicate, precise fine line tattoos — from micro-realism to minimalist botanical designs. Book a consultation today.",
+    "Book delicate, precise fine line tattoos in Bali, from minimalist botanical work to micro-realism and custom line art. View our portfolio and consult today.",
+  alternates: { canonical: "/fine-line-tattoo-bali" },
   keywords: [
     "fine line tattoo bali",
     "minimalist tattoo bali",

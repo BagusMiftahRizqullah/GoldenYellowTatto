@@ -71,9 +71,9 @@ export default function BookingPage() {
             Reserve Your Spot
           </p>
           <h1 className="text-[2.5rem] sm:text-[3.5rem] lg:text-[4.5rem] font-serif font-bold text-[#F5EFE6] leading-[1.08] tracking-tight">
-            BOOK{" "}
+            Book Your{" "}
             <span className="italic font-normal text-[#ba8426]">
-              a session
+              Tattoo Session
             </span>
           </h1>
           <div className="flex items-center justify-center gap-4 mt-6">

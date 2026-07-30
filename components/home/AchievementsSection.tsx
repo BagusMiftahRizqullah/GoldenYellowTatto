@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from "next/image";
+import { usePublicLandingPageSectionWithInitialData } from "@/hooks/usePublicQueries";
 
 interface AwardItem {
   year: string;
@@ -9,7 +10,7 @@ interface AwardItem {
   subtitle: string;
 }
 
-interface AchievementsSectionProps {
+interface AchievementsSectionData {
   title?: string;
   titleColor?: string;
   titleFont?: string;
@@ -52,10 +53,15 @@ const AwardItemComponent = ({ award }: { award: AwardItem }) => (
   </div>
 );
 
-export default function AchievementsSection({ title = "AWARD-WINNING STUDIO", titleColor = "#1a1a1a", titleFont = "font-serif", items }: AchievementsSectionProps) {
+export default function AchievementsSection({ initialData = {} }: { initialData?: Record<string, unknown> }) {
   const [expanded, setExpanded] = useState(false);
+  const { data } = usePublicLandingPageSectionWithInitialData("achievements", initialData);
+  const section = (data || {}) as AchievementsSectionData;
+  const title = section.title || "AWARD-WINNING STUDIO";
+  const titleColor = section.titleColor || "#1a1a1a";
+  const titleFont = section.titleFont || "font-serif";
 
-  const achievements = items && items.length > 0 ? items : defaultAchievements;
+  const achievements = section.items && section.items.length > 0 ? section.items : defaultAchievements;
 
   // Group items into rows of 3
   const groupIntoRows = (items: AwardItem[]) => {

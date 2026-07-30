@@ -8,15 +8,16 @@ import SocialMediaModal from "@/components/ui/SocialMediaModal";
 import { useSettings } from "@/hooks/usePublicQueries";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 
-export default function PublicShell({ children }: { children: React.ReactNode }) {
+export default function PublicShell({
+  children,
+  initialSettings = {},
+}: {
+  children: React.ReactNode;
+  initialSettings?: Record<string, string>;
+}) {
   const pathname = usePathname();
-  const [hasMounted, setHasMounted] = React.useState(false);
   const { data } = useSettings();
-  const settings = (data || {}) as Record<string, string | undefined>;
-
-  React.useEffect(() => {
-    setHasMounted(true);
-  }, []);
+  const settings = { ...initialSettings, ...((data || {}) as Record<string, string | undefined>) };
 
   const isAdmin = pathname.startsWith("/adminGoldenYellowTattoo");
 
@@ -25,7 +26,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
   }
 
   // Hanya gunakan data settings setelah client mount untuk menghindari hydration mismatch
-  const footerLogo = hasMounted ? resolveImageUrl(settings.footer_logo, "/icon.webp") : "/icon.webp";
+  const footerLogo = resolveImageUrl(settings.footer_logo, "/icon.webp");
   const footerText = settings.footer_text || `© ${new Date().getFullYear()} Golden Yellow Tattoo. All rights reserved.`;
   const footerAddress = settings.footer_address || "";
   const footerEmail = settings.footer_email || "hello@goldenyellowtattoo.com";
@@ -60,7 +61,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
                 </p>
               )}
               <p className="text-[11px] font-sans text-white/70 leading-relaxed max-w-xs">
-                Premium tattoo studio based in Canggu, Bali. Specializing in fine line, realism, and custom designs.
+                Premium tattoo studio in Seminyak, Bali, serving clients from Canggu and across the island.
               </p>
             </div>
 
@@ -105,7 +106,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
               </h4>
               <ul className="space-y-3 text-[11px] font-medium tracking-[0.1em] uppercase text-white/70">
                 <li>
-                  <a href="/tattoo-bali" className="hover:text-white md:hover:text-[#ba8426] transition-colors">
+                  <a href="/" className="hover:text-white md:hover:text-[#ba8426] transition-colors">
                     Tattoo Bali
                   </a>
                 </li>
@@ -234,10 +235,10 @@ export default function PublicShell({ children }: { children: React.ReactNode })
               {footerText}
             </p>
             <div className="mt-4 md:mt-0 space-x-6">
-              <a href="#" className="hover:text-white md:hover:text-[#ba8426] transition-colors">
+              <a href="/privacy-policy" className="hover:text-white md:hover:text-[#ba8426] transition-colors">
                 Privacy Policy
               </a>
-              <a href="#" className="hover:text-white md:hover:text-[#ba8426] transition-colors">
+              <a href="/terms-of-service" className="hover:text-white md:hover:text-[#ba8426] transition-colors">
                 Terms of Service
               </a>
             </div>

@@ -3,7 +3,7 @@
 import React from "react";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { useUIStore } from "@/stores/uiStore";
-import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
+import { usePublicLandingPageSectionWithInitialData } from "@/hooks/usePublicQueries";
 
 function getProxyUrl(p: string | undefined) {
   if (!p || typeof p !== "string" || p.trim().length === 0) return undefined;
@@ -11,9 +11,9 @@ function getProxyUrl(p: string | undefined) {
   return `/api/media/proxy/${path}`;
 }
 
-export default function CTABanner() {
+export default function CTABanner({ initialData = {} }: { initialData?: Record<string, unknown> }) {
   const { openSocialMediaModal } = useUIStore();
-  const { data } = usePublicLandingPageSection("cta");
+  const { data } = usePublicLandingPageSectionWithInitialData("cta", initialData);
 
   const sectionData = (data as Record<string, string>) ?? {};
 

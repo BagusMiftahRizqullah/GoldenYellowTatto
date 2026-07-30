@@ -141,16 +141,14 @@ const defaultData: ContactPageData = {
   contactSectionHeadingColor: '#1a1512',
   contactSectionHeadingFont: 'font-serif',
   contactCards: [
-    { id: '1', title: 'Visit the Studio', lines: ['Jl. Sunset Road No. 88', 'Seminyak, Kuta', 'Bali 80361, Indonesia'], actionLabel: 'Get Directions', actionUrl: 'https://maps.google.com/?q=Golden+Yellow+Tattoo+Seminyak+Bali', icon: 'map' },
-    { id: '2', title: 'Call Us', lines: ['+62 361 1234 5678', 'Mon–Sat, 10:00 – 19:00 WITA'], actionLabel: '', actionUrl: '', icon: 'phone' },
+    { id: '1', title: 'Visit the Studio', lines: ['Seminyak', 'Bali, Indonesia'], actionLabel: 'Get Directions', actionUrl: 'https://maps.app.goo.gl/yZRBE7sDM9UhReRq8', icon: 'map' },
+    { id: '2', title: 'Call or WhatsApp', lines: ['+62 821-1144-5704', 'Mon–Sun, 10:00–20:00 WITA'], actionLabel: 'Contact Us', actionUrl: 'https://wa.me/6282111445704', icon: 'phone' },
     { id: '3', title: 'WhatsApp', lines: ['+62 821-1144-5704', 'Fast response within 2 hours'], actionLabel: 'Chat on WhatsApp', actionUrl: 'https://wa.me/6282111445704', icon: 'whatsapp' },
     { id: '4', title: 'Email', lines: ['hello@goldenyellowtattoo.com', 'We reply within 24 hours'], actionLabel: 'Send Email', actionUrl: 'mailto:hello@goldenyellowtattoo.com', icon: 'email' },
     { id: '5', title: 'Instagram', lines: ['@goldenyellowtattoo', 'Daily inspiration & portfolio'], actionLabel: 'Follow Us', actionUrl: 'https://instagram.com/goldenyellowtattoo', icon: 'instagram' },
   ],
   openingHours: [
-    { id: '1', day: 'Monday — Friday', hours: '10:00 – 19:00' },
-    { id: '2', day: 'Saturday', hours: '10:00 – 17:00' },
-    { id: '3', day: 'Sunday & Public Holidays', hours: 'Closed' },
+    { id: '1', day: 'Monday — Sunday', hours: '10:00–20:00 WITA' },
   ],
 
   formSectionLabel: 'Send a Message',

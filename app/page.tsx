@@ -61,22 +61,34 @@ const getLandingPortfolio = unstable_cache(
   { revalidate: 60 },
 );
 
-const getLandingHero = unstable_cache(
-  async (): Promise<Record<string, unknown>> => {
-    const setting = await prisma.siteSetting.findUnique({
-      where: { key: "landing_hero" },
-      select: { value: true },
+const LANDING_SECTION_KEYS = [
+  "hero",
+  "achievements",
+  "stats",
+  "consultation",
+  "landing_portfolio",
+  "about",
+  "faq",
+  "cta",
+] as const;
+
+const getLandingSections = unstable_cache(
+  async (): Promise<Record<string, Record<string, unknown>>> => {
+    const result: Record<string, Record<string, unknown>> = {};
+    const settings = await prisma.siteSetting.findMany({
+      where: { key: { in: LANDING_SECTION_KEYS.map((section) => `landing_${section}`) } },
+      select: { key: true, value: true },
     });
-
-    if (!setting?.value) return {};
-
-    try {
-      return JSON.parse(setting.value) as Record<string, unknown>;
-    } catch {
-      return {};
+    for (const setting of settings) {
+      try {
+        result[setting.key.replace(/^landing_/, "")] = JSON.parse(setting.value) as Record<string, unknown>;
+      } catch {
+        // Invalid CMS JSON falls back inside the relevant section component.
+      }
     }
+    return result;
   },
-  ["landing-hero-v1"],
+  ["landing-sections-v1"],
   { revalidate: 60 },
 );
 
@@ -86,11 +98,11 @@ export default async function Home() {
     categories: [],
     shuffleSeed: "landing-portfolio-fallback",
   };
-  let landingHero: Record<string, unknown> = {};
+  let landingSections: Record<string, Record<string, unknown>> = {};
 
-  const [portfolioResult, heroResult] = await Promise.allSettled([
+  const [portfolioResult, sectionsResult] = await Promise.allSettled([
     getLandingPortfolio(),
-    getLandingHero(),
+    getLandingSections(),
   ]);
 
   if (portfolioResult.status === "fulfilled") {
@@ -102,10 +114,10 @@ export default async function Home() {
     );
   }
 
-  if (heroResult.status === "fulfilled") {
-    landingHero = heroResult.value;
+  if (sectionsResult.status === "fulfilled") {
+    landingSections = sectionsResult.value;
   } else {
-    console.error("Failed to prepare landing hero:", heroResult.reason);
+    console.error("Failed to prepare landing sections:", sectionsResult.reason);
   }
 
   return (
@@ -113,23 +125,23 @@ export default async function Home() {
       {/* 1. Hero */}
       <FadeInSection delay={0} yOffset={30}>
         <div className="bg-[#0f0b0a] text-[#F5EFE6]">
-          <HeroSection initialData={landingHero} />
+          <HeroSection initialData={landingSections.hero} />
         </div>
       </FadeInSection>
 
-      {/* 2. AWARD-WINNING STUDIO */}
+      {/* 2. Achievements */}
       <FadeInSection delay={0.1} yOffset={40}>
-        <AchievementsSection />
+        <AchievementsSection initialData={landingSections.achievements} />
       </FadeInSection>
 
       {/* 3. WHY GOLDEN YELLOW */}
       <FadeInSection delay={0.15} yOffset={40}>
-        <StatsBanner />
+        <StatsBanner initialData={landingSections.stats} />
       </FadeInSection>
 
       {/* 4. Consultation Banner */}
       <FadeInSection delay={0.2} yOffset={40}>
-        <ConsultationBanner />
+        <ConsultationBanner initialData={landingSections.consultation} />
       </FadeInSection>
 
       {/* 5. OUR WORK — Portfolio */}
@@ -137,29 +149,30 @@ export default async function Home() {
         <PortfolioSection
           initialItems={landingPortfolio.items}
           initialCategories={landingPortfolio.categories}
+          initialSectionData={landingSections.landing_portfolio}
           shuffleSeed={landingPortfolio.shuffleSeed}
         />
       </FadeInSection>
 
       {/* 6. Consultation Banner */}
       <FadeInSection delay={0.2} yOffset={40}>
-        <ConsultationBanner />
+        <ConsultationBanner initialData={landingSections.consultation} />
       </FadeInSection>
 
       {/* 7. ABOUT US */}
       <FadeInSection delay={0.15} yOffset={40}>
-        <AboutUsSection />
+        <AboutUsSection initialData={landingSections.about} />
       </FadeInSection>
 
       {/* 8. FAQ */}
       <FadeInSection delay={0.15} yOffset={40}>
-        <FAQSection />
+        <FAQSection initialData={landingSections.faq} />
       </FadeInSection>
 
       {/* 9. CTA Banner — dark bg */}
       <FadeInSection delay={0.2} yOffset={40}>
         <div className="bg-[#0f0b0a] text-[#F5EFE6]">
-          <CTABanner />
+          <CTABanner initialData={landingSections.cta} />
         </div>
       </FadeInSection>
     </div>

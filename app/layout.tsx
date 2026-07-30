@@ -1,16 +1,10 @@
 import type { Metadata } from "next";
-import { Inter, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
 import PublicShell from "@/components/PublicShell";
 import { prisma } from "@/lib/prisma";
-const inter = Inter({ subsets: ["latin"], variable: '--font-inter' });
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-cormorant'
-});
-
+import JsonLd from "@/components/JsonLd";
+import { pageMetadata, SITE_URL } from "@/lib/seo";
 async function getSiteSettings(): Promise<Record<string, string>> {
   try {
     const settings = await prisma.siteSetting.findMany();
@@ -27,18 +21,16 @@ async function getSiteSettings(): Promise<Record<string, string>> {
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
 
-  const title = settings.site_title || "Golden Yellow Tattoo | Premium Studio in Canggu, Bali";
-  const description = settings.site_description || "Experience premium tattoo artistry at Golden Yellow Tattoo in Canggu, Bali. Specializing in fine line, realism, and custom designs since 2015.";
+  const title = settings.site_title || "Tattoo Bali | Premium Tattoo Studio - Golden Yellow";
+  const description = settings.site_description || "Book custom tattoos in Seminyak, Bali with experienced fine line, realism, blackwork, Japanese and minimalist artists. View portfolios and consult today.";
   const keywords = settings.site_keywords || "";
   const faviconApiPath = "/api/favicon";
 
   const meta: Metadata = {
+    ...pageMetadata({ title, description, path: "/" }),
     title,
     description,
-    metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "https://goldenyellowtattoo.com"),
-    alternates: {
-      canonical: "/",
-    },
+    metadataBase: new URL(SITE_URL),
     icons: {
       icon: [
         { url: faviconApiPath, sizes: "16x16 32x32 48x48", type: "image/x-icon" },
@@ -55,16 +47,34 @@ export async function generateMetadata(): Promise<Metadata> {
   return meta;
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const settings = await getSiteSettings();
+  const whatsapp = (settings.footer_whatsapp || "6282111445704").replace(/[^0-9]/g, "");
+  const businessSchema: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": ["TattooParlor", "Organization"],
+    "@id": `${SITE_URL}/#business`,
+    name: "Golden Yellow Tattoo",
+    url: SITE_URL,
+    logo: `${SITE_URL}/icon.webp`,
+    image: `${SITE_URL}/hero-bg.webp`,
+    email: settings.footer_email || "hello@goldenyellowtattoo.com",
+    telephone: whatsapp ? `+${whatsapp}` : undefined,
+    address: settings.footer_address || undefined,
+    areaServed: ["Seminyak", "Canggu", "Bali"],
+    sameAs: [settings.footer_instagram || "https://www.instagram.com/goldenyellow_bali/", settings.footer_tiktok, settings.footer_google_maps].filter(Boolean),
+  };
+
   return (
     <html lang="en" className="scroll-smooth">
-      <body suppressHydrationWarning className={`${inter.variable} ${cormorant.variable} font-sans bg-[#ede8e1] text-[#1A1A1A] antialiased`}>
+      <body suppressHydrationWarning className="font-sans bg-[#ede8e1] text-[#1A1A1A] antialiased">
         <Providers>
-          <PublicShell>
+          <JsonLd data={businessSchema} />
+          <PublicShell initialSettings={settings}>
             {children}
           </PublicShell>
         </Providers>

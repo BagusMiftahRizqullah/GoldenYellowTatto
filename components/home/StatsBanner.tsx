@@ -11,8 +11,7 @@ import {
   Award,
   Heart,
 } from "lucide-react";
-import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
-import { LoadingInline } from "@/components/Loading";
+import { usePublicLandingPageSectionWithInitialData } from "@/hooks/usePublicQueries";
 
 // Mapping name ikon ke komponen Lucide
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -60,21 +59,13 @@ const defaults: FeatureItem[] = [
   },
 ];
 
-export default function StatsBanner() {
-  const { data: fetchedData, isLoading } = usePublicLandingPageSection("stats");
+export default function StatsBanner({ initialData = {} }: { initialData?: Record<string, unknown> }) {
+  const { data: fetchedData } = usePublicLandingPageSectionWithInitialData("stats", initialData);
 
   const items: FeatureItem[] =
     fetchedData && Array.isArray((fetchedData as Record<string, unknown>)?.items)
       ? ((fetchedData as Record<string, unknown>).items as FeatureItem[])
       : defaults;
-
-  if (isLoading && !fetchedData) {
-    return (
-      <section className="py-16 bg-[#f4efed] border-y border-black/5">
-        <LoadingInline />
-      </section>
-    );
-  }
 
   return (
     <section className="py-16 bg-[#f4efed] text-foreground border-y border-black/5">

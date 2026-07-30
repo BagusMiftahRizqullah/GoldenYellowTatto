@@ -3,9 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Realism Tattoo Bali — Photorealistic & Micro-Realism Tattoos | Golden Yellow Tattoo",
+  title: "Realism Tattoo Bali | Golden Yellow Tattoo",
   description:
-    "World-class realism and micro-realism tattoo artists in Bali. Golden Yellow Tattoo creates stunning photorealistic portraits, nature scenes, and hyper-detailed custom tattoos. Book a consultation.",
+    "Explore realism and micro-realism tattoos in Bali, including custom portraits, nature scenes, and detailed black-and-grey work. Book a consultation.",
+  alternates: { canonical: "/realism-tattoo-bali" },
   keywords: [
     "realism tattoo bali",
     "micro realism tattoo bali",

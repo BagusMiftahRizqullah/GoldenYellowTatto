@@ -290,10 +290,10 @@ const defaultData: Record<string, Record<string, unknown>> = {
     visitTitle: "Come See The Difference",
     visitTitleColor: "#1a1512",
     visitTitleFont: "font-serif",
-    addressLine1: "Jl. Pantai Batu Bolong No. 88",
-    addressLine2: "Canggu, Kuta Utara",
-    addressLine3: "Badung, Bali 80361",
-    addressLine4: "Indonesia",
+    addressLine1: "Seminyak",
+    addressLine2: "Bali",
+    addressLine3: "Indonesia",
+    addressLine4: "",
     hoursDays: "Monday — Sunday",
     hoursTime: "10:00 AM — 08:00 PM",
     phone: "+62 821-1144-5704",
@@ -327,17 +327,17 @@ const defaultData: Record<string, Record<string, unknown>> = {
       {
         id: "addr",
         title: "Visit the Studio",
-        lines: ["Jl. Sunset Road No. 88", "Seminyak, Kuta", "Bali 80361, Indonesia"],
+        lines: ["Seminyak", "Bali, Indonesia"],
         actionLabel: "Get Directions",
         actionUrl: "https://maps.google.com/?q=Golden+Yellow+Tattoo+Seminyak+Bali",
         icon: "map",
       },
       {
         id: "tel",
-        title: "Call Us",
-        lines: ["+62 361 1234 5678", "Mon–Sat, 10:00 – 19:00 WITA"],
-        actionLabel: "",
-        actionUrl: "",
+        title: "Call or WhatsApp",
+        lines: ["+62 821-1144-5704", "Mon–Sun, 10:00–20:00 WITA"],
+        actionLabel: "Contact Us",
+        actionUrl: "https://wa.me/6282111445704",
         icon: "phone",
       },
       {
@@ -366,9 +366,7 @@ const defaultData: Record<string, Record<string, unknown>> = {
       },
     ],
     openingHours: [
-      { id: "1", day: "Monday — Friday", hours: "10:00 – 19:00" },
-      { id: "2", day: "Saturday", hours: "10:00 – 17:00" },
-      { id: "3", day: "Sunday & Public Holidays", hours: "Closed" },
+      { id: "1", day: "Monday — Sunday", hours: "10:00–20:00 WITA" },
     ],
 
     // Contact Form

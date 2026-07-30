@@ -7,7 +7,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { usePublicLandingPageSection, usePublicBlogs } from '@/hooks/usePublicQueries';
 import type { Blog } from '@/lib/api-client';
 import { resolveImageUrl } from '@/lib/media-utils';
-import { LoadingPage } from '@/components/Loading';
 
 // ────────────────────────────────────────────────────────────────
 // Types
@@ -428,7 +427,7 @@ export default function BlogsPage() {
   const [filterOpen, setFilterOpen] = useState(false);
   const { data: blogPageData } = usePublicLandingPageSection("page_blog") as { data: BlogPageData | null | undefined };
   const queryParams = useMemo(() => ({ limit: 50 }), []);
-  const { data: blogsData, isLoading } = usePublicBlogs(queryParams);
+  const { data: blogsData } = usePublicBlogs(queryParams);
 
   // ── Transform Blog[] → DisplayBlog[] ──────────────────────────
   const blogPosts: DisplayBlog[] = useMemo(() => {
@@ -490,11 +489,6 @@ export default function BlogsPage() {
     if (activeCategory === 'all') return blogPosts;
     return blogPosts.filter((p) => p.category === activeCategory);
   }, [activeCategory, blogPosts]);
-
-  // ── Loading state ─────────────────────────────────────────────
-  if (isLoading) {
-    return <LoadingPage />;
-  }
 
   return (
     <main className="min-h-screen bg-[#f4efed] overflow-x-hidden">

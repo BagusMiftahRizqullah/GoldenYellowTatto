@@ -3,7 +3,7 @@
 import React from "react";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { useUIStore } from "@/stores/uiStore";
-import { usePublicLandingPageSection } from "@/hooks/usePublicQueries";
+import { usePublicLandingPageSectionWithInitialData } from "@/hooks/usePublicQueries";
 
 // Helper: ambil URL proxy dari path Minio (untuk public)
 function getPublicProxyUrl(p: string | undefined) {
@@ -13,9 +13,9 @@ function getPublicProxyUrl(p: string | undefined) {
   return `/api/media/proxy/${path}`;
 }
 
-export default function ConsultationBanner() {
+export default function ConsultationBanner({ initialData = {} }: { initialData?: Record<string, unknown> }) {
   const { openSocialMediaModal } = useUIStore();
-  const { data } = usePublicLandingPageSection("consultation");
+  const { data } = usePublicLandingPageSectionWithInitialData("consultation", initialData);
 
   const sectionData = (data as Record<string, string>) ?? {};
 

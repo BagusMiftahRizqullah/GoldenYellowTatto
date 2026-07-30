@@ -6,7 +6,6 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { useUIStore } from "@/stores/uiStore";
 import SocialMediaModal from "@/components/ui/SocialMediaModal";
-import { LoadingPage } from "@/components/Loading";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -715,7 +714,6 @@ function CTASection() {
 
 export default function AboutPage() {
   const [data, setData] = useState<AboutPageData>(defaultData);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch("/api/admin/landing-page/page_about")
@@ -726,13 +724,8 @@ export default function AboutPage() {
       })
       .catch(() => {
         // Fallback: gunakan defaultData
-      })
-      .finally(() => setLoading(false));
+      });
   }, []);
-
-  if (loading) {
-    return <LoadingPage />;
-  }
 
   return (
     <main className="relative min-h-screen bg-[#f4efed] text-[#1a1512]">

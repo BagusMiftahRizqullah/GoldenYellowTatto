@@ -5,7 +5,6 @@ import OptimizedImage from '@/components/ui/OptimizedImage';
 import { motion } from 'framer-motion';
 import { usePublicLandingPageSection, usePublicStudioPhotos } from '@/hooks/usePublicQueries';
 import { useUIStore } from '@/stores/uiStore';
-import { LoadingPage } from '@/components/Loading';
 
 // ────────────────────────────────────────────────────────────────
 // Types
@@ -287,7 +286,7 @@ const cardVariant = {
 export default function StudioPage() {
   const { data: apiData, isLoading, isError } = usePublicLandingPageSection("page_studio");
   const data = apiData as unknown as StudioPageData | null | undefined;
-  const { data: studioPhotos, isLoading: photosLoading } = usePublicStudioPhotos();
+  const { data: studioPhotos } = usePublicStudioPhotos();
   const [lightboxImage, setLightboxImage] = useState<GalleryImage | null>(null);
   const { openSocialMediaModal } = useUIStore();
 
@@ -346,9 +345,18 @@ export default function StudioPage() {
     return [...fromSettings, ...fromDb];
   }, [data?.galleryImages, studioPhotos]);
 
-  // Tampilkan skeleton saat loading
+  // Keep meaningful studio content in the initial HTML while client data loads.
   if (isLoading) {
-    return <LoadingPage />;
+    return (
+      <main className="min-h-screen bg-[#0f0b0a] px-4 py-32 text-[#F5EFE6]">
+        <article className="mx-auto max-w-3xl">
+          <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#ba8426]">Golden Yellow Tattoo</p>
+          <h1 className="mt-5 font-serif text-5xl font-bold md:text-7xl">Tattoo Studio in Seminyak</h1>
+          <p className="mt-8 text-lg leading-relaxed text-[#d5cfc9]">Visit our Seminyak studio for custom tattoo consultations and work by experienced artists across fine line, realism, blackwork, Japanese, and minimalist styles.</p>
+          <p className="mt-5 leading-relaxed text-[#A89F91]">Our team discusses your idea, placement, size, timing, and aftercare before confirming a session. Contact us for current directions, opening hours, artist availability, and booking guidance.</p>
+        </article>
+      </main>
+    );
   }
 
   // Tampilkan pesan error atau fallback jika data gagal dimuat

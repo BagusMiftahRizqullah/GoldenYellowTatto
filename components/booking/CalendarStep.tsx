@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo } from "react";
 import { DayPicker } from "react-day-picker";
 import { format } from "date-fns";
-import { id } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { useCalendarSlots, usePublicBookingSettings } from "@/hooks/usePublicQueries";
 import { LoadingInline } from "@/components/Loading";
 import "react-day-picker/dist/style.css";
@@ -90,7 +90,7 @@ export default function CalendarStep({
               selected={selectedDate}
               onSelect={handleDateSelect}
               disabled={disabledDays}
-              locale={id}
+              locale={enUS}
               modifiersClassNames={{
                 selected: "bg-[#ba8426] text-white rounded-full",
                 today: "text-[#ba8426] font-bold",

@@ -8,6 +8,22 @@ const COOKIE_NAME = "admin_token";
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  const host = request.headers.get("host")?.split(":")[0].toLowerCase();
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0].trim();
+  const normalizedPathname = pathname.replace(/\/{2,}/g, "/");
+  const isProductionHost = host === "goldenyellowtattoo.com" || host === "www.goldenyellowtattoo.com";
+
+  if (
+    isProductionHost &&
+    (host !== "goldenyellowtattoo.com" || forwardedProto === "http" || normalizedPathname !== pathname)
+  ) {
+    const destination = new URL(request.url);
+    destination.protocol = "https:";
+    destination.host = "goldenyellowtattoo.com";
+    destination.pathname = normalizedPathname;
+    return NextResponse.redirect(destination, 308);
+  }
+
   // Proteksi semua rute admin (kecuali halaman login & API login)
   if (pathname.startsWith("/adminGoldenYellowTattoo")) {
     if (

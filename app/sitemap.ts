@@ -1,103 +1,106 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
+import { SITE_URL } from "@/lib/seo";
 
-// Gunakan SITE_URL (tanpa NEXT_PUBLIC_) agar di-read di runtime, bukan build time
-const SITE_URL =
-  process.env.SITE_URL ||
-  process.env.NEXT_PUBLIC_BASE_URL ||
-  "https://goldenyellowtattoo.com";
+const STATIC_LAST_MODIFIED = new Date("2026-07-30T00:00:00+08:00");
 
 // Static page yang selalu ada
 const staticPages: MetadataRoute.Sitemap = [
   {
     url: SITE_URL,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "weekly" as const,
     priority: 1,
   },
   {
     url: `${SITE_URL}/about`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "monthly" as const,
     priority: 0.8,
   },
   {
     url: `${SITE_URL}/artists`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "weekly" as const,
     priority: 0.7,
   },
   {
     url: `${SITE_URL}/portfolio`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "weekly" as const,
     priority: 0.8,
   },
   {
     url: `${SITE_URL}/studio`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "monthly" as const,
     priority: 0.7,
   },
   {
     url: `${SITE_URL}/process`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "monthly" as const,
     priority: 0.6,
   },
   {
     url: `${SITE_URL}/blogs`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "weekly" as const,
     priority: 0.8,
   },
   {
     url: `${SITE_URL}/contact`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "monthly" as const,
     priority: 0.6,
   },
   {
     url: `${SITE_URL}/booking`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "weekly" as const,
     priority: 0.7,
   },
   {
-    url: `${SITE_URL}/tattoo-bali`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.9,
-  },
-  {
     url: `${SITE_URL}/fine-line-tattoo-bali`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "weekly" as const,
     priority: 0.9,
   },
   {
     url: `${SITE_URL}/realism-tattoo-bali`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "weekly" as const,
     priority: 0.9,
   },
   {
     url: `${SITE_URL}/tattoo-seminyak`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "weekly" as const,
     priority: 0.9,
   },
   {
     url: `${SITE_URL}/tattoo-canggu`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "weekly" as const,
     priority: 0.9,
   },
   {
     url: `${SITE_URL}/bali-tattoo-prices`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "monthly" as const,
     priority: 0.8,
+  },
+  {
+    url: `${SITE_URL}/privacy-policy`,
+    lastModified: STATIC_LAST_MODIFIED,
+    changeFrequency: "yearly" as const,
+    priority: 0.2,
+  },
+  {
+    url: `${SITE_URL}/terms-of-service`,
+    lastModified: STATIC_LAST_MODIFIED,
+    changeFrequency: "yearly" as const,
+    priority: 0.2,
   },
 ];
 

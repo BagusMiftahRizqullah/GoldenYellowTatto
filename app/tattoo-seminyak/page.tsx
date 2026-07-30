@@ -3,9 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Tattoo Seminyak — Premium Tattoo Studio in Seminyak Bali | Golden Yellow Tattoo",
+  title: "Tattoo Seminyak | Custom Studio - Golden Yellow",
   description:
-    "Visit Golden Yellow Tattoo in Seminyak, Bali's most sophisticated neighborhood. Custom tattoos, fine line, realism, and more by expert artists in a luxury studio setting. Book now.",
+    "Book custom tattoos in Seminyak, Bali, including fine line, realism, blackwork, Japanese, and minimalist styles. View portfolios and consult today.",
+  alternates: { canonical: "/tattoo-seminyak" },
   keywords: [
     "tattoo seminyak",
     "tattoo studio seminyak",
@@ -42,7 +43,7 @@ export default function TattooSeminyakPage() {
         </div>
         <div className="relative z-10 container mx-auto px-4 lg:px-14 text-center py-16 md:py-20">
           <span className="inline-block text-[#c9a84c] tracking-[0.25em] uppercase text-xs md:text-sm font-medium mb-4 md:mb-6 font-sans">Sophisticated Ink in Bali</span>
-          <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-black text-white uppercase tracking-tighter leading-[0.9] font-sans">Tattoo<br/>Seminyak</h1>
+          <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-black text-white uppercase tracking-tighter leading-[0.9] font-sans">Tattoo Studio<br/>in Seminyak</h1>
           <p className="max-w-2xl mx-auto text-sm md:text-base text-[#d5cfc9] leading-relaxed mt-6 md:mt-8 font-light font-sans">
             Seminyak is Bali's epicenter of style and sophistication — and Golden Yellow Tattoo brings that same ethos to body art. World-class tattooing in a premium studio environment.
           </p>
