@@ -3,6 +3,12 @@
 import { useState, useEffect } from "react";
 import { Save, Plus, Trash2, Loader2, CheckCircle } from "lucide-react";
 import { useBookingSettings, useUpdateBookingSettings } from "@/hooks/useAdminQueries";
+import {
+  DEFAULT_DEPOSIT_TIERS,
+  formatDepositRange,
+  parseDepositTiers,
+  type DepositTier,
+} from "@/lib/booking-deposit";
 
 interface PaymentMethod {
   id: string;
@@ -25,22 +31,23 @@ export default function BookingFormPage() {
   const { data: settings, isLoading: loading } = useBookingSettings();
   const updateSettings = useUpdateBookingSettings();
 
-  const [depositAmount, setDepositAmount] = useState("100000");
+  const [depositTiers, setDepositTiers] = useState<DepositTier[]>(
+    DEFAULT_DEPOSIT_TIERS,
+  );
   const [confirmMessage, setConfirmMessage] = useState("");
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [timeSlotsInput, setTimeSlotsInput] = useState("");
   const [maxBookings, setMaxBookings] = useState("3");
   const [operatingDays, setOperatingDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   const saving = updateSettings.isPending;
 
   // Prefill from settings
   useEffect(() => {
     if (settings) {
-      if (settings.booking_deposit_amount) {
-        setDepositAmount(settings.booking_deposit_amount);
-      }
+      setDepositTiers(parseDepositTiers(settings.booking_deposit_tiers));
       if (settings.booking_confirm_message) {
         setConfirmMessage(settings.booking_confirm_message);
       }
@@ -101,11 +108,54 @@ export default function BookingFormPage() {
     );
   };
 
+  const updateDepositTier = (
+    id: string,
+    field: "name" | "description" | "amount" | "maxAmount",
+    value: string,
+  ) => {
+    setDepositTiers((current) =>
+      current.map((tier) => {
+        if (tier.id !== id) return tier;
+        if (field === "amount") {
+          return { ...tier, amount: Math.max(0, Number(value) || 0) };
+        }
+        if (field === "maxAmount") {
+          return {
+            ...tier,
+            maxAmount: value === "" ? undefined : Math.max(0, Number(value) || 0),
+          };
+        }
+        return { ...tier, [field]: value };
+      }),
+    );
+  };
+
   const handleSave = () => {
     setSaved(false);
+    setSaveError("");
+
+    const invalidTier = depositTiers.find(
+      (tier) =>
+        !tier.name.trim() ||
+        !tier.description.trim() ||
+        tier.amount <= 0 ||
+        (tier.maxAmount !== undefined && tier.maxAmount < tier.amount),
+    );
+    if (invalidTier) {
+      setSaveError(
+        `Periksa ${invalidTier.name || "tier DP"}: nama, kriteria, dan nominal harus valid; maximum DP tidak boleh lebih kecil dari minimum DP.`,
+      );
+      return;
+    }
+
     updateSettings.mutate(
       {
-        booking_deposit_amount: depositAmount,
+        // Simpan format tier baru. Key lama dipertahankan sebagai fallback
+        // untuk client lama dan diisi dengan nominal tier pertama.
+        booking_deposit_tiers: JSON.stringify(depositTiers),
+        booking_deposit_amount: String(
+          depositTiers[0]?.amount ?? DEFAULT_DEPOSIT_TIERS[0].amount,
+        ),
         booking_confirm_message: confirmMessage,
         booking_payment_methods: JSON.stringify(paymentMethods),
         booking_time_slots: timeSlotsInput,
@@ -181,20 +231,87 @@ export default function BookingFormPage() {
           <span className="w-1 h-4 bg-[#D4AF37]" />
           Deposit Settings
         </h3>
-        <div>
-          <label className="block text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A89F91] mb-2">
-            Deposit Amount (Rp)
-          </label>
-          <input
-            type="number"
-            value={depositAmount}
-            onChange={(e) => setDepositAmount(e.target.value)}
-            placeholder="100000"
-            className="w-full px-4 py-3 border border-[#ba8426]/10 bg-[#f4efed]/30 text-[#1a1512] text-sm rounded-none focus:outline-none focus:border-[#ba8426]/50 transition-colors"
-          />
-          <p className="text-[9px] text-[#A89F91]/60 mt-1">
-            Deposit amount to be paid by customer when booking (in Rupiah)
-          </p>
+        <div className="space-y-3">
+          <div>
+            <p className="text-xs text-[#1A1A1A]/50">
+              DP dihitung dari kategori ukuran/coverage yang dipilih customer.
+              Untuk rentang nominal, nilai minimum menjadi jumlah transfer awal.
+            </p>
+          </div>
+
+          {depositTiers.map((tier, index) => (
+            <div
+              key={tier.id}
+              className="border border-[#C4BCB3]/30 bg-[#f4efed]/20 p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#ba8426]">
+                  Tier {index + 1}
+                </span>
+                <span className="text-xs font-bold text-[#1a1512]">
+                  {formatDepositRange(tier)}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#A89F91] mb-1">
+                    Category Name
+                  </label>
+                  <input
+                    type="text"
+                    value={tier.name}
+                    onChange={(e) =>
+                      updateDepositTier(tier.id, "name", e.target.value)
+                    }
+                    className="w-full px-3 py-2.5 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm focus:outline-none focus:border-[#ba8426]/50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#A89F91] mb-1">
+                    Size / Coverage Rule
+                  </label>
+                  <input
+                    type="text"
+                    value={tier.description}
+                    onChange={(e) =>
+                      updateDepositTier(tier.id, "description", e.target.value)
+                    }
+                    className="w-full px-3 py-2.5 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm focus:outline-none focus:border-[#ba8426]/50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#A89F91] mb-1">
+                    Minimum DP (Rp)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={tier.amount}
+                    onChange={(e) =>
+                      updateDepositTier(tier.id, "amount", e.target.value)
+                    }
+                    className="w-full px-3 py-2.5 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm focus:outline-none focus:border-[#ba8426]/50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#A89F91] mb-1">
+                    Maximum DP (Rp, optional)
+                  </label>
+                  <input
+                    type="number"
+                    min={tier.amount}
+                    value={tier.maxAmount ?? ""}
+                    placeholder="Same as minimum"
+                    onChange={(e) =>
+                      updateDepositTier(tier.id, "maxAmount", e.target.value)
+                    }
+                    className="w-full px-3 py-2.5 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm focus:outline-none focus:border-[#ba8426]/50"
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
 
         <div>
@@ -336,6 +453,12 @@ export default function BookingFormPage() {
           <span className="flex items-center gap-1.5 text-green-600 text-xs font-bold animate-in fade-in">
             <CheckCircle size={14} />
             Berhasil disimpan!
+          </span>
+        )}
+
+        {saveError && (
+          <span className="text-red-600 text-xs font-semibold max-w-md">
+            {saveError}
           </span>
         )}
       </div>

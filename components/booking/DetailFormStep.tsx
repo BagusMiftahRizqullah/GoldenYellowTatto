@@ -1,6 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
+import { usePublicBookingSettings } from "@/hooks/usePublicQueries";
+import {
+  formatDepositRange,
+  parseDepositTiers,
+} from "@/lib/booking-deposit";
 
 interface DetailFormStepProps {
   customerName: string;
@@ -8,10 +13,11 @@ interface DetailFormStepProps {
   phone: string;
   style: string;
   placement: string;
+  sizeCategory: string;
   details: string;
   referenceFile: File | null;
   onCustomerChange: (partial: { customerName?: string; customerEmail?: string; phone?: string }) => void;
-  onTattooChange: (partial: { style?: string; placement?: string; details?: string; referenceFile?: File | null }) => void;
+  onTattooChange: (partial: { style?: string; placement?: string; sizeCategory?: string; details?: string; referenceFile?: File | null }) => void;
 }
 
 const STYLE_OPTIONS = [
@@ -53,11 +59,18 @@ export default function DetailFormStep({
   phone,
   style,
   placement,
+  sizeCategory,
   details,
   referenceFile,
   onCustomerChange,
   onTattooChange,
 }: DetailFormStepProps) {
+  const { data: bookingSettings } = usePublicBookingSettings();
+  const depositTiers = useMemo(
+    () => parseDepositTiers(bookingSettings?.booking_deposit_tiers),
+    [bookingSettings],
+  );
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
     onTattooChange({ referenceFile: file });
@@ -166,6 +179,31 @@ export default function DetailFormStep({
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="block text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A89F91] mb-2 font-sans">
+              Tattoo Size / Coverage *
+            </label>
+            <select
+              value={sizeCategory}
+              onChange={(e) =>
+                onTattooChange({ sizeCategory: e.target.value })
+              }
+              className="w-full px-4 py-3 border border-[#ba8426]/10 bg-white text-[#1a1512] text-sm font-sans focus:outline-none focus:border-[#ba8426]/50 transition-colors appearance-none cursor-pointer"
+            >
+              <option value="" disabled className="text-[#A89F91]">
+                Select tattoo size or coverage
+              </option>
+              {depositTiers.map((tier) => (
+                <option key={tier.id} value={tier.id}>
+                  {tier.name} — {tier.description} — DP {formatDepositRange(tier)}
+                </option>
+              ))}
+            </select>
+            <p className="text-[9px] text-[#A89F91]/70 mt-1.5 font-sans">
+              Choose the closest category. The studio will verify the final size from your reference and consultation.
+            </p>
           </div>
 
           <div className="md:col-span-2">

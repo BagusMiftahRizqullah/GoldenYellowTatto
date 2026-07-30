@@ -71,6 +71,8 @@ model Booking {
 
   style          String?
   placement      String?
+  sizeCategory   String?       // Snapshot ID kategori ukuran saat booking
+  sizeLabel      String?       // Snapshot label/kriteria agar histori tetap jelas
   referenceImage String?       // Uploaded reference image URL
   details        String?       @db.Text
 

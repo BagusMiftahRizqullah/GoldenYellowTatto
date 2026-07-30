@@ -4,6 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { createCalendarEvent, deleteCalendarEvent } from "@/lib/googleCalendar";
 import { revalidatePath } from "next/cache";
 import generateICS from "@/lib/generateICS";
+import {
+  findDepositTier,
+  parseDepositTiers,
+} from "@/lib/booking-deposit";
 
 interface BookingInput {
   customerName: string;
@@ -13,6 +17,7 @@ interface BookingInput {
   slotTime: string;
   style: string;
   placement: string;
+  sizeCategory: string;
   details?: string;
   referenceImageUrl?: string;
   dpProofUrl?: string;
@@ -27,18 +32,52 @@ export async function bookSession(input: BookingInput) {
     slotTime,
     style,
     placement,
+    sizeCategory,
     details,
     referenceImageUrl,
     dpProofUrl,
   } = input;
 
   // Validate input
-  if (!customerName || !customerEmail || !phone || !date || !slotTime) {
+  if (
+    !customerName ||
+    !customerEmail ||
+    !phone ||
+    !date ||
+    !slotTime ||
+    !style ||
+    !placement ||
+    !sizeCategory
+  ) {
     return {
       success: false,
       error: "Incomplete data. Please fill in all required fields.",
     };
   }
+
+  // Nominal DP selalu ditentukan ulang di server dari konfigurasi aktif.
+  // Client hanya mengirim ID tier sehingga nominal tidak dapat dimanipulasi.
+  const depositSetting = await prisma.siteSetting.findUnique({
+    where: { key: "booking_deposit_tiers" },
+    select: { value: true },
+  });
+  const depositTiers = parseDepositTiers(depositSetting?.value);
+  const depositTier = findDepositTier(depositTiers, sizeCategory);
+
+  if (!depositTier) {
+    return {
+      success: false,
+      error: "The selected tattoo size is no longer available. Please select it again.",
+    };
+  }
+
+  const sizeLabel = `${depositTier.name} — ${depositTier.description}`;
+  const bookingNotes = [
+    `Tattoo size: ${sizeLabel}`,
+    details ? `Customer notes: ${details}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   // Create datetime for start and end
   // ⚠️ IMPORTANT: Do not use new Date(date) then setHours() because
@@ -63,7 +102,7 @@ export async function bookSession(input: BookingInput) {
       phone,
       startTime,
       endTime,
-      details: { style, placement, notes: details },
+      details: { style, placement, notes: bookingNotes },
     });
   } catch (calendarError) {
     console.error("❌ Failed to create Google Calendar event (exception):", calendarError);
@@ -105,10 +144,12 @@ export async function bookSession(input: BookingInput) {
         endTime,
         style,
         placement,
+        sizeCategory: depositTier.id,
+        sizeLabel,
         details: details || "",
         referenceImage: referenceImageUrl || null,
         dpProofUrl: dpProofUrl || null,
-        dpAmount: 100000,
+        dpAmount: depositTier.amount,
         status: "PENDING_DP",
         eventId: calendarResult.eventId,
       },
@@ -143,7 +184,7 @@ export async function bookSession(input: BookingInput) {
     endTime,
     style,
     placement,
-    notes: details,
+    notes: bookingNotes,
     eventId: calendarResult.eventId,
   });
 
@@ -153,6 +194,8 @@ export async function bookSession(input: BookingInput) {
     status: "PENDING_DP",
     message: "Booking successful! Please check your email for confirmation.",
     eventLink: calendarResult.eventLink,
+    depositAmount: depositTier.amount,
+    depositTier: sizeLabel,
     icsContent,
   };
 }

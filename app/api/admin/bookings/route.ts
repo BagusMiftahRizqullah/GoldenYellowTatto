@@ -60,6 +60,8 @@ export async function PATCH(req: NextRequest) {
       slotTime,
       style,
       placement,
+      sizeCategory,
+      sizeLabel,
       referenceImage,
       details,
       dpAmount,
@@ -84,6 +86,8 @@ export async function PATCH(req: NextRequest) {
     if (slotTime) data.slotTime = slotTime;
     if (style !== undefined) data.style = style || null;
     if (placement !== undefined) data.placement = placement || null;
+    if (sizeCategory !== undefined) data.sizeCategory = sizeCategory || null;
+    if (sizeLabel !== undefined) data.sizeLabel = sizeLabel || null;
     if (referenceImage !== undefined) data.referenceImage = referenceImage || null;
     if (details !== undefined) data.details = details || null;
     if (dpAmount !== undefined) data.dpAmount = Number(dpAmount);

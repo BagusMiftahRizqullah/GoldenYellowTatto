@@ -14,6 +14,7 @@ import {
 import Loading from "@/components/Loading";
 import AdminPortal from "@/components/admin/AdminPortal";
 import { toProxyUrl } from "@/lib/media-utils";
+import { formatRupiah } from "@/lib/booking-deposit";
 
 const allStatuses = ["ALL", "PENDING_DP", "DP_CONFIRMED", "CONFIRMED", "COMPLETED", "CANCELLED"];
 const editStatuses = allStatuses.filter((s) => s !== "ALL");
@@ -372,6 +373,18 @@ export default function BookingsPage() {
                 <p>
                   <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase">Placement:</span>{" "}
                   {(selectedBooking as unknown as Record<string, unknown>).placement as string}
+                </p>
+              )}
+              {selectedBooking.sizeLabel && (
+                <p>
+                  <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase">Size / Coverage:</span>{" "}
+                  {selectedBooking.sizeLabel}
+                </p>
+              )}
+              {selectedBooking.dpAmount !== undefined && (
+                <p>
+                  <span className="text-[#C4BCB3] text-[10px] font-extrabold tracking-[0.1em] uppercase">Required DP:</span>{" "}
+                  {formatRupiah(selectedBooking.dpAmount)}
                 </p>
               )}
               {(selectedBooking as unknown as Record<string, unknown>).details && (

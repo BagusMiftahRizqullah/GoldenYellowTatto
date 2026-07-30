@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { DEFAULT_DEPOSIT_TIERS } from "../lib/booking-deposit";
 
 const prisma = new PrismaClient();
 
@@ -38,6 +39,8 @@ async function main() {
     footer_tiktok: "https://tiktok.com/@goldenyellowtattoo",
     footer_whatsapp: "6281234567890",
     footer_google_maps: "https://maps.app.goo.gl/example",
+    booking_deposit_tiers: JSON.stringify(DEFAULT_DEPOSIT_TIERS),
+    booking_deposit_amount: String(DEFAULT_DEPOSIT_TIERS[0].amount),
   };
 
   for (const [key, value] of Object.entries(siteSettings)) {

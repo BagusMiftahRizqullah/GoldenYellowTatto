@@ -79,6 +79,7 @@ interface CustomerInfo {
 interface TattooDetail {
   style: string;
   placement: string;
+  sizeCategory: string;
   details: string;
   referenceFile: File | null;
 }
@@ -130,6 +131,7 @@ const initialCustomerInfo: CustomerInfo = {
 const initialTattooDetail: TattooDetail = {
   style: "",
   placement: "",
+  sizeCategory: "",
   details: "",
   referenceFile: null,
 };
@@ -169,7 +171,8 @@ export const useBookingStore = create<BookingState>((set, get) => ({
       customerInfo.customerEmail &&
       customerInfo.phone &&
       tattooDetail.style &&
-      tattooDetail.placement
+      tattooDetail.placement &&
+      tattooDetail.sizeCategory
     );
   },
 
@@ -225,6 +228,7 @@ export const useBookingStore = create<BookingState>((set, get) => ({
         slotTime: selectedTime,
         style: tattooDetail.style,
         placement: tattooDetail.placement,
+        sizeCategory: tattooDetail.sizeCategory,
         details: tattooDetail.details,
         referenceImageUrl: referenceImageUrl || undefined,
         dpProofUrl,

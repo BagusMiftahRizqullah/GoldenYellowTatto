@@ -112,6 +112,7 @@ export default function BookingPage() {
               phone={customerInfo.phone}
               style={tattooDetail.style}
               placement={tattooDetail.placement}
+              sizeCategory={tattooDetail.sizeCategory}
               details={tattooDetail.details}
               referenceFile={tattooDetail.referenceFile}
               onCustomerChange={updateCustomerInfo}
@@ -121,6 +122,7 @@ export default function BookingPage() {
 
           {step === 3 && (
             <PaymentStep
+              sizeCategory={tattooDetail.sizeCategory}
               dpProofFile={dpProofFile}
               onDpProofChange={setDpProofFile}
             />

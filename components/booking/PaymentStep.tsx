@@ -2,6 +2,13 @@
 
 import React, { useRef, useState, useMemo } from "react";
 import { usePublicBookingSettings } from "@/hooks/usePublicQueries";
+import {
+  DEFAULT_DEPOSIT_TIERS,
+  findDepositTier,
+  formatDepositRange,
+  formatRupiah,
+  parseDepositTiers,
+} from "@/lib/booking-deposit";
 
 interface PaymentMethod {
   id: string;
@@ -11,11 +18,13 @@ interface PaymentMethod {
 }
 
 interface PaymentStepProps {
+  sizeCategory: string;
   dpProofFile: File | null;
   onDpProofChange: (file: File | null) => void;
 }
 
 export default function PaymentStep({
+  sizeCategory,
   dpProofFile,
   onDpProofChange,
 }: PaymentStepProps) {
@@ -23,10 +32,10 @@ export default function PaymentStep({
   const [preview, setPreview] = useState<string>("");
   const { data: bookingSettings } = usePublicBookingSettings();
 
-  const depositAmount = useMemo(() => {
-    const raw = (bookingSettings as Record<string, unknown> | null)?.booking_deposit_amount;
-    return raw ? Number(raw) || 100000 : 100000;
-  }, [bookingSettings]);
+  const depositTier = useMemo(() => {
+    const tiers = parseDepositTiers(bookingSettings?.booking_deposit_tiers);
+    return findDepositTier(tiers, sizeCategory) ?? tiers[0] ?? DEFAULT_DEPOSIT_TIERS[0];
+  }, [bookingSettings, sizeCategory]);
 
   const paymentMethods = useMemo<PaymentMethod[]>(() => {
     const raw = (bookingSettings as Record<string, unknown> | null)?.booking_payment_methods;
@@ -48,15 +57,6 @@ export default function PaymentStep({
       reader.onloadend = () => setPreview(reader.result as string);
       reader.readAsDataURL(file);
     }
-  };
-
-  const formatRupiah = (amount: number) => {
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
   };
 
   return (
@@ -91,12 +91,22 @@ export default function PaymentStep({
           </div>
           <div className="text-[11px] sm:text-sm md:text-base text-[#1a1512]/70 space-y-1.5 sm:space-y-2 md:space-y-3 min-w-0 flex-1">
             <p className="font-bold text-[#1a1512] text-sm sm:text-base md:text-lg lg:text-xl">
-              Deposit {formatRupiah(depositAmount)}
+              Deposit {formatDepositRange(depositTier)}
+            </p>
+            <p className="text-[10px] sm:text-xs font-semibold text-[#ba8426]">
+              {depositTier.name} — {depositTier.description}
             </p>
             <p className="leading-relaxed">
-              Silakan transfer deposit sebesar{" "}
-              <strong>{formatRupiah(depositAmount)}</strong> ke:
+              Silakan transfer deposit minimum sebesar{" "}
+              <strong>{formatRupiah(depositTier.amount)}</strong> ke:
             </p>
+            {depositTier.maxAmount && depositTier.maxAmount > depositTier.amount && (
+              <p className="text-[10px] sm:text-xs text-[#1a1512]/55 leading-relaxed">
+                Kategori ini memiliki rentang DP {formatDepositRange(depositTier)}.
+                Nominal awal yang dibayarkan adalah nilai minimum; studio akan
+                mengonfirmasi penyesuaian berdasarkan desain dan coverage final.
+              </p>
+            )}
 
             {paymentMethods.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 md:gap-4">

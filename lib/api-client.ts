@@ -43,8 +43,13 @@ export interface Booking {
   eventId?: string;
   artist?: Artist;
   designDescription?: string;
+  style?: string;
   placement?: string;
   size?: string;
+  sizeCategory?: string;
+  sizeLabel?: string;
+  details?: string;
+  dpAmount?: number;
   dpProofUrl?: string;
   referenceImage?: string;
   createdAt?: string;
@@ -143,6 +148,7 @@ export interface SettingValue {
 
 export interface BookingSetting {
   booking_deposit_amount?: string;
+  booking_deposit_tiers?: string;
   booking_confirm_message?: string;
   booking_payment_methods?: string;
   booking_time_slots?: string;
