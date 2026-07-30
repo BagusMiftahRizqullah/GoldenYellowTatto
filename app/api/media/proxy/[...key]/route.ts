@@ -93,7 +93,7 @@ export async function GET(
           return new NextResponse(buffer, {
             headers: {
               "Content-Type": "image/png",
-              "Cache-Control": "public, max-age=86400, s-maxage=86400",
+              "Cache-Control": "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
               "Content-Length": String(buffer.length),
             },
           });
@@ -108,7 +108,7 @@ export async function GET(
         const resp = new NextResponse(buffer, {
           headers: {
             "Content-Type": "image/avif",
-            "Cache-Control": "public, max-age=31536000, immutable",
+            "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
             "Content-Length": String(buffer.length),
           },
         });
@@ -122,7 +122,7 @@ export async function GET(
       return new NextResponse(buffer, {
         headers: {
           "Content-Type": "image/webp",
-          "Cache-Control": "public, max-age=31536000, immutable",
+          "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
           "Content-Length": String(buffer.length),
         },
       });
@@ -148,7 +148,7 @@ export async function GET(
     return new NextResponse(buffer, {
       headers: {
         "Content-Type": contentType,
-        "Cache-Control": "public, max-age=31536000, immutable",
+        "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
         "Content-Length": String(buffer.length),
       },
     });

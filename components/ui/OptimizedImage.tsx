@@ -46,6 +46,8 @@ interface OptimizedImageProps {
   fallbackSrc?: string;
   /** Sizes attribute untuk responsive images */
   sizes?: string;
+  /** Kandidat lebar untuk srcSet gambar dari public media proxy */
+  responsiveWidths?: number[];
   /** Apakah harus mengisi container (fill mode)? */
   fill?: boolean;
   /** Style container saat fill = true (hanya untuk <div> pembungkus) */
@@ -68,6 +70,15 @@ function isLocalStaticFile(src: string): boolean {
   return src.startsWith("/") && !src.startsWith("/api/");
 }
 
+function isPublicMediaProxy(src: string): boolean {
+  return src.startsWith("/api/media/proxy/");
+}
+
+function buildMediaVariantUrl(src: string, width: number, quality: number): string {
+  const separator = src.includes("?") ? "&" : "?";
+  return `${src}${separator}w=${width}&f=webp&q=${Math.min(quality, 90)}`;
+}
+
 // ────────────────────────────────────────────────────────────────
 // Komponen Utama
 // ────────────────────────────────────────────────────────────────
@@ -84,6 +95,7 @@ export default function OptimizedImage({
   isDynamic,
   fallbackSrc = "/icon.webp",
   sizes = "100vw",
+  responsiveWidths,
   fill = false,
   containerClassName = "",
   placeholderColor = "transparent",
@@ -108,6 +120,28 @@ export default function OptimizedImage({
   );
 
   const finalSrc = imgError ? fallbackSrc : resolvedSrc;
+
+  const dynamicImage = useMemo(() => {
+    if (!isPublicMediaProxy(finalSrc)) {
+      return { src: finalSrc, srcSet: undefined as string | undefined };
+    }
+
+    const maxWidth = Math.max(width ?? 800, 400) * 2;
+    const widths = Array.from(
+      new Set(
+        (responsiveWidths ?? [320, 480, 640, 800, 1200, 1600])
+          .filter((candidate) => candidate > 0 && candidate <= maxWidth)
+          .concat(Math.min(maxWidth, 1920)),
+      ),
+    ).sort((a, b) => a - b);
+
+    return {
+      src: buildMediaVariantUrl(finalSrc, widths[widths.length - 1], quality),
+      srcSet: widths
+        .map((candidate) => `${buildMediaVariantUrl(finalSrc, candidate, quality)} ${candidate}w`)
+        .join(", "),
+    };
+  }, [finalSrc, quality, responsiveWidths, width]);
 
   // ── Reset loading state setiap kali src gambar berubah ────────
   // Penting: saat fallback diaktifkan (finalSrc berubah),
@@ -206,7 +240,8 @@ export default function OptimizedImage({
           <img
             ref={imgRef}
             key={imgKey}
-            src={finalSrc}
+            src={dynamicImage.src}
+            srcSet={dynamicImage.srcSet}
             alt={alt}
             sizes={sizes}
             className={`absolute inset-0 w-full h-full transition-opacity duration-500 ${
@@ -216,6 +251,8 @@ export default function OptimizedImage({
             onError={handleError}
             onLoad={handleLoad}
             loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
+            decoding="async"
           />
         </div>
       );
@@ -232,7 +269,8 @@ export default function OptimizedImage({
           <img
             ref={imgRef}
             key={imgKey}
-            src={finalSrc}
+            src={dynamicImage.src}
+            srcSet={dynamicImage.srcSet}
             alt={alt}
             sizes={sizes}
             className={`transition-opacity duration-500 ${
@@ -242,6 +280,8 @@ export default function OptimizedImage({
             onError={handleError}
             onLoad={handleLoad}
             loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
+            decoding="async"
           />
         </>
       );
@@ -258,7 +298,8 @@ export default function OptimizedImage({
         <img
           ref={imgRef}
           key={imgKey}
-          src={finalSrc}
+          src={dynamicImage.src}
+          srcSet={dynamicImage.srcSet}
           alt={alt}
           width={width ?? 800}
           height={height ?? 600}
@@ -270,6 +311,8 @@ export default function OptimizedImage({
           onError={handleError}
           onLoad={handleLoad}
           loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
         />
       </div>
     );
