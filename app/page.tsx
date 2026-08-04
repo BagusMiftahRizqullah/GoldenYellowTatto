@@ -12,6 +12,8 @@ import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { PortfolioItem } from "@/lib/api-client";
 import { createShuffleSeed, seededShuffle } from "@/lib/seeded-shuffle";
+import JsonLd from "@/components/JsonLd";
+import { heroVideoSchema } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -122,6 +124,8 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col w-full bg-[#f4efed] text-[#1a1512]">
+      <JsonLd data={heroVideoSchema()} />
+
       {/* 1. Hero */}
       <FadeInSection delay={0} yOffset={30}>
         <div className="bg-[#0f0b0a] text-[#F5EFE6]">

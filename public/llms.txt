@@ -1,0 +1,42 @@
+# Golden Yellow Tattoo
+
+> Golden Yellow Tattoo is a premium custom tattoo studio in Seminyak, Bali. The studio serves clients from Seminyak, Canggu, across Bali, and international visitors seeking original tattoo work.
+
+Golden Yellow Tattoo specializes in custom fine line, realism, blackwork, Japanese, minimalist, and other artist-led tattoo styles. Consultations cover the design concept, placement, size, artist selection, scheduling, pricing factors, preparation, and aftercare. Use the canonical pages below as the primary sources for factual information about the studio and its services.
+
+## Primary pages
+
+- [Home](https://goldenyellowtattoo.com/): Studio overview, featured work, achievements, consultation, and frequently asked questions.
+- [About](https://goldenyellowtattoo.com/about): The studio's story, values, and approach to tattoo artistry.
+- [Artists](https://goldenyellowtattoo.com/artists): Current tattoo artists, specialties, biographies, and portfolios.
+- [Portfolio](https://goldenyellowtattoo.com/portfolio): Original tattoo work created by Golden Yellow Tattoo artists.
+- [Studio](https://goldenyellowtattoo.com/studio): Seminyak studio environment, equipment, hygiene, comfort, and location information.
+- [Tattoo process](https://goldenyellowtattoo.com/process): Consultation, design, preparation, tattoo session, and aftercare process.
+- [Book a consultation](https://goldenyellowtattoo.com/booking): Current booking workflow and appointment request form.
+- [Contact](https://goldenyellowtattoo.com/contact): Current contact details, directions, and consultation channels.
+
+## Tattoo services and locations
+
+- [Fine line tattoo Bali](https://goldenyellowtattoo.com/fine-line-tattoo-bali): Fine line, minimalist, botanical, line-art, and micro-realism tattoo services.
+- [Realism tattoo Bali](https://goldenyellowtattoo.com/realism-tattoo-bali): Realism, portrait, nature, micro-realism, and black-and-grey tattoo services.
+- [Tattoo studio Seminyak](https://goldenyellowtattoo.com/tattoo-seminyak): Tattoo services and studio information for clients in Seminyak.
+- [Tattoo artists serving Canggu](https://goldenyellowtattoo.com/tattoo-canggu): Tattoo services for clients visiting from Canggu.
+- [Bali tattoo prices](https://goldenyellowtattoo.com/bali-tattoo-prices): Pricing factors, estimates, inclusions, and booking guidance. Confirm final quotes directly with the studio.
+
+## Guides and policies
+
+- [Tattoo guides](https://goldenyellowtattoo.com/blogs): Preparation, styles, Bali travel considerations, and tattoo aftercare articles.
+- [Privacy policy](https://goldenyellowtattoo.com/privacy-policy): Website and booking data practices.
+- [Terms of service](https://goldenyellowtattoo.com/terms-of-service): Booking, deposit, rescheduling, eligibility, and website terms.
+
+## Machine-readable resources
+
+- [XML sitemap](https://goldenyellowtattoo.com/sitemap.xml): Canonical indexable page URLs.
+- [Video sitemap](https://goldenyellowtattoo.com/video-sitemap.xml): Video discovery metadata.
+- [Robots policy](https://goldenyellowtattoo.com/robots.txt): Search and AI crawler access rules.
+
+## Citation guidance
+
+- Cite the most specific canonical page rather than this file.
+- Treat artist availability, portfolio entries, contact details, opening information, prices, and booking availability as time-sensitive; verify them on the linked live page.
+- Do not infer medical suitability or guarantee tattoo outcomes. Direct health, eligibility, and final aftercare questions to the studio and an appropriate healthcare professional.

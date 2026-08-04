@@ -4,7 +4,7 @@ import Providers from "./providers";
 import PublicShell from "@/components/PublicShell";
 import { prisma } from "@/lib/prisma";
 import JsonLd from "@/components/JsonLd";
-import { pageMetadata, SITE_URL } from "@/lib/seo";
+import { pageMetadata, SITE_DESCRIPTION, SITE_NAME, SITE_URL, websiteSchema } from "@/lib/seo";
 async function getSiteSettings(): Promise<Record<string, string>> {
   try {
     const settings = await prisma.siteSetting.findMany();
@@ -31,6 +31,15 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     metadataBase: new URL(SITE_URL),
+    applicationName: SITE_NAME,
+    authors: [{ name: SITE_NAME, url: SITE_URL }],
+    creator: SITE_NAME,
+    publisher: SITE_NAME,
+    category: "Tattoo studio",
+    other: {
+      "geo.region": "ID-BA",
+      "geo.placename": "Seminyak, Bali",
+    },
     icons: {
       icon: [
         { url: faviconApiPath, sizes: "16x16 32x32 48x48", type: "image/x-icon" },
@@ -59,6 +68,7 @@ export default async function RootLayout({
     "@type": ["TattooParlor", "Organization"],
     "@id": `${SITE_URL}/#business`,
     name: "Golden Yellow Tattoo",
+    description: SITE_DESCRIPTION,
     url: SITE_URL,
     logo: `${SITE_URL}/icon.webp`,
     image: `${SITE_URL}/hero-bg.webp`,
@@ -66,6 +76,15 @@ export default async function RootLayout({
     telephone: whatsapp ? `+${whatsapp}` : undefined,
     address: settings.footer_address || undefined,
     areaServed: ["Seminyak", "Canggu", "Bali"],
+    priceRange: "$$$",
+    knowsAbout: [
+      "Fine line tattoos",
+      "Realism tattoos",
+      "Blackwork tattoos",
+      "Japanese tattoos",
+      "Minimalist tattoos",
+      "Tattoo aftercare",
+    ],
     sameAs: [settings.footer_instagram || "https://www.instagram.com/goldenyellow_bali/", settings.footer_tiktok, settings.footer_google_maps].filter(Boolean),
   };
 
@@ -74,6 +93,7 @@ export default async function RootLayout({
       <body suppressHydrationWarning className="font-sans bg-[#ede8e1] text-[#1A1A1A] antialiased">
         <Providers>
           <JsonLd data={businessSchema} />
+          <JsonLd data={websiteSchema()} />
           <PublicShell initialSettings={settings}>
             {children}
           </PublicShell>

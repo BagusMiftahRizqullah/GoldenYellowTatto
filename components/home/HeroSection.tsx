@@ -134,6 +134,11 @@ export default function HeroSection({
         <video
           key={hero.backgroundVideo}
           ref={videoRef}
+          poster={
+            hero.backgroundVideo === "/hero-video.mp4"
+              ? "/hero-video-thumbnail.webp"
+              : hero.backgroundImage
+          }
           autoPlay
           muted
           loop
