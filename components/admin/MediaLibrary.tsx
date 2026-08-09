@@ -39,6 +39,7 @@ export default function MediaLibrary({
   onSelect,
   multiSelect = false,
   onMultiSelect,
+  accept = "image/*",
   defaultPrefix = "",
   prefix,
   title,
@@ -122,6 +123,7 @@ export default function MediaLibrary({
       const totalFiles = files.length;
       let successCount = 0;
       let failCount = 0;
+      const failureMessages: string[] = [];
 
       for (let i = 0; i < totalFiles; i++) {
         const file = files[i];
@@ -149,8 +151,11 @@ export default function MediaLibrary({
             },
           });
           successCount++;
-        } catch {
+        } catch (error) {
           failCount++;
+          failureMessages.push(
+            error instanceof Error ? error.message : `Failed to upload ${file.name}`
+          );
         }
       }
 
@@ -162,7 +167,10 @@ export default function MediaLibrary({
         refetch();
       }
       if (failCount > 0) {
-        showNotification(`${failCount} files failed to upload`, "error");
+        showNotification(
+          failureMessages[0] || `${failCount} files failed to upload`,
+          "error"
+        );
       }
 
       // Reset file input
@@ -227,11 +235,20 @@ export default function MediaLibrary({
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
+  const acceptsImages = accept.includes("image") || accept === "*/*";
+  const acceptsVideos = accept.includes("video") || accept === "*/*";
+  const isVideoItem = (objectName: string) =>
+    /\.(mp4|webm|ogg|ogv|m4v)$/i.test(objectName);
+
+  const acceptedItems = items.filter((item) =>
+    isVideoItem(item.objectName) ? acceptsVideos : acceptsImages
+  );
+
   const filteredItems = search
-    ? items.filter((item) =>
+    ? acceptedItems.filter((item) =>
         item.objectName.toLowerCase().includes(search.toLowerCase())
       )
-    : items;
+    : acceptedItems;
 
   if (!open) return null;
 
@@ -288,7 +305,7 @@ export default function MediaLibrary({
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
+              accept={accept}
               multiple
               onChange={handleUpload}
               className="hidden"
@@ -405,15 +422,31 @@ export default function MediaLibrary({
                         : "border-[#C4BCB3]/20 hover:border-[#D4AF37]/50"
                     } ${isFetching ? "opacity-50" : ""}`}
                   >
-                    <img
-                      src={item.url}
-                      alt={item.objectName}
-                      width={320}
-                      height={320}
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                      decoding="async"
-                    />
+                    {isVideoItem(item.objectName) ? (
+                      <>
+                        <video
+                          src={item.url}
+                          aria-label={item.objectName}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover bg-black"
+                        />
+                        <div className="absolute bottom-2 left-2 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+                          Video
+                        </div>
+                      </>
+                    ) : (
+                      <img
+                        src={item.url}
+                        alt={item.objectName}
+                        width={320}
+                        height={320}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
 
                     {/* Overlay Hover */}
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-end justify-between p-2 opacity-0 group-hover:opacity-100">

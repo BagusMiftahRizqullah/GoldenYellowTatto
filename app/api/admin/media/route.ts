@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { listMediaObjectsPaginated, deleteFromMinio } from "@/lib/minio";
+import { toPublicProxyUrl } from "@/lib/media-utils";
 
 /**
  * GET /api/admin/media?prefix=blog/&page=1&pageSize=20
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
     const result = await listMediaObjectsPaginated(prefix, page, pageSize);
     const items = result.items.map((item) => ({
       objectName: item.name,
-      url: item.url,
+      url: toPublicProxyUrl(item.url) ?? item.url,
       size: item.size,
       lastModified: item.lastModified,
     }));

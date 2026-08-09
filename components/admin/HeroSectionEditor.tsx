@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Save,
   RotateCcw,
@@ -12,6 +12,7 @@ import {
 import MediaLibrary from "@/components/admin/MediaLibrary";
 import ColorPicker from "@/components/admin/ColorPicker";
 import FontSelector from "@/components/admin/FontSelector";
+import { toPublicProxyUrl } from "@/lib/media-utils";
 import {
   useLandingPageSection,
   useUpdateLandingPageSection,
@@ -69,10 +70,18 @@ export default function HeroSectionEditor() {
   const [mediaTarget, setMediaTarget] = useState<
     "backgroundImage" | "backgroundVideo" | null
   >(null);
+  const [initialized, setInitialized] = useState(false);
 
   const saveMutation = useUpdateLandingPageSection();
 
-  const { isLoading } = useLandingPageSection("hero");
+  const { data: fetchedData, isLoading } = useLandingPageSection("hero");
+
+  useEffect(() => {
+    if (fetchedData && !initialized) {
+      setHero({ ...defaultHero, ...(fetchedData as Partial<HeroData>) });
+      setInitialized(true);
+    }
+  }, [fetchedData, initialized]);
 
   const handleSave = async () => {
     setMessage(null);
@@ -96,7 +105,8 @@ export default function HeroSectionEditor() {
 
   const handleMediaSelect = (url: string) => {
     if (mediaTarget) {
-      updateHero(mediaTarget, url);
+      const stableUrl = toPublicProxyUrl(url) ?? url;
+      updateHero(mediaTarget, stableUrl);
     }
   };
 
@@ -363,8 +373,13 @@ export default function HeroSectionEditor() {
         open={mediaOpen}
         onClose={() => setMediaOpen(false)}
         onSelect={handleMediaSelect}
-        title="Choose Background"
-        prefix="landing/"
+        accept={
+          mediaTarget === "backgroundVideo"
+            ? "video/mp4,.mp4"
+            : "image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif"
+        }
+        title={mediaTarget === "backgroundVideo" ? "Choose Hero Video" : "Choose Hero Poster"}
+        defaultPrefix="hero/"
       />
     </div>
   );

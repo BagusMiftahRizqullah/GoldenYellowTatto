@@ -145,9 +145,64 @@ export async function GET(
     };
     const contentType = contentTypeMap[ext] || "application/octet-stream";
 
+    // Safari and other browsers commonly request MP4 files using byte ranges.
+    // Returning 206 keeps playback, seeking, and looping reliable via this proxy.
+    if (contentType.startsWith("video/")) {
+      const range = req.headers.get("range");
+      if (range) {
+        const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+        if (!match) {
+          return new NextResponse(null, {
+            status: 416,
+            headers: { "Content-Range": `bytes */${buffer.length}` },
+          });
+        }
+
+        if (!match[1] && !match[2]) {
+          return new NextResponse(null, {
+            status: 416,
+            headers: { "Content-Range": `bytes */${buffer.length}` },
+          });
+        }
+
+        const isSuffixRange = !match[1] && Boolean(match[2]);
+        const suffixLength = isSuffixRange ? Number(match[2]) : 0;
+        const start = isSuffixRange
+          ? Math.max(buffer.length - suffixLength, 0)
+          : Number(match[1]);
+        const requestedEnd = isSuffixRange
+          ? buffer.length - 1
+          : match[2]
+            ? Number(match[2])
+            : buffer.length - 1;
+        const end = Math.min(requestedEnd, buffer.length - 1);
+
+        if (start < 0 || start >= buffer.length || end < start) {
+          return new NextResponse(null, {
+            status: 416,
+            headers: { "Content-Range": `bytes */${buffer.length}` },
+          });
+        }
+
+        const partial = buffer.subarray(start, end + 1);
+        return new NextResponse(partial, {
+          status: 206,
+          headers: {
+            "Content-Type": contentType,
+            "Accept-Ranges": "bytes",
+            "Content-Range": `bytes ${start}-${end}/${buffer.length}`,
+            "Content-Length": String(partial.length),
+            "Cache-Control":
+              "public, max-age=31536000, s-maxage=31536000, immutable",
+          },
+        });
+      }
+    }
+
     return new NextResponse(buffer, {
       headers: {
         "Content-Type": contentType,
+        ...(contentType.startsWith("video/") ? { "Accept-Ranges": "bytes" } : {}),
         "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
         "Content-Length": String(buffer.length),
       },

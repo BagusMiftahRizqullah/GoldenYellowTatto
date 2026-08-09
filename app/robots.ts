@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
 
   const publicCrawlerRule = (userAgent: string) => ({
     userAgent,
-    allow: "/",
+    allow: ["/", "/api/media/proxy/"],
     disallow: protectedPaths,
   });
 
