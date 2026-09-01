@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Save, Plus, Trash2, MoveUp, MoveDown, RotateCcw, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import {
   useLandingPageSection,
   useUpdateLandingPageSection,
@@ -45,10 +46,12 @@ interface Props {
 
 export default function StatsBannerSectionEditor({ onBack }: Props) {
   const { data, isLoading } = useLandingPageSection("stats");
-  const { mutate: save, isPending: isSaving } = useUpdateLandingPageSection();
+  const saveMutation = useUpdateLandingPageSection();
 
   const [items, setItems] = useState<FeatureItem[]>(defaults.items);
   const [isDirty, setIsDirty] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const router = useRouter();
 
   // Init dari data yang sudah tersimpan
   useEffect(() => {
@@ -89,7 +92,7 @@ export default function StatsBannerSectionEditor({ onBack }: Props) {
     markDirty();
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     // Validasi: semua item harus punya title
     const emptyTitle = items.find((item) => !item.title.trim());
     if (emptyTitle) {
@@ -97,10 +100,16 @@ export default function StatsBannerSectionEditor({ onBack }: Props) {
       return;
     }
 
-    save(
-      { section: "stats", data: { items } as unknown as Record<string, unknown> },
-      { onSuccess: () => setIsDirty(false) }
-    );
+    setIsSaving(true);
+    try {
+      await saveMutation.mutateAsync({ section: "stats", data: { items } as unknown as Record<string, unknown> });
+      setIsDirty(false);
+      router.refresh();
+    } catch {
+      alert("Failed to save data");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleReset = () => {

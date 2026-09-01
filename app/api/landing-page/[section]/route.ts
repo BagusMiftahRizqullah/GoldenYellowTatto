@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 // Default data untuk setiap section landing page
 // Digunakan sebagai fallback jika tidak ada data yang disimpan di database
 const defaultData: Record<string, Record<string, unknown>> = {

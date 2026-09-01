@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Save,
   RotateCcw,
@@ -71,6 +72,8 @@ export default function HeroSectionEditor() {
     "backgroundImage" | "backgroundVideo" | null
   >(null);
   const [initialized, setInitialized] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const router = useRouter();
 
   const saveMutation = useUpdateLandingPageSection();
 
@@ -85,12 +88,15 @@ export default function HeroSectionEditor() {
 
   const handleSave = async () => {
     setMessage(null);
+    setIsSaving(true);
     try {
       await saveMutation.mutateAsync({ section: "hero", data: hero as unknown as Record<string, unknown> });
       setMessage({ type: "success", text: "Hero section saved successfully!" });
+      router.refresh();
     } catch {
       setMessage({ type: "error", text: "Failed to save data" });
     } finally {
+      setIsSaving(false);
       setTimeout(() => setMessage(null), 3000);
     }
   };
@@ -346,19 +352,19 @@ export default function HeroSectionEditor() {
           <div className="flex items-center gap-3 pt-4 border-t border-[#ba8426]/10">
             <button
               onClick={handleSave}
-              disabled={saveMutation.isPending}
+              disabled={isSaving}
               className="flex items-center gap-2 bg-[#ba8426] hover:bg-[#d4a03c] text-white text-[11px] font-bold tracking-[0.1em] uppercase px-6 py-2.5 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {saveMutation.isPending ? (
+              {isSaving ? (
                 <Loader2 size={14} className="animate-spin" />
               ) : (
                 <Save size={14} />
               )}
-              {saveMutation.isPending ? "Saving..." : "Save"}
+              {isSaving ? "Saving..." : "Save"}
             </button>
             <button
               onClick={handleReset}
-              disabled={saveMutation.isPending}
+              disabled={isSaving}
               className="flex items-center gap-2 border border-[#0f0b0a]/10 hover:border-[#ba8426]/40 text-[#0f0b0a]/60 hover:text-[#ba8426] text-[11px] font-bold tracking-[0.1em] uppercase px-6 py-2.5 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <RotateCcw size={14} />

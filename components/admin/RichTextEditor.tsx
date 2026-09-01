@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { useCallback, useState, useEffect } from "react";
 import MediaLibrary from "./MediaLibrary";
+import { useRouter } from "next/navigation";
 
 interface RichTextEditorProps {
   value: string;

@@ -25,6 +25,12 @@ export function extractObjectName(url: string): string | null {
   try {
     // Coba parse sebagai URL absolut
     const parsed = new URL(url);
+    
+    // Jangan parse URL eksternal tertentu (misal trae.ai) sebagai MinIO
+    if (parsed.hostname.includes("trae.ai")) {
+      return null;
+    }
+    
     const pathSegments = parsed.pathname.split("/").filter(Boolean);
     if (pathSegments.length < 2) return null;
     const result = pathSegments.slice(1).join("/");
@@ -63,6 +69,13 @@ export function extractObjectName(url: string): string | null {
  */
 export function toProxyUrl(url: string | null | undefined): string | null {
   if (!url) return null;
+  
+  try {
+    if (new URL(url).hostname.includes("trae.ai")) {
+      return url;
+    }
+  } catch {}
+  
   const objectName = extractObjectName(url);
   if (!objectName) return null;
   // Encode tiap segmen path secara terpisah agar / tetap menjadi pemisah segmen
@@ -85,6 +98,13 @@ export function toProxyUrl(url: string | null | undefined): string | null {
  */
 export function toPublicProxyUrl(url: string | null | undefined): string | null {
   if (!url) return null;
+  
+  try {
+    if (new URL(url).hostname.includes("trae.ai")) {
+      return url;
+    }
+  } catch {}
+  
   const objectName = extractObjectName(url);
   if (!objectName) return null;
   // Encode tiap segmen path secara terpisah agar / tetap menjadi pemisah segmen

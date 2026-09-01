@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Save, RotateCcw, Loader2, ArrowLeft, Plus, Trash2, GripVertical } from "lucide-react";
 import ColorPicker from "@/components/admin/ColorPicker";
 import FontSelector from "@/components/admin/FontSelector";
+import { useRouter } from "next/navigation";
 import {
   useLandingPageSection,
   useUpdateLandingPageSection,
@@ -48,6 +49,9 @@ export default function FAQSectionEditor({ onBack }: Props) {
   const [message, setMessage] = useState("");
 
   const { data: fetchedData, isLoading } = useLandingPageSection("faq");
+  const [isSaving, setIsSaving] = useState(false);
+  const router = useRouter();
+
   const saveMutation = useUpdateLandingPageSection();
 
   const resolvedData: FAQData = { ...defaults, ...(fetchedData as Partial<FAQData>) };
@@ -63,12 +67,14 @@ export default function FAQSectionEditor({ onBack }: Props) {
 
   const handleSave = async () => {
     setMessage("");
+    setIsSaving(true);
     try {
       await saveMutation.mutateAsync({ section: "faq", data: data as unknown as Record<string, unknown> });
       setMessage("✅ FAQ saved successfully");
     } catch {
       setMessage("❌ Failed to save");
     } finally {
+            setIsSaving(false);
       setTimeout(() => setMessage(""), 3000);
     }
   };
@@ -287,10 +293,10 @@ export default function FAQSectionEditor({ onBack }: Props) {
             )}
             <button
               onClick={handleSave}
-              disabled={saveMutation.isPending}
+              disabled={isSaving}
               className="flex items-center gap-2 px-5 py-2 bg-[#ba8426] text-white text-sm font-bold rounded-xl hover:bg-[#9e7020] disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm"
             >
-              {saveMutation.isPending ? (
+              {isSaving ? (
                 <Loader2 size={16} className="animate-spin" />
               ) : (
                 <Save size={16} />

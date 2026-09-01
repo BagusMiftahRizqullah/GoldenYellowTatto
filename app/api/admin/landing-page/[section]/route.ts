@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
+
+export const dynamic = "force-dynamic";
 
 const defaultData: Record<string, Record<string, unknown>> = {
   hero: {
@@ -661,6 +664,8 @@ export async function PUT(
       update: { value: JSON.stringify(merged) },
       create: { key, value: JSON.stringify(merged) },
     });
+
+    revalidatePath("/", "layout");
 
     return NextResponse.json({ success: true, data: merged });
   } catch (error) {

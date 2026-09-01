@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Save, RotateCcw, Loader2, ArrowLeft, Plus, Trash2 } from "lucide-react";
 import ColorPicker from "@/components/admin/ColorPicker";
 import FontSelector from "@/components/admin/FontSelector";
+import { useRouter } from "next/navigation";
 import {
   useLandingPageSection,
   useUpdateLandingPageSection,
@@ -132,6 +133,9 @@ export default function AboutPageEditor({ onBack }: Props) {
   const [message, setMessage] = useState("");
 
   const { data: fetchedData, isLoading } = useLandingPageSection("page_about");
+  const [isSaving, setIsSaving] = useState(false);
+  const router = useRouter();
+
   const saveMutation = useUpdateLandingPageSection();
 
   const resolvedData: AboutPageData = { ...defaults, ...(fetchedData as Partial<AboutPageData>) };
@@ -145,12 +149,14 @@ export default function AboutPageEditor({ onBack }: Props) {
 
   const handleSave = async () => {
     setMessage("");
+    setIsSaving(true);
     try {
       await saveMutation.mutateAsync({ section: "page_about", data: data as unknown as Record<string, unknown> });
       setMessage("✅ About page saved successfully");
     } catch {
       setMessage("❌ Failed to save");
     } finally {
+            setIsSaving(false);
       setTimeout(() => setMessage(""), 3000);
     }
   };
@@ -435,8 +441,8 @@ export default function AboutPageEditor({ onBack }: Props) {
           </button>
           <div className="flex items-center gap-4">
             {message && <span className="text-xs text-[#0f0b0a]/60">{message}</span>}
-            <button onClick={handleSave} disabled={saveMutation.isPending} className="flex items-center gap-2 bg-[#ba8426] hover:bg-[#d4a03c] text-white text-[11px] font-bold tracking-[0.1em] uppercase py-2.5 px-6 rounded-lg transition-all duration-300 disabled:opacity-50">
-              {saveMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save
+            <button onClick={handleSave} disabled={isSaving} className="flex items-center gap-2 bg-[#ba8426] hover:bg-[#d4a03c] text-white text-[11px] font-bold tracking-[0.1em] uppercase py-2.5 px-6 rounded-lg transition-all duration-300 disabled:opacity-50">
+              {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save
             </button>
           </div>
         </div>

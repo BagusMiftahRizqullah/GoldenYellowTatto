@@ -104,6 +104,7 @@ export const adminKeys = {
     [...adminKeys.all, "blogs", page, search] as const,
   blogList: () => [...adminKeys.all, "blogs"] as const,
   blog: (slug: string) => [...adminKeys.all, "blog", slug] as const,
+  blogDetails: () => [...adminKeys.all, "blog"] as const,
   blogCategories: () => [...adminKeys.all, "blogCategories"] as const,
   portfolios: (params: Record<string, unknown>) =>
     [...adminKeys.all, "portfolios", params] as const,
@@ -120,6 +121,22 @@ export const adminKeys = {
     [...adminKeys.all, "studioPhotos", params] as const,
   studioPhotoList: () => [...adminKeys.all, "studioPhotos"] as const,
 };
+
+/**
+ * Mark affected admin data stale and wait for the active screen to receive its
+ * replacement data. Returning this promise from `onSuccess` also keeps a
+ * mutation's `isPending` state true until the UI is current.
+ */
+function refreshAdminData(
+  queryClient: ReturnType<typeof useQueryClient>,
+  ...queryKeys: ReadonlyArray<readonly unknown[]>
+) {
+  return Promise.all(
+    queryKeys.map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey, refetchType: "active" })
+    )
+  );
+}
 
 // ─── Dashboard ───────────────────────────────────────
 
@@ -145,10 +162,7 @@ export function useUpdateBookingStatus() {
   return useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) =>
       updateBookingStatusApi(id, status),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.bookingList() });
-      qc.invalidateQueries({ queryKey: adminKeys.dashboard() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.bookingList(), adminKeys.dashboard()),
   });
 }
 
@@ -157,10 +171,7 @@ export function useUpdateBooking() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) =>
       updateBookingApi(id, data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.bookingList() });
-      qc.invalidateQueries({ queryKey: adminKeys.dashboard() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.bookingList(), adminKeys.dashboard()),
   });
 }
 
@@ -190,10 +201,7 @@ export function useCreateUser() {
       password: string;
       role: string;
     }) => createUserApi(data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.userList() });
-      qc.invalidateQueries({ queryKey: adminKeys.dashboard() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.userList(), adminKeys.dashboard()),
   });
 }
 
@@ -207,10 +215,7 @@ export function useUpdateUser() {
       id: string;
       data: { name?: string; email?: string; password?: string; role?: string };
     }) => updateUserApi(id, data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.userList() });
-      qc.invalidateQueries({ queryKey: adminKeys.dashboard() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.userList(), adminKeys.dashboard()),
   });
 }
 
@@ -218,10 +223,7 @@ export function useDeleteUser() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteUserApi(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.userList() });
-      qc.invalidateQueries({ queryKey: adminKeys.dashboard() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.userList(), adminKeys.dashboard()),
   });
 }
 
@@ -247,9 +249,7 @@ export function useCreateBlog() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: Partial<Blog>) => createBlogApi(data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.blogList() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.blogList()),
   });
 }
 
@@ -258,10 +258,7 @@ export function useUpdateBlog() {
   return useMutation({
     mutationFn: ({ slug, data }: { slug: string; data: Partial<Blog> }) =>
       updateBlogApi(slug, data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.blogList() });
-      qc.invalidateQueries({ queryKey: adminKeys.blog("") });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.blogList(), adminKeys.blogDetails()),
   });
 }
 
@@ -269,9 +266,7 @@ export function useDeleteBlog() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (slug: string) => deleteBlogApi(slug),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.blogList() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.blogList()),
   });
 }
 
@@ -289,9 +284,7 @@ export function useCreateBlogCategory() {
   return useMutation({
     mutationFn: (data: { name: string; slug: string }) =>
       createBlogCategoryApi(data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.blogCategories() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.blogCategories()),
   });
 }
 
@@ -300,9 +293,7 @@ export function useUpdateBlogCategory() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: { name: string; slug: string } }) =>
       updateBlogCategoryApi(id, data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.blogCategories() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.blogCategories()),
   });
 }
 
@@ -310,9 +301,7 @@ export function useDeleteBlogCategory() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteBlogCategoryApi(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.blogCategories() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.blogCategories()),
   });
 }
 
@@ -336,9 +325,7 @@ export function useCreatePortfolio() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: Partial<PortfolioItem>) => createPortfolioApi(data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.portfolioList() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.portfolioList()),
   });
 }
 
@@ -347,9 +334,7 @@ export function useUpdatePortfolio() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<PortfolioItem> }) =>
       updatePortfolioApi(id, data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.portfolioList() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.portfolioList()),
   });
 }
 
@@ -357,9 +342,7 @@ export function useDeletePortfolio() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deletePortfolioApi(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.portfolioList() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.portfolioList()),
   });
 }
 
@@ -377,9 +360,7 @@ export function useCreatePortfolioCategory() {
   return useMutation({
     mutationFn: (data: { name: string; slug: string }) =>
       createPortfolioCategoryApi(data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.portfolioCategories() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.portfolioCategories()),
   });
 }
 
@@ -393,9 +374,7 @@ export function useUpdatePortfolioCategory() {
       id: string;
       data: { name: string; slug: string };
     }) => updatePortfolioCategoryApi(id, data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.portfolioCategories() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.portfolioCategories()),
   });
 }
 
@@ -403,9 +382,7 @@ export function useDeletePortfolioCategory() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deletePortfolioCategoryApi(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.portfolioCategories() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.portfolioCategories()),
   });
 }
 
@@ -422,9 +399,7 @@ export function useCreateArtist() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: Partial<Artist>) => createArtistApi(data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.artists() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.artists()),
   });
 }
 
@@ -433,9 +408,7 @@ export function useUpdateArtist() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<Artist> }) =>
       updateArtistApi(id, data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.artists() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.artists()),
   });
 }
 
@@ -443,9 +416,7 @@ export function useDeleteArtist() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteArtistApi(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.artists() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.artists()),
   });
 }
 
@@ -463,9 +434,7 @@ export function useUpdateAdminSettings() {
   return useMutation({
     mutationFn: (values: Record<string, string>) =>
       updateAdminSettings(values),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.settings() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.settings()),
   });
 }
 
@@ -489,11 +458,8 @@ export function useUpdateLandingPageSection() {
       section: string;
       data: LandingPageSectionType;
     }) => updateLandingPageSection(section, data),
-    onSuccess: (_data, variables) => {
-      qc.invalidateQueries({
-        queryKey: adminKeys.landingPage(variables.section),
-      });
-    },
+    onSuccess: (_data, variables) =>
+      refreshAdminData(qc, adminKeys.landingPage(variables.section)),
   });
 }
 
@@ -522,12 +488,7 @@ export function useDeleteMedia() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (objectName: string) => deleteMediaApi(objectName),
-    onSuccess: () => {
-      qc.invalidateQueries({
-        queryKey: ["admin", "media"],
-        exact: false,
-      });
-    },
+    onSuccess: () => refreshAdminData(qc, [...adminKeys.all, "media"]),
   });
 }
 
@@ -541,12 +502,7 @@ export function useUploadMedia() {
       formData: FormData;
       onProgress?: (percent: number) => void;
     }) => uploadMediaApi(formData, onProgress),
-    onSuccess: () => {
-      qc.invalidateQueries({
-        queryKey: ["admin", "media"],
-        exact: false,
-      });
-    },
+    onSuccess: () => refreshAdminData(qc, [...adminKeys.all, "media"]),
   });
 }
 
@@ -564,9 +520,7 @@ export function useUpdateBookingSettings() {
   return useMutation({
     mutationFn: (data: Record<string, string>) =>
       updateBookingSettingsApi(data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.bookingSettings() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.bookingSettings()),
   });
 }
 
@@ -587,9 +541,7 @@ export function useCreateStudioPhoto() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: Partial<StudioPhoto>) => createStudioPhotoApi(data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.studioPhotoList() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.studioPhotoList()),
   });
 }
 
@@ -598,9 +550,7 @@ export function useUpdateStudioPhoto() {
   return useMutation({
     mutationFn: ({ id, ...data }: { id: string } & Partial<StudioPhoto>) =>
       updateStudioPhotoApi(id, data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.studioPhotoList() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.studioPhotoList()),
   });
 }
 
@@ -608,8 +558,6 @@ export function useDeleteStudioPhoto() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteStudioPhotoApi(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: adminKeys.studioPhotoList() });
-    },
+    onSuccess: () => refreshAdminData(qc, adminKeys.studioPhotoList()),
   });
 }

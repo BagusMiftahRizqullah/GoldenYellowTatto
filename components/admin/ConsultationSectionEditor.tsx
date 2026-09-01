@@ -6,6 +6,7 @@ import { useLandingPageSection, useUpdateLandingPageSection } from "@/hooks/useA
 import ColorPicker from "@/components/admin/ColorPicker";
 import FontSelector from "@/components/admin/FontSelector";
 import { uploadViaPresigned } from "@/lib/api-client";
+import { useRouter } from "next/navigation";
 
 // Helper: ambil URL proxy dari path Minio
 function getProxyUrl(p: string | undefined) {
@@ -17,6 +18,8 @@ function getProxyUrl(p: string | undefined) {
 export default function ConsultationSectionEditor() {
   const { data, isLoading } = useLandingPageSection("consultation");
   const updateMutation = useUpdateLandingPageSection();
+  const [isSaving, setIsSaving] = useState(false);
+  const router = useRouter();
 
   // ── Teks ──────────────────────────────────────────────
   const [leftTitle, setLeftTitle] = useState("");
@@ -100,36 +103,40 @@ export default function ConsultationSectionEditor() {
   // ── Save ──────────────────────────────────────────────
   const handleSave = async () => {
     setSaved(false);
+    setIsSaving(true);
     const finalBgPath = await uploadBgImage();
 
-    updateMutation.mutate(
-      {
-        section: "consultation",
-        data: {
-          leftTitle,
-          leftSubtitle,
-          centerText,
-          buttonText,
-          leftTitleColor,
-          leftSubtitleColor,
-          centerTextColor,
-          buttonBgColor,
-          buttonTextColor,
-          backgroundColor,
-          leftTitleFont,
-          centerTextFont,
-          bgImagePath: finalBgPath ?? bgImagePath ?? "",
-        },
-      },
-      {
-        onSuccess: () => {
-          setSaved(true);
-          if (finalBgPath) setBgImagePath(finalBgPath);
-          setBgImageFile(null);
-          setTimeout(() => setSaved(false), 2500);
-        },
-      }
-    );
+    try {
+      await updateMutation.mutateAsync(
+        {
+          section: "consultation",
+          data: {
+            leftTitle,
+            leftSubtitle,
+            centerText,
+            buttonText,
+            leftTitleColor,
+            leftSubtitleColor,
+            centerTextColor,
+            buttonBgColor,
+            buttonTextColor,
+            backgroundColor,
+            leftTitleFont,
+            centerTextFont,
+            bgImagePath: finalBgPath ?? bgImagePath ?? "",
+          },
+        }
+      );
+      setSaved(true);
+      if (finalBgPath) setBgImagePath(finalBgPath);
+      setBgImageFile(null);
+      router.refresh();
+    } catch {
+      alert("Failed to save data");
+    } finally {
+      setIsSaving(false);
+      setTimeout(() => setSaved(false), 2500);
+    }
   };
 
   if (isLoading) {
@@ -334,10 +341,10 @@ export default function ConsultationSectionEditor() {
         {/* ── Save Button ─────────────────────────────────── */}
         <button
           onClick={handleSave}
-          disabled={updateMutation.isPending || uploading}
+          disabled={isSaving || uploading}
           className="w-full flex items-center justify-center gap-2 bg-[#ba8426] hover:bg-[#a37320] disabled:bg-[#ba8426]/50 text-white text-sm font-bold py-2.5 rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed"
         >
-          {updateMutation.isPending || uploading ? (
+          {isSaving || uploading ? (
             <>
               <Loader2 size={16} className="animate-spin" />
               Saving...
