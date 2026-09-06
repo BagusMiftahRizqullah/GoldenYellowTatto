@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import {
   fetchPublicSettings,
   fetchPublicArtists,
@@ -110,6 +110,7 @@ export function usePublicPortfolios(
     queryFn: () => fetchPortfolios(params ?? {}),
     staleTime: 2 * 60 * 1000,
     enabled: options?.enabled ?? true,
+    placeholderData: keepPreviousData,
   });
 }
 

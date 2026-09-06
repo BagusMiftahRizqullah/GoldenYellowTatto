@@ -158,24 +158,8 @@ export default function PortfolioSection({
   const categories: { id: string; name: string }[] =
     portfolioCategories ?? initialCategories;
 
-  // Category 1 baris + MORE dropdown
-  const MAX_VISIBLE = 4; // termasuk ALL
+  // Show all categories directly
   const allCategories = ['All', ...categories.map((c) => c.id)];
-  const visibleCategories = allCategories.slice(0, MAX_VISIBLE);
-  const moreCategories = allCategories.slice(MAX_VISIBLE);
-  const [moreOpen, setMoreOpen] = useState(false);
-  const moreRef = useRef<HTMLDivElement>(null);
-
-  // Tutup dropdown saat klik luar
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
-        setMoreOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   const getCategoryLabel = (id: string) => {
     if (id === 'All') return 'ALL';
@@ -209,16 +193,15 @@ export default function PortfolioSection({
           )}
 
           {/* Categories */}
-          <div className="flex flex-wrap justify-center gap-3 md:gap-4 mb-10 items-center">
-            {visibleCategories.map((catId) => (
+          <div className="flex flex-wrap justify-center gap-2 md:gap-3 mb-10 items-center">
+            {allCategories.map((catId) => (
               <button
                 key={catId}
                 onClick={() => {
                   setSelectedCategory(catId);
                   if (!triggerFetch) setTriggerFetch(true);
-                  setMoreOpen(false);
                 }}
-                className={`px-6 py-2.5 text-xs md:text-sm font-bold tracking-wider rounded-full border transition-colors ${
+                className={`px-4 py-1.5 md:px-5 md:py-2 text-[10px] md:text-xs font-bold tracking-wider rounded-full border transition-colors ${
                   selectedCategory === catId
                     ? 'bg-[#ba8426] text-white border-[#ba8426]'
                     : 'bg-transparent text-foreground border-black/10 hover:border-black/30'
@@ -227,47 +210,6 @@ export default function PortfolioSection({
                 {getCategoryLabel(catId)}
               </button>
             ))}
-            {moreCategories.length > 0 && (
-              <div ref={moreRef} className="relative">
-                <button
-                  onClick={() => {
-                    setMoreOpen(!moreOpen);
-                    if (!triggerFetch) setTriggerFetch(true);
-                  }}
-                  className={`px-6 py-2.5 text-xs md:text-sm font-bold tracking-wider rounded-full border transition-colors flex items-center gap-1.5 ${
-                    moreCategories.includes(selectedCategory)
-                      ? 'bg-[#ba8426] text-white border-[#ba8426]'
-                      : 'bg-transparent text-foreground border-black/10 hover:border-black/30'
-                  }`}
-                >
-                  MORE
-                  <span className={`text-[10px] transition-transform duration-200 ${moreOpen ? 'rotate-180' : ''}`}>
-                    ▼
-                  </span>
-                </button>
-                {moreOpen && (
-                  <div className="absolute top-full mt-2 right-0 bg-white border border-gray-200 rounded-xl shadow-lg py-2 z-20 min-w-[160px]">
-                    {moreCategories.map((catId) => (
-                      <button
-                        key={catId}
-                        onClick={() => {
-                          setSelectedCategory(catId);
-                          if (!triggerFetch) setTriggerFetch(true);
-                          setMoreOpen(false);
-                        }}
-                        className={`block w-full text-left px-5 py-2.5 text-xs md:text-sm font-bold tracking-wider transition-colors ${
-                          selectedCategory === catId
-                            ? 'bg-[#ba8426]/10 text-[#ba8426]'
-                            : 'text-foreground hover:bg-gray-100'
-                        }`}
-                      >
-                        {getCategoryLabel(catId)}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         </div>
 
