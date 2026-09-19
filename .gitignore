@@ -43,3 +43,7 @@ cellular-nuance-501604-r6-249e4192091d.json
 
 #clineRules
 .clinerules
+# Claude Code / MCP (lokal)
+.claude/settings.local.json
+.mcp.json
+.serena/

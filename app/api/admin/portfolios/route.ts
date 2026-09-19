@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import { seededShuffle } from "@/lib/seeded-shuffle";
+import { portfolioCategoryKey, seededShuffle, seededShuffleByCategory } from "@/lib/seeded-shuffle";
 
 export async function GET(req: NextRequest) {
   try {
@@ -12,6 +12,8 @@ export async function GET(req: NextRequest) {
     const category = searchParams.get("category");
     const categoryId = searchParams.get("categoryId");
     const seed = searchParams.get("seed");
+    // spread=category: acak dengan sebaran kategori (dipakai section Our Work di landing page)
+    const spreadByCategory = searchParams.get("spread") === "category";
 
     const where: Record<string, unknown> = {};
     if (search) {
@@ -41,9 +43,12 @@ export async function GET(req: NextRequest) {
       }),
       prisma.portfolioItem.count({ where }),
     ]);
-    const portfolios = shouldShuffle
-      ? seededShuffle(queriedPortfolios, seed!).slice(skip, skip + limit)
-      : queriedPortfolios;
+    const shuffled = !shouldShuffle
+      ? queriedPortfolios
+      : spreadByCategory
+        ? seededShuffleByCategory(queriedPortfolios, (item) => portfolioCategoryKey(item), seed!)
+        : seededShuffle(queriedPortfolios, seed!);
+    const portfolios = shouldShuffle ? shuffled.slice(skip, skip + limit) : shuffled;
 
     return NextResponse.json(
       {

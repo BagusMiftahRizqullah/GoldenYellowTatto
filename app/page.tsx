@@ -11,7 +11,7 @@ import FadeInSection from "@/components/ui/FadeInSection";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { PortfolioItem } from "@/lib/api-client";
-import { createShuffleSeed, seededShuffle } from "@/lib/seeded-shuffle";
+import { createShuffleSeed, portfolioCategoryKey, seededShuffleByCategory } from "@/lib/seeded-shuffle";
 import JsonLd from "@/components/JsonLd";
 import { heroVideoSchema } from "@/lib/seo";
 
@@ -54,7 +54,11 @@ const getLandingPortfolio = unstable_cache(
     }));
 
     return {
-      items: seededShuffle(serializedItems, shuffleSeed).slice(0, 12),
+      items: seededShuffleByCategory(
+        serializedItems,
+        (item) => portfolioCategoryKey(item),
+        shuffleSeed,
+      ).slice(0, 12),
       categories,
       shuffleSeed,
     };

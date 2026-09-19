@@ -142,7 +142,7 @@ export default function PortfolioSection({
       limit: 12,
       ...(selectedCategory !== 'All'
         ? { categoryId: selectedCategory }
-        : { seed: shuffleSeed }),
+        : { seed: shuffleSeed, spread: 'category' as const }),
     },
     { enabled: triggerFetch },
   );

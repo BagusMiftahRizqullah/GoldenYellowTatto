@@ -487,6 +487,7 @@ export async function fetchPortfolios(params: {
   categoryId?: string;
   artistId?: string;
   seed?: string;
+  spread?: "category";
 }): Promise<{ portfolios: PortfolioItem[]; total: number; page: number; totalPages: number }> {
   const sp = new URLSearchParams();
   if (params.page) sp.set("page", String(params.page));
@@ -496,6 +497,7 @@ export async function fetchPortfolios(params: {
   if (params.categoryId) sp.set("categoryId", params.categoryId);
   if (params.artistId) sp.set("artistId", params.artistId);
   if (params.seed) sp.set("seed", params.seed);
+  if (params.spread) sp.set("spread", params.spread);
   return request(`/api/admin/portfolios?${sp.toString()}`);
 }
 

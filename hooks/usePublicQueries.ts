@@ -102,6 +102,7 @@ export function usePublicPortfolios(
     categoryId?: string;
     artistId?: string;
     seed?: string;
+    spread?: "category";
   },
   options?: { enabled?: boolean },
 ) {
