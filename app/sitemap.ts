@@ -86,7 +86,7 @@ const staticPages: MetadataRoute.Sitemap = [
   },
   {
     url: `${SITE_URL}/bali-tattoo-prices`,
-    lastModified: STATIC_LAST_MODIFIED,
+    lastModified: new Date("2026-09-20T00:00:00+08:00"),
     changeFrequency: "monthly" as const,
     priority: 0.8,
   },

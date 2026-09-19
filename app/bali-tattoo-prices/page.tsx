@@ -3,6 +3,8 @@
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import SocialMediaModal from "@/components/ui/SocialMediaModal";
+import JsonLd from "@/components/JsonLd";
+import { faqSchema } from "@/lib/seo";
 import { useUIStore } from "@/stores/uiStore";
 
 // Estimated price data in AUD
@@ -40,6 +42,14 @@ const whyCheaper = [
 
 const faqs = [
   {
+    q: "How much does a tattoo cost in Bali?",
+    a: "At Golden Yellow Tattoo, a small tattoo (5–8 cm) typically costs AUD 120–250, a medium piece (10–15 cm) AUD 250–500, and a large piece (15–25 cm) AUD 500–1,200. A half sleeve runs AUD 800–2,000, a full sleeve AUD 2,000–4,500, and a back piece AUD 2,500–6,000. The final price depends on size, detail, placement, and the number of sessions, and we confirm it after a free consultation.",
+  },
+  {
+    q: "Are tattoos cheap in Bali?",
+    a: "Compared with Australia, yes — typically 50–70% less for the same quality of work, because studio and living costs in Bali are much lower. Cheap should never mean unsafe, though: always check the studio's portfolio, hygiene standards, and single-use needles before you book.",
+  },
+  {
     q: "Is the tattoo quality in Bali on par with Australia?",
     a: "Yes — at premium studios like Golden Yellow Tattoo, the quality matches the best studios in Sydney or Melbourne. We use high-quality imported inks (Eternal, Intenze, Dynamic), modern tattoo machines (rotary and coil), and internationally standardized sterilization procedures. The difference? You pay far less for the same outstanding results.",
   },
@@ -63,6 +73,15 @@ const faqs = [
     q: "Is it actually cheaper to fly to Bali just for a tattoo?",
     a: "For large tattoos (half sleeve and above), the answer is almost always yes. Example: A full sleeve in Sydney for AUD 7,000 vs in Bali for AUD 3,000. Round-trip flights Australia–Bali are around AUD 400–800, and 5–7 nights accommodation around AUD 300–600. You still save AUD 2,600–3,700 in total — and get a free Bali holiday.",
   },
+];
+
+const relatedLinks = [
+  { href: "/tattoo-seminyak", label: "Tattoo Studio Seminyak" },
+  { href: "/fine-line-tattoo-bali", label: "Fine Line Tattoo Bali" },
+  { href: "/realism-tattoo-bali", label: "Realism Tattoo Bali" },
+  { href: "/portfolio", label: "Portfolio" },
+  { href: "/process", label: "Process & Aftercare" },
+  { href: "/blogs/tattoo-prices-in-bali-what-to-expect-to-pay-in-2026", label: "Tattoo Prices in Bali 2026 Guide" },
 ];
 
 const valuePoints = [
@@ -93,6 +112,7 @@ export default function BaliTattooPricesPage() {
   return (
     <>
       <Navbar />
+      <JsonLd data={faqSchema(faqs)} />
       <main className="min-h-screen">
       {/* ========== HERO SECTION ========== */}
       <section className="relative w-full min-h-[80vh] flex items-center bg-[#0f0b0a] overflow-hidden">
@@ -112,9 +132,9 @@ export default function BaliTattooPricesPage() {
 
             {/* Headline */}
             <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-light tracking-tight text-[#ede8e1] leading-[1.05] mb-6">
-              World-Class Ink,
+              Bali Tattoo Prices,
               <br />
-              <span className="text-[#c4a35a] italic">Bali Prices</span>
+              <span className="text-[#c4a35a] italic">World-Class Ink</span>
             </h1>
 
             {/* Subheadline */}
@@ -487,6 +507,28 @@ export default function BaliTattooPricesPage() {
                     {faq.a}
                   </div>
                 </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========== RELATED PAGES (internal links) ========== */}
+      <section className="py-14 md:py-16 bg-[#ede8e1]">
+        <div className="container mx-auto px-4 lg:px-14">
+          <div className="max-w-3xl mx-auto text-center">
+            <h2 className="font-serif text-2xl sm:text-3xl font-light tracking-tight text-[#0f0b0a] mb-8">
+              Plan Your Bali Tattoo
+            </h2>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {relatedLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="rounded-full border border-[#0f0b0a]/15 hover:border-[#c4a35a] hover:text-[#8a6d1f] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#0f0b0a] transition-colors"
+                >
+                  {link.label}
+                </Link>
               ))}
             </div>
           </div>
