@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { usePublicLandingPageSectionWithInitialData } from "@/hooks/usePublicQueries";
+import { resolveImageUrl } from "@/lib/media-utils";
 
 interface HeroData {
   backgroundType: string;
@@ -61,6 +62,14 @@ export default function HeroSection({
     ...defaults,
     ...(heroData ? (heroData as unknown as HeroData) : {}),
   };
+
+  // Poster wajib lewat resolveImageUrl: nilai backgroundImage dari DB bisa
+  // berupa presigned URL MinIO yang sudah kedaluwarsa, sehingga poster gagal
+  // dimuat dan hero terlihat kosong selama video masih diunduh.
+  const posterSrc =
+    hero.backgroundVideo === "/hero-video.mp4"
+      ? "/hero-video-thumbnail.webp"
+      : resolveImageUrl(hero.backgroundImage, "/hero-video-thumbnail.webp");
 
   // State untuk melacak status video
   const [videoReady, setVideoReady] = useState(false);
@@ -134,11 +143,7 @@ export default function HeroSection({
         <video
           key={hero.backgroundVideo}
           ref={videoRef}
-          poster={
-            hero.backgroundVideo === "/hero-video.mp4"
-              ? "/hero-video-thumbnail.webp"
-              : hero.backgroundImage
-          }
+          poster={posterSrc}
           autoPlay
           muted
           loop
@@ -147,6 +152,9 @@ export default function HeroSection({
           disablePictureInPicture
           aria-hidden="true"
           tabIndex={-1}
+          // Tampilkan video begitu frame pertama siap, jangan tunggu event playing.
+          onLoadedData={() => setVideoReady(true)}
+          onCanPlay={() => setVideoReady(true)}
           onPlaying={() => setVideoReady(true)}
           onError={() => setVideoError(true)}
           className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300 will-change-[opacity]"

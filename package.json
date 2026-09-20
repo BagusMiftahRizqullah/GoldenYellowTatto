@@ -10,7 +10,8 @@
     "postinstall": "prisma generate",
     "db:seed": "npx tsx prisma/seed.ts",
     "db:migrate": "npx prisma migrate dev",
-    "db:reset": "npx prisma migrate reset --force"
+    "db:reset": "npx prisma migrate reset --force",
+    "media:optimize-hero-video": "node scripts/optimize-hero-video.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
