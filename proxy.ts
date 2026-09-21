@@ -5,6 +5,22 @@ import { jwtVerify } from "jose";
 const SECRET = new TextEncoder().encode(process.env.JWT_SECRET!);
 const COOKIE_NAME = "admin_token";
 
+// Path admin yang boleh diakses tanpa sesi.
+const PUBLIC_ADMIN_PATHS = new Set([
+  "/adminGoldenYellowTattoo/login",
+  "/api/admin/login",
+  "/api/admin/logout",
+]);
+
+async function isValidToken(token: string): Promise<boolean> {
+  try {
+    await jwtVerify(token, SECRET);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -24,30 +40,32 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(destination, 308);
   }
 
-  // Proteksi semua rute admin (kecuali halaman login & API login)
-  if (pathname.startsWith("/adminGoldenYellowTattoo")) {
-    if (
-      pathname === "/adminGoldenYellowTattoo/login" ||
-      pathname === "/api/admin/login"
-    ) {
+  // Proteksi panel admin: halaman /adminGoldenYellowTattoo/* dan API /api/admin/*.
+  // Route handler juga memeriksa sesi (lib/auth.ts); ini lapisan pertama agar
+  // route yang lupa memeriksa tidak otomatis terbuka ke publik.
+  const isAdminPage = pathname.startsWith("/adminGoldenYellowTattoo");
+  const isAdminApi = pathname.startsWith("/api/admin/");
+
+  if (isAdminPage || isAdminApi) {
+    if (PUBLIC_ADMIN_PATHS.has(pathname)) {
       return NextResponse.next();
     }
 
     const token = request.cookies.get(COOKIE_NAME)?.value;
-    if (!token) {
-      return NextResponse.redirect(
-        new URL("/adminGoldenYellowTattoo/login", request.url)
-      );
+    const isValid = token ? await isValidToken(token) : false;
+    if (isValid) {
+      return NextResponse.next();
     }
 
-    try {
-      await jwtVerify(token, SECRET);
-      return NextResponse.next();
-    } catch {
-      return NextResponse.redirect(
-        new URL("/adminGoldenYellowTattoo/login", request.url)
+    if (isAdminApi) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
       );
     }
+    return NextResponse.redirect(
+      new URL("/adminGoldenYellowTattoo/login", request.url)
+    );
   }
 
   return NextResponse.next();
@@ -57,5 +75,8 @@ export const config = {
   matcher: [
     // Semua request kecuali static assets
     "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|mp4|webm)).*)",
+    // API admin selalu lewat proxy, termasuk path berakhiran ekstensi gambar
+    // (mis. /api/admin/media/proxy/x.webp) yang dikecualikan pola di atas.
+    "/api/admin/:path*",
   ],
 };

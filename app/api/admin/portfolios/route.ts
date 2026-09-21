@@ -1,68 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
-import { portfolioCategoryKey, seededShuffle, seededShuffleByCategory } from "@/lib/seeded-shuffle";
+import { normalizeStoredMedia } from "@/lib/media-normalize";
+import { getSession, requireAdmin } from "@/lib/auth";
+import {
+  queryPortfolios,
+  PORTFOLIO_LIST_CACHE_HEADER,
+} from "@/lib/portfolio-query";
 
 export async function GET(req: NextRequest) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   try {
     const { searchParams } = new URL(req.url);
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "10");
-    const search = searchParams.get("search");
-    const category = searchParams.get("category");
-    const categoryId = searchParams.get("categoryId");
-    const seed = searchParams.get("seed");
-    // spread=category: acak dengan sebaran kategori (dipakai section Our Work di landing page)
-    const spreadByCategory = searchParams.get("spread") === "category";
-
-    const where: Record<string, unknown> = {};
-    if (search) {
-      where.OR = [
-        { title: { contains: search, mode: "insensitive" } },
-        { category: { contains: search, mode: "insensitive" } },
-        { portfolioCategory: { name: { contains: search, mode: "insensitive" } } },
-      ];
-    }
-    if (categoryId) {
-      where.categoryId = categoryId;
-    } else if (category) {
-      where.portfolioCategory = { slug: category };
-    }
-
-    const shouldShuffle = Boolean(seed && !search && !category && !categoryId);
-    const skip = (page - 1) * limit;
-    const [queriedPortfolios, total] = await Promise.all([
-      prisma.portfolioItem.findMany({
-        where,
-        include: {
-          artist: { select: { id: true, name: true } },
-          portfolioCategory: { select: { id: true, name: true, slug: true } },
-        },
-        orderBy: { updatedAt: "desc" },
-        ...(shouldShuffle ? {} : { skip, take: limit }),
-      }),
-      prisma.portfolioItem.count({ where }),
-    ]);
-    const shuffled = !shouldShuffle
-      ? queriedPortfolios
-      : spreadByCategory
-        ? seededShuffleByCategory(queriedPortfolios, (item) => portfolioCategoryKey(item), seed!)
-        : seededShuffle(queriedPortfolios, seed!);
-    const portfolios = shouldShuffle ? shuffled.slice(skip, skip + limit) : shuffled;
-
-    return NextResponse.json(
-      {
-        portfolios,
-        total,
-        page,
-        totalPages: Math.ceil(total / limit),
-      },
-      {
-        headers: {
-          "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
-        },
-      },
-    );
+    const result = await queryPortfolios(searchParams);
+    return NextResponse.json(result, {
+      headers: { "Cache-Control": PORTFOLIO_LIST_CACHE_HEADER },
+    });
   } catch (error) {
     console.error("Get portfolios error:", error);
     return NextResponse.json({ error: "Failed to retrieve portfolio data" }, { status: 500 });
@@ -76,7 +30,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { title, imageUrl, category, categoryId, artistId } = await req.json();
+    const { title, imageUrl, category, categoryId, artistId } =
+      normalizeStoredMedia(await req.json());
 
     // Validasi: category (string, backward compat) atau categoryId (relasi baru)
     let finalCategory = category || "";
@@ -145,7 +100,8 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { id, title, imageUrl, category, categoryId, artistId } = await req.json();
+    const { id, title, imageUrl, category, categoryId, artistId } =
+      normalizeStoredMedia(await req.json());
     if (!id) {
       return NextResponse.json({ error: "Portfolio ID is required" }, { status: 400 });
     }

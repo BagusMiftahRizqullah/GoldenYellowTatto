@@ -1,3 +1,3 @@
-import { LoadingPage } from "@/components/Loading";
+import { StudioPageSkeleton } from "@/components/ui/SectionSkeleton";
 
-export default LoadingPage;
+export default StudioPageSkeleton;

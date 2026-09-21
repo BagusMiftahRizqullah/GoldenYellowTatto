@@ -11,7 +11,8 @@
     "db:seed": "npx tsx prisma/seed.ts",
     "db:migrate": "npx prisma migrate dev",
     "db:reset": "npx prisma migrate reset --force",
-    "media:optimize-hero-video": "node scripts/optimize-hero-video.mjs"
+    "media:optimize-hero-video": "node scripts/optimize-hero-video.mjs",
+    "media:normalize-urls": "node scripts/normalize-media-urls.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

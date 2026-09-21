@@ -5,7 +5,7 @@ import { DEFAULT_DEPOSIT_TIERS } from "../lib/booking-deposit";
 const prisma = new PrismaClient();
 
 async function main() {
-  const password = await bcrypt.hash("admin123", 12);
+  const password = await bcrypt.hash("admin123", 10); // samakan dengan BCRYPT_COST di lib/auth.ts
 
   // ── Admin User ────────────────────────────────────────
   const admin = await prisma.user.upsert({

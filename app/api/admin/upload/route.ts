@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
 import { Client } from "minio";
 import crypto from "crypto";
 import { convertToWebP } from "@/lib/image-converter";
@@ -13,6 +14,9 @@ const minio = new Client({
 const BUCKET = process.env.MINIO_BUCKET!;
 
 export async function POST(req: NextRequest) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   try {
     const formData = await req.formData();
     const file = formData.get("file") as File;

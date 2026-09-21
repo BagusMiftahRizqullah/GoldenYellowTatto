@@ -130,12 +130,11 @@ export default async function Home() {
     <div className="flex flex-col w-full bg-[#f4efed] text-[#1a1512]">
       <JsonLd data={heroVideoSchema()} />
 
-      {/* 1. Hero */}
-      <FadeInSection delay={0} yOffset={30}>
-        <div className="bg-[#0f0b0a] text-[#F5EFE6]">
-          <HeroSection initialData={landingSections.hero} />
-        </div>
-      </FadeInSection>
+      {/* 1. Hero — entrance lewat CSS, bukan FadeInSection: hero adalah konten
+          pertama yang dilihat dan tidak boleh menunggu hydrate untuk terlihat. */}
+      <div className="bg-[#0f0b0a] text-[#F5EFE6] animate-hero-fade">
+        <HeroSection initialData={landingSections.hero} />
+      </div>
 
       {/* 2. Achievements */}
       <FadeInSection delay={0.1} yOffset={40}>

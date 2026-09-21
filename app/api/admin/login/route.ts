@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { verifyPassword, signToken, getSessionCookieHeader } from "@/lib/auth";
-import { checkRateLimit, getClientIP } from "@/lib/rate-limit";
+import {
+  verifyPassword,
+  signToken,
+  getSessionCookieHeader,
+  hashPassword,
+  needsRehash,
+} from "@/lib/auth";
+import { checkRateLimit, getClientIP, resetRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
@@ -52,6 +58,17 @@ export async function POST(req: NextRequest) {
         { error: "Incorrect email or password" },
         { status: 401 }
       );
+    }
+
+    resetRateLimit(clientIP);
+
+    // Upgrade hash lama (cost 12) ke cost saat ini tanpa menahan respons login.
+    if (needsRehash(user.password)) {
+      void hashPassword(password)
+        .then((hash) =>
+          prisma.user.update({ where: { id: user.id }, data: { password: hash } })
+        )
+        .catch((error) => console.error("Rehash password gagal:", error));
     }
 
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);

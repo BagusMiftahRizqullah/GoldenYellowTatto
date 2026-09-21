@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 // GET: Ambil semua blog category
 export async function GET() {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   try {
     const blogCategories = await prisma.blogCategory.findMany({
       orderBy: { name: "asc" },
@@ -20,6 +24,9 @@ export async function GET() {
 
 // POST: Add blog category baru
 export async function POST(req: NextRequest) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   try {
     const { name, slug } = await req.json();
     if (!name) {
@@ -41,6 +48,9 @@ export async function POST(req: NextRequest) {
 
 // PUT: Edit blog category
 export async function PUT(req: NextRequest) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   try {
     const { id, name, slug } = await req.json();
     if (!id || !name) {
@@ -66,6 +76,9 @@ export async function PUT(req: NextRequest) {
 
 // DELETE: Delete blog category
 export async function DELETE(req: NextRequest) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   try {
     const { id } = await req.json();
     if (!id) {

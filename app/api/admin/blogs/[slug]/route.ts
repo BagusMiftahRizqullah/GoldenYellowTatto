@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { normalizeStoredMedia } from "@/lib/media-normalize";
 import { getSession } from "@/lib/auth";
 
 // GET single blog by slug
@@ -43,7 +44,7 @@ export async function PUT(
     }
 
     const { slug } = await params;
-    const data = await req.json();
+    const data = normalizeStoredMedia(await req.json());
 
     // Delete slug dari data agar tidak mencoba update slug (immutable)
     const { slug: _, categoryIds, ...updateData } = data;

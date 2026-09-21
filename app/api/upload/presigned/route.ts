@@ -62,8 +62,13 @@ export async function POST(req: NextRequest) {
       300 // 5 menit expiry
     );
 
-    // Build public URL untuk dikembalikan
-    const publicUrl = buildPresignedPublicUrl(objectName);
+    // Kembalikan path proxy publik, bukan URL host MinIO. URL MinIO mentah
+    // membocorkan endpoint storage ke client dan — kalau ikut tersimpan di
+    // database — berhenti bekerja begitu bucket policy atau host berubah.
+    const publicUrl = `/api/media/proxy/${objectName
+      .split("/")
+      .map((seg) => encodeURIComponent(seg))
+      .join("/")}`;
 
     return NextResponse.json({
       presignedUrl,
@@ -77,18 +82,4 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
-}
-
-function buildPresignedPublicUrl(objectName: string): string {
-  const isSsl = process.env.MINIO_USE_SSL === "true";
-  const endpoint = process.env.MINIO_ENDPOINT || "localhost";
-  const port = process.env.MINIO_PORT || "9000";
-  const protocol = isSsl ? "https" : "http";
-
-  const isStandardPort =
-    (isSsl && port === "443") || (!isSsl && port === "80");
-  if (isStandardPort) {
-    return `${protocol}://${endpoint}/${BUCKET_NAME}/${objectName}`;
-  }
-  return `${protocol}://${endpoint}:${port}/${BUCKET_NAME}/${objectName}`;
 }

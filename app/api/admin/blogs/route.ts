@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { normalizeStoredMedia } from "@/lib/media-normalize";
 import { getSession } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
@@ -50,7 +51,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { title, slug: rawSlug, excerpt, content, coverImage, published, categoryIds } = await req.json();
+    const { title, slug: rawSlug, excerpt, content, coverImage, published, categoryIds } =
+      normalizeStoredMedia(await req.json());
     if (!title || !content) {
       return NextResponse.json({ error: "Title and content are required" }, { status: 400 });
     }
@@ -116,7 +118,7 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const { id, ...data } = await req.json();
+    const { id, ...data } = normalizeStoredMedia(await req.json());
     if (!id) {
       return NextResponse.json({ error: "Blog ID is required" }, { status: 400 });
     }

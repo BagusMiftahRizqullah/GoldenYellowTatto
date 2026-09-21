@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { normalizeStoredMedia } from "@/lib/media-normalize";
 import { getSession } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
@@ -49,7 +50,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { title, imageUrl, alt, order } = await req.json();
+    const { title, imageUrl, alt, order } =
+      normalizeStoredMedia(await req.json());
 
     if (!title || !imageUrl) {
       return NextResponse.json(
@@ -85,7 +87,8 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { id, title, imageUrl, alt, order } = await req.json();
+    const { id, title, imageUrl, alt, order } =
+      normalizeStoredMedia(await req.json());
     if (!id) {
       return NextResponse.json(
         { error: "Photo ID is required" },

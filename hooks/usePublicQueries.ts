@@ -5,8 +5,8 @@ import {
   fetchPublicSettings,
   fetchPublicArtists,
   fetchLandingPageSection,
-  fetchPortfolios,
-  fetchPortfolioCategories,
+  fetchPublicPortfolios,
+  fetchPublicPortfolioCategories,
   fetchCalendarSlots,
   fetchBookingSettings,
   fetchPublicBlogs,
@@ -60,11 +60,12 @@ export function useSettings() {
 
 // ─── Artists ─────────────────────────────────────────
 
-export function usePublicArtists() {
+export function usePublicArtists(initialData?: Artist[]) {
   return useQuery({
     queryKey: publicKeys.artists(),
     queryFn: fetchPublicArtists,
     staleTime: 5 * 60 * 1000,
+    ...(initialData ? { initialData } : {}),
   });
 }
 
@@ -108,7 +109,7 @@ export function usePublicPortfolios(
 ) {
   return useQuery({
     queryKey: publicKeys.portfolios(params ?? {}),
-    queryFn: () => fetchPortfolios(params ?? {}),
+    queryFn: () => fetchPublicPortfolios(params ?? {}),
     staleTime: 2 * 60 * 1000,
     enabled: options?.enabled ?? true,
     placeholderData: keepPreviousData,
@@ -120,7 +121,7 @@ export function usePublicPortfolios(
 export function usePublicPortfolioCategories(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: [...publicKeys.all, "portfolioCategories"] as const,
-    queryFn: fetchPortfolioCategories,
+    queryFn: fetchPublicPortfolioCategories,
     staleTime: 5 * 60 * 1000,
     enabled: options?.enabled ?? true,
   });
@@ -210,10 +211,11 @@ export function usePublicBlog(slug: string) {
 
 // ─── Studio Photos ──────────────────────────────────
 
-export function usePublicStudioPhotos() {
+export function usePublicStudioPhotos(initialData?: StudioPhoto[]) {
   return useQuery({
     queryKey: publicKeys.studioPhotos(),
     queryFn: fetchPublicStudioPhotos,
     staleTime: 5 * 60 * 1000,
+    ...(initialData ? { initialData } : {}),
   });
 }

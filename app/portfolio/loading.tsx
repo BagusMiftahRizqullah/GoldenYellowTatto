@@ -1,3 +1,3 @@
-import { LoadingPage } from "@/components/Loading";
+import { PortfolioPageSkeleton } from "@/components/ui/SectionSkeleton";
 
-export default LoadingPage;
+export default PortfolioPageSkeleton;

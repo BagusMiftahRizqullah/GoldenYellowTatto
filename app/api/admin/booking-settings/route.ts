@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -6,6 +7,9 @@ import { prisma } from "@/lib/prisma";
  * Mengembalikan semua booking settings (deposit, payment methods, confirmation message)
  */
 export async function GET() {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   try {
     const settings = await prisma.siteSetting.findMany({
       where: {
@@ -35,6 +39,9 @@ export async function GET() {
  * Menyimpan booking settings (upsert)
  */
 export async function PUT(req: NextRequest) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   try {
     const body = await req.json();
 

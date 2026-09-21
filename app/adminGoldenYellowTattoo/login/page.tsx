@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { LogIn, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
@@ -15,6 +15,20 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+
+  // Panel kiri (dengan video) hanya tampil mulai breakpoint lg. Video dipasang
+  // lewat efek, bukan dirender di HTML server, karena elemen <video autoPlay>
+  // tetap diunduh browser walau parent-nya display:none — di HP itu ~1,3 MB
+  // video + poster yang tidak pernah terlihat dan berebut bandwidth dengan
+  // JavaScript form login.
+  const [showVideo, setShowVideo] = useState(false);
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+    const update = () => setShowVideo(mediaQuery.matches);
+    update();
+    mediaQuery.addEventListener("change", update);
+    return () => mediaQuery.removeEventListener("change", update);
+  }, []);
 
   const { data } = useSettings();
   const defaultLogo = "/icon.webp";
@@ -49,17 +63,23 @@ export default function LoginPage() {
     <div className="min-h-screen flex bg-[#F5EFE6]">
       {/* LEFT PANEL — Dark branding side with video background */}
       <div className="hidden lg:flex lg:w-[45%] xl:w-[40%] relative overflow-hidden bg-[#0f0b0a]">
-        {/* Video Background */}
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          poster="/hero-bg.webp"
-          className="absolute inset-0 w-full h-full object-cover"
-        >
-          <source src="/hero-video.mp4" type="video/mp4" />
-        </video>
+        {/* Video Background — hanya dipasang di layar lg ke atas */}
+        {showVideo && (
+          <video
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            poster="/hero-video-thumbnail.webp"
+            aria-hidden="true"
+            tabIndex={-1}
+            disablePictureInPicture
+            className="absolute inset-0 w-full h-full object-cover"
+          >
+            <source src="/hero-video.mp4" type="video/mp4" />
+          </video>
+        )}
 
         {/* Dark Overlay with gradient */}
         <div className="absolute inset-0 bg-[#0f0b0a]/80" />

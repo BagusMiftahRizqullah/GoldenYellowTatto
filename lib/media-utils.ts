@@ -144,3 +144,79 @@ export function resolveImageUrl(
 
   return fallback;
 }
+
+/**
+ * Mengecek apakah sebuah URL menunjuk ke object storage MinIO milik kita.
+ *
+ * Perbandingan dilakukan terhadap host, bukan sekadar "diawali http", supaya
+ * URL eksternal yang sah (misal tautan Google Review di section about) tidak
+ * ikut dianggap media MinIO dan diubah.
+ */
+export function isMinioUrl(
+  url: string,
+  minioHost: string | null | undefined
+): boolean {
+  if (!minioHost) return false;
+  try {
+    return new URL(url).hostname === minioHost;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Menormalkan URL media menjadi path proxy publik yang stabil.
+ *
+ * Kenapa perlu: URL yang dihasilkan MinIO bisa berbentuk presigned (punya masa
+ * berlaku, biasanya 24 jam) atau URL host MinIO mentah. Kalau bentuk itu ikut
+ * tersimpan di database, media akan berhenti tampil begitu tanda tangannya
+ * kedaluwarsa, dan host MinIO jadi terekspos ke client.
+ *
+ * Yang diubah hanya:
+ *   - URL absolut yang host-nya sama dengan MINIO_ENDPOINT
+ *   - path proxy admin (/api/admin/media/proxy/...) yang butuh login
+ *
+ * Nilai lain (static file lokal, path proxy publik, URL eksternal) dibiarkan.
+ */
+export function normalizeMediaUrl(
+  value: string | null | undefined,
+  minioHost: string | null | undefined
+): string | null | undefined {
+  if (!value || typeof value !== "string") return value;
+
+  const isAdminProxy = value.startsWith("/api/admin/media/proxy/");
+  if (!isAdminProxy && !isMinioUrl(value, minioHost)) return value;
+
+  const objectName = extractObjectName(value);
+  // File booking (referensi & bukti DP) tinggal di bucket privat dan hanya
+  // boleh dilayani proxy admin yang memeriksa sesi. Jangan pernah dialihkan
+  // ke proxy publik.
+  if (!objectName || objectName.startsWith("booking/")) return value;
+
+  return toPublicProxyUrl(value) ?? value;
+}
+
+/**
+ * Menerapkan normalizeMediaUrl ke seluruh string di dalam sebuah struktur
+ * data, berapa pun kedalamannya. Dipakai di route admin agar payload apa pun
+ * yang dikirim panel tersimpan dalam bentuk path proxy.
+ */
+export function normalizeMediaUrlsDeep<T>(
+  value: T,
+  minioHost: string | null | undefined
+): T {
+  if (typeof value === "string") {
+    return normalizeMediaUrl(value, minioHost) as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => normalizeMediaUrlsDeep(item, minioHost)) as T;
+  }
+  if (value && typeof value === "object") {
+    const result: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) {
+      result[key] = normalizeMediaUrlsDeep(item, minioHost);
+    }
+    return result as T;
+  }
+  return value;
+}

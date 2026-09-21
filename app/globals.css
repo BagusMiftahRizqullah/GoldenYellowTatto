@@ -47,6 +47,36 @@ body {
   animation: fadeIn 0.3s ease-out both;
 }
 
+/* ── Entrance hero tanpa JavaScript ──
+   Dipakai untuk konten di atas lipatan (hero). Animasi CSS mulai sejak paint
+   pertama, sedangkan `initial` Framer Motion merender opacity:0 di HTML server
+   dan baru terlihat setelah bundle JS selesai diunduh + hydrate (±1 dtk di HP
+   kelas menengah). Atur jeda dengan utility arbitrer, mis. [animation-delay:200ms]. */
+@keyframes heroFadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes heroFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.animate-hero-fade-up {
+  animation: heroFadeUp 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.animate-hero-fade {
+  animation: heroFade 0.8s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-fade-up,
+  .animate-hero-fade {
+    animation: none;
+  }
+}
+
 /* ── Blog Content – pastikan teks hitam legam ── */
 .blog-header,
 .blog-header *,

@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 
 function getSecret(): Uint8Array {
@@ -24,8 +25,27 @@ export interface AdminPayload {
   role: string;
 }
 
+// Cost bcrypt. bcryptjs berjalan murni di JavaScript sehingga tiap kenaikan
+// satu angka menggandakan waktu cek password di setiap login: cost 12 butuh
+// ~0,3 dtk di Mac M-series dan beberapa kali lipat di VPS. Cost 10 tetap di
+// atas minimum rekomendasi OWASP; brute force online juga ditahan rate limit.
+const BCRYPT_COST = 10;
+
 export async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, 12);
+  return bcrypt.hash(password, BCRYPT_COST);
+}
+
+/**
+ * true bila hash tersimpan memakai cost berbeda dari BCRYPT_COST, sehingga
+ * perlu di-hash ulang setelah login berhasil (password asli hanya tersedia
+ * saat itu).
+ */
+export function needsRehash(hash: string): boolean {
+  try {
+    return bcrypt.getRounds(hash) !== BCRYPT_COST;
+  } catch {
+    return false;
+  }
 }
 
 export async function verifyPassword(
@@ -57,6 +77,22 @@ export async function getSession(): Promise<AdminPayload | null> {
   const token = cookieStore.get(COOKIE_NAME)?.value;
   if (!token) return null;
   return verifyToken(token);
+}
+
+/**
+ * Guard untuk route handler admin. Mengembalikan respons 401 bila tidak ada
+ * sesi valid, atau null bila boleh lanjut:
+ *
+ *   const unauthorized = await requireAdmin();
+ *   if (unauthorized) return unauthorized;
+ */
+export async function requireAdmin(): Promise<NextResponse | null> {
+  const session = await getSession();
+  if (session) return null;
+  return NextResponse.json(
+    { success: false, error: "Unauthorized" },
+    { status: 401 }
+  );
 }
 
 export function getSessionCookieHeader(token: string): {

@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { normalizeStoredMedia } from "@/lib/media-normalize";
 
 // GET — list all artists (full detail for admin, or minimal for dropdown)
 export async function GET(req: NextRequest) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   try {
     const { searchParams } = new URL(req.url);
     const minimal = searchParams.get("minimal") === "1";
@@ -31,8 +36,11 @@ export async function GET(req: NextRequest) {
 
 // POST — create new artist
 export async function POST(req: NextRequest) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   try {
-    const body = await req.json();
+    const body = normalizeStoredMedia(await req.json());
     const { name, email, bio, specialty, image, socialLinks, googleCalendarId, workingHours } = body;
 
     if (!name || !email) {
@@ -64,6 +72,9 @@ export async function POST(req: NextRequest) {
 
 // PATCH — update artist
 export async function PATCH(req: NextRequest) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   try {
     const body = await req.json();
     const { id, name, email, bio, specialty, image, socialLinks, googleCalendarId, workingHours } = body;
@@ -98,6 +109,9 @@ export async function PATCH(req: NextRequest) {
 
 // DELETE — delete artist
 export async function DELETE(req: NextRequest) {
+  const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   try {
     const body = await req.json();
     const { id } = body;

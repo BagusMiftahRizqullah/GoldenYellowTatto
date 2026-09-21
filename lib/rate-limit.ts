@@ -43,6 +43,15 @@ export function checkRateLimit(
 }
 
 /**
+ * Menghapus hitungan percobaan untuk sebuah IP. Dipanggil setelah login
+ * berhasil agar login yang sah tidak ikut menghabiskan jatah — tanpa ini staf
+ * yang berbagi IP (mis. WiFi studio) bisa terkunci setelah 5 kali login.
+ */
+export function resetRateLimit(ip: string): void {
+  rateLimitMap.delete(ip);
+}
+
+/**
  * Membersihkan entry yang sudah expired. Panggil secara berkala
  * untuk mencegah memory leak. Bisa dipanggil dari cron job.
  */

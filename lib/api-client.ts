@@ -748,10 +748,38 @@ export async function fetchStudioPhotos(params: {
 }
 
 export async function fetchPublicStudioPhotos(): Promise<StudioPhoto[]> {
-  const sp = new URLSearchParams();
-  sp.set("limit", "50");
-  const data = await request<{ studioPhotos: StudioPhoto[] }>(`/api/admin/studio-photos?${sp.toString()}`);
+  const data = await request<{ studioPhotos: StudioPhoto[] }>(
+    "/api/studio-photos?limit=50"
+  );
   return data.studioPhotos ?? [];
+}
+
+// ─── Baca publik ────────────────────────────────────
+// Halaman publik memakai endpoint tanpa /admin. Route /api/admin/* seluruhnya
+// menuntut sesi admin, jadi pemanggilan dari halaman publik harus lewat sini.
+
+export async function fetchPublicPortfolios(params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  category?: string;
+  categoryId?: string;
+  artistId?: string;
+  seed?: string;
+  spread?: "category";
+}): Promise<{ portfolios: PortfolioItem[]; total: number; page: number; totalPages: number }> {
+  const sp = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") sp.set(key, String(value));
+  }
+  return request(`/api/portfolio-items?${sp.toString()}`);
+}
+
+export async function fetchPublicPortfolioCategories(): Promise<PortfolioCategory[]> {
+  const data = await request<{ categories: PortfolioCategory[] }>(
+    "/api/portfolio-categories"
+  );
+  return data.categories ?? [];
 }
 
 export async function createStudioPhotoApi(
