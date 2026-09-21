@@ -86,6 +86,11 @@ COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 # Copy Prisma schema
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 
+# Script pemeliharaan (mis. npm run media:normalize-urls). Tidak ikut ke dalam
+# output standalone Next.js, jadi harus disalin sendiri agar bisa dijalankan
+# dari dalam container.
+COPY --from=builder --chown=nextjs:nodejs /app/scripts ./scripts
+
 # Ensure the .next directory has correct permissions
 RUN mkdir -p .next && chown nextjs:nodejs .next
 
